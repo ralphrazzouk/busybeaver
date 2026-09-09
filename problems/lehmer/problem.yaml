@@ -1,0 +1,30 @@
+title: Lehmer's totient problem
+form: Π₁
+halts_iff: "false"
+statement: >
+  If φ(n) divides n − 1 then n is prime (Lehmer 1932, open). The machine computes φ(n) for
+  n = 2, 3, … and halts iff some composite n has φ(n) | n − 1.
+notes: >
+  Any counterexample is odd, squarefree, has at least 15 prime factors, and exceeds 10³⁰, so
+  the machine will not halt in practice. Two things keep it small (reference.py): φ is
+  *counted* rather than factored, φ(n) = #{k ≤ n : gcd(k, n) = 1} with coprimality by trial
+  division, the same repeated-subtraction primitive the other machines use, and primality is
+  free, since φ(n) = n − 1 exactly when n is prime, so the compositeness test is a subtraction
+  of a number already computed.
+placements:
+  - id: tme-151
+    states: 151
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: lehmer_tme.py
+    machine: machines/lehmer_tme.tm
+    note: >
+      framework 61 + decision DAG 90, nine registers. Checked by variants that halt when φ(n)
+      reaches a constant (φ = 1 at n = 2, φ = 2 at n = 3; φ = 3 and φ = 5 are impossible and
+      must not halt), by dropping the compositeness requirement (halts at n = 2), and by
+      shifting the divisibility test to φ(n) | n (halts at n = 4, the first composite). Each
+      halting variant's registers are decoded and compared with reference.py: the n is the
+      predicted one and the φ the machine computed for it is the true totient.
+    budget: 200000000

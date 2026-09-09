@@ -1,0 +1,30 @@
+title: Perfect cuboid
+form: Π₁
+halts_iff: "false"
+statement: >
+  There is no box with integer edges a, b, c whose three face diagonals √(a²+b²), √(a²+c²),
+  √(b²+c²), and space diagonal √(a²+b²+c²) are all integers. The machine searches all triples
+  and halts iff one is found.
+notes: >
+  Open; if a perfect cuboid exists its smallest edge exceeds 5·10¹¹, so the machine will not
+  halt in practice. Squares are built by multiplication and tested by subtracting consecutive
+  odd numbers (reaching 0 exactly means a square). The four conditions are chained so that a
+  failure leaves its own block and lands after the whole chain, which skips the remaining
+  tests without needing a flag; the a²+b² test is hoisted out of the c loop.
+placements:
+  - id: tme-212
+    states: 212
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: cuboid_tme.py
+    machine: machines/cuboid_tme.tm
+    note: >
+      framework 73 + decision DAG 139, fifteen registers. Checked with the native simulator
+      (tools/tmrun): requiring only a²+b² to be square it halts on (a,b) = (3,4) at bound 4,
+      and requiring a²+b² and a²+c² it halts on (3,4,4), both decoded from the tape and both
+      the triple reference.py predicts; a probe halts at the end of bound 6 (2.08·10¹⁰ steps),
+      so no perfect cuboid with edges ≤ 6 exists; and the machine itself does not halt in
+      3·10¹⁰ steps.
+    budget: 30000000000

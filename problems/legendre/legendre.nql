@@ -1,0 +1,27 @@
+/* Legendre's conjecture: for every n >= 1 there is a prime p with n^2 < p < (n+1)^2.
+   Halts iff some n has no such prime.  Hook FOUND runs when a prime is found. */
+global n; global p; global lim; global h; global isp; global found;
+
+proc modulus(x, y, out) { out = x; while (out >= y) { out = out - y; } }
+
+proc isPrime(x, h, y) {
+    if (x == 1) { y = 0; return; }
+    y = 2;
+    while (x > y) { modulus(x, y, h); if (h == 0) { y = 0; return; } y = y + 1; }
+}
+
+proc main() {
+    n = 1;
+    while (0 < n) {
+        found = 0;
+        p = n * n + 1;
+        lim = n * n + n + n + 1;
+        while (p < lim) {
+            isPrime(p, h, isp);
+            if (0 < isp) { found = 1; /*FOUND*/ }
+            p = p + 1;
+        }
+        if (found == 0) { return; }
+        n = n + 1;
+    }
+}

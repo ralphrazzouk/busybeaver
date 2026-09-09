@@ -1,0 +1,20 @@
+/* No odd perfect number: for odd n, the sum of proper divisors is never n.
+   Halts iff an odd perfect number exists.  Hook DIV runs at each divisor found. */
+global n; global s; global d; global r;
+
+proc modulus(x, y, out) { out = x; while (out >= y) { out = out - y; } }
+
+proc main() {
+    n = 1;
+    while (0 < n) {
+        n = n + 2;
+        s = 0;
+        d = 1;
+        while (d < n) {
+            modulus(n, d, r);
+            if (r == 0) { s = s + d; /*DIV*/ }
+            d = d + 1;
+        }
+        if (s == n) { return; }
+    }
+}

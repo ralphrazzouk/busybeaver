@@ -1,0 +1,53 @@
+/* Markov uniqueness conjecture (Frobenius 1913).
+
+   A Markov triple is a solution in positive integers of
+       x^2 + y^2 + z^2 = 3xyz.
+   The conjecture: every Markov number is the LARGEST element of exactly one
+   Markov triple x <= y <= z.
+
+   This program enumerates z = 1, 2, 3, ... and for each z scans all pairs
+   x <= y <= z. The first pair satisfying the equation sets `found`; a second
+   one returns from main, which halts the machine. So the machine halts iff
+   some z is the maximum of two distinct Markov triples, i.e. iff the
+   conjecture is false.
+
+   The odd-looking choices (`while (0 < z)` as the infinite loop, `x < z + 1`
+   instead of `x <= z`, `x * y * (z + z + z)` instead of `3 * x * y * z`) are
+   there because they compile to fewer states with O'Rear's NQL compiler;
+   see variants.py. Semantics are unchanged: z >= 1 always, and the
+   comparisons are the same on naturals.
+
+   The comment markers are hooks used by check.py to compile test variants.
+
+   Compile:  python nqlaconic.py --print-tm markov.nql > markov.tm
+*/
+
+global z;
+global x;
+global y;
+global found;
+
+proc main() {
+    z = 1;
+    while (0 < z) {
+        /*PROBE*/
+        found = 0;
+        x = 1;
+        while (x < z + 1) {
+            y = x;
+            while (y < z + 1) {
+                if (x * x + y * y + z * z == x * y * (z + z + z)) {
+                    if (0 < found) {
+                        /* second triple with maximum z: counterexample */
+                        return;
+                    }
+                    found = 1;
+                }
+                y = y + 1;
+            }
+            x = x + 1;
+        }
+        /*AFTER*/
+        z = z + 1;
+    }
+}

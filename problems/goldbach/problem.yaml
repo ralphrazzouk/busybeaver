@@ -1,0 +1,29 @@
+title: Goldbach's conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  Every even number ≥ 4 is the sum of two primes. The machine tries every p ≤ E − 2 for each
+  even E and halts iff some E has no pair of primes summing to it.
+notes: >
+  This does not beat the literature, Leng Yijun's hand-built 25-state machine has a Lean
+  proof, and is kept as the calibration rung: the same pipeline that produced our other
+  placements lands at 166 here, so this compiler costs about 6.6× a careful hand design.
+  Falling out of the p loop is exactly "no pair exists", so the halt is the loop's own
+  continuation and no found-flag register is needed.
+placements:
+  - id: tme-166
+    states: 166
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: goldbach_tme.py
+    machine: machines/goldbach_tme.tm
+    note: >
+      framework 60 + decision DAG 106, nine registers. Checked with the native simulator
+      (tools/tmrun): running the same search over *every* integer rather than the even ones
+      halts after 2.36·10⁸ steps with E = 11 decoded from the tape, 11 being the first
+      integer that is not a sum of two primes, so the primality tests, the pair search and the
+      halt path are all exercised; a probe halts at the end of E = 20, so every even E ≤ 20
+      found a pair; and the machine itself does not halt in 2·10¹⁰ steps.
+    budget: 20000000000

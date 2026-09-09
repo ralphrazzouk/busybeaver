@@ -1,0 +1,31 @@
+title: Weak Collatz conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  The only cycle of the 3x+1 map on the positive integers is 1 → 4 → 2 → 1. The machine
+  searches (n, k) for an orbit that returns to its start and halts iff it finds one.
+notes: >
+  Does not beat the literature (Stérin's 124-state machine, unverified) and is kept as a
+  second calibration point: our compiled machine is 141, about 1.14×, much closer than the
+  6.6× on Goldbach, which suggests the 124 is itself a moderately optimized construction
+  rather than a hand-minimized one. Starting each orbit at n ≥ 5 is complete: {1, 2, 4} is
+  closed and 3 leaves it at once, so any other cycle contains an element ≥ 5. The parity test
+  and the halving are one loop, and 3v+1 is read off the half (v = 2h+1 ⟹ 3v+1 = 6h+4).
+placements:
+  - id: tme-141
+    states: 141
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: weak_collatz_tme.py
+    machine: machines/weak_collatz_tme.tm
+    note: >
+      framework 59 + decision DAG 82, eight registers (the halving counter shares the
+      comparison scratch, which every path leaves at 0). Checked with the native simulator
+      (tools/tmrun): started at 1, 2 or 4 the machine finds the known cycle and the n decoded
+      from the tape is exactly 1, 2, 4 as reference.py predicts; a probe halts at the end of
+      bound 7, so no orbit from 5..11 returns within 7 steps; and the machine itself does not
+      halt in 2·10¹⁰ steps. The Collatz step and the equality test were also unit-tested in
+      isolation against the reference for every small input.
+    budget: 20000000000

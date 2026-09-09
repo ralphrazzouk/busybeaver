@@ -1,0 +1,41 @@
+title: Brocard's problem
+form: Π₁
+halts_iff: "false"
+statement: >
+  n! + 1 is a perfect square only for n = 4, 5, 7 (Brocard 1876; Ramanujan 1913).
+  The machines keep f = n! incrementally and test whether f + 1 is a square; they halt
+  iff some n ≥ 8 has n! + 1 = m².
+notes: >
+  Square test without multiplication: subtract 1, 3, 5, … from f + 1; it reaches exactly 0
+  iff f + 1 is a square (reference.py). The TMBuilder machine skips the test for n ≤ 7 with a
+  countdown register, so the known solutions 4, 5, 7 do not halt it.
+placements:
+  - id: tme-114
+    states: 114
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: brocard_tme.py
+    machine: machines/brocard_tme.tm
+    note: >
+      framework 61 + decision DAG 53, eight registers. Checked by rigged skip counts: testing
+      from n = 4 halts on 4! + 1 = 25, from n = 5 on 5! + 1 = 121; the real machine does not
+      halt in 3·10⁸ steps, and a register trace shows f = 1, 2, 6, 24, 120, 720 with the skip
+      counter and the 721 test behaving as specified.
+    budget: 300000000
+  - id: nql-323
+    states: 323
+    symbols: 2
+    method: nql
+    status: claimed
+    date: 2026-09
+    source: brocard.nql
+    machine: machines/brocard.tm
+    rigs:
+      - subs: {"n = 7;\n    f = 5040;": "n = 3;\n    f = 6;"}
+        expect_halt: true
+        note: starting at n = 3 finds 4! + 1 = 25
+      - subs: {"n = 7;\n    f = 5040;": "n = 4;\n    f = 24;"}
+        expect_halt: true
+        note: starting at n = 4 finds 5! + 1 = 121 = 11²

@@ -1,0 +1,87 @@
+\section{Placeability}
+\label{sec:scope}
+
+By \cref{prop:total}, a sentence has a finite rank exactly when $T$ proves it equivalent to a $\PiOne$ sentence. In terms of computability: the $\PiOne$ sentences are the sentences $\neg\Halts(M)$ up to $\PA$-provable equivalence, so the placeable sentences are those whose truth is, provably in $T$, the non-halting of one machine on the blank tape, and the rank is the smallest such machine that $T$ can identify. It is a description-length measure in the family of Kolmogorov complexity \cite{LiVitanyi2008}, and it has two direct predecessors. Calude and Calude \cite{CaludeCalude2009,CaludeCalude2010,CaludeCalude2013} define the complexity of a $\PiOne$ problem as the length in bits of the shortest register-machine program that searches for a counterexample, rank Legendre, Fermat, Goldbach, Dyson, the Riemann hypothesis, and the four color theorem by it, and list lower bounds as open; their measure is semantic, so that a proved theorem has complexity $1$ and a proved-true search is excluded only by an informal ``genuineness'' condition, as Yedidia and Aaronson observe \cite{YedidiaAaronson2016}. Hutter \cite{Hutter2002} defines the length of the shortest program \emph{provably} equivalent to a given one, for functions rather than sentences, and notes that provable equivalence makes the measure approximable from above. The rank combines the two: it measures a sentence, it requires a $T$-proof of the equivalence, and it counts states of a fixed machine model rather than bits on a universal one, so that it is an exact integer for each $T$ rather than an integer up to a constant. Like Hutter's measure it is approximable from above, by enumerating $T$-proofs.
+
+\Cref{tab:placeability} sorts the problems we have examined. The first block is placeable and placed, in order of the best known bound; the second is placeable in a $\PiOne$ fragment or variant only; the third consists of problems for which no $\PiOne$ formulation is known to us; the fourth we cannot classify; the last is placeable but trivially so. A formal statement of each problem placed in this paper, with its search, is in \cref{app:problems}.
+
+\begin{table}[p]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{6.1cm}|c|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{2.1cm}|}
+\hline
+\cellcolor{black!18}\textbf{Problem} & \cellcolor{black!18}\textbf{Statement} & \cellcolor{black!18}\textbf{Form} & \cellcolor{black!18}\textbf{Rank} $\leq$ & \cellcolor{black!18}\textbf{Source} \\
+\hline
+\multicolumn{5}{|l|}{\cellcolor{black!8}\textbf{Placeable and placed}} \\
+\hline
+Erd\H{o}s, powers of $2$ & for $n > 8$, $2^n$ has a digit $2$ in base $3$ \cite{Erdos1979} & $\PiOne$ & 15 & \cite{SterinWoods2021} \\
+\hline
+Goldbach & every even $n \geq 4$ is a sum of two primes & $\PiOne$ & 25 & \cite{Aaronson2020,Leng2024} \\
+\hline
+Brocard & $n!+1$ is a square only for $n \in \{4,5,7\}$ & $\PiOne$ & 114 & this paper \\
+\hline
+Odd perfect numbers & no odd $n$ equals the sum of its proper divisors & $\PiOne$ & 121 & this paper \\
+\hline
+Weak Collatz & the $3n+1$ map has no cycle on the positive integers other than $1 \to 4 \to 2 \to 1$ & $\PiOne$ & 124 & \cite{Sterin2021Collatz} \\
+\hline
+Legendre & a prime lies in $(n^2,(n+1)^2)$ for every $n \geq 1$ & $\PiOne$ & 129 & this paper \\
+\hline
+Lehmer's totient problem & for $n \geq 2$, $\varphi(n) \mid n-1$ implies $n$ prime & $\PiOne$ & 151 & this paper \\
+\hline
+Markov uniqueness & every Markov number is the largest element of exactly one Markov triple & $\PiOne$ & 156 & this paper (\st{verified}) \\
+\hline
+Fermat's Last Theorem & $a^n+b^n = c^n$ has no positive solution for $n \geq 3$ (proved; calibration rung) & $\PiOne$ & 211 & this paper \\
+\hline
+Perfect cuboid & no box with positive integer edges has integral face and space diagonals & $\PiOne$ & 212 & this paper \\
+\hline
+Erd\H{o}s-Straus & $4/n = 1/x+1/y+1/z$ is solvable for every $n \geq 2$ & $\PiOne$ & 223 & this paper \\
+\hline
+$\Con{\PA}$ & no proof of $0 = 1$ from the axioms of $\PA$ (relative to $\PA$) & $\PiOne$ & 372 & \cite{House2026PA} \\
+\hline
+$\Con{\ZF}$ & no proof of $0 = 1$ from the axioms of $\ZF$ (without regularity, which is equiconsistent) & $\PiOne$ & 432 & \cite{Wade2025}; $393$ reported \\
+\hline
+$\Con{\ZFC + \text{subtle cardinals}}$ & consistency of $\ZFC$ with arbitrarily large subtle cardinals & $\PiOne$ & 493 & \cite{House2026Subtle} \\
+\hline
+Riemann hypothesis & $\sigma(n) \leq H_n + e^{H_n}\log H_n$ for all $n \geq 1$ \cite{Lagarias2002}, in Matiyasevich's integer form & $\PiOne$ & 744 & \cite{ORear2017} \\
+\hline
+\multicolumn{5}{|l|}{\cellcolor{black!8}\textbf{Placeable in a fragment or variant only}} \\
+\hline
+$abc$ with a fixed constant & for fixed $\epsilon$ and explicit $K_\epsilon$, $c \leq K_\epsilon\,\mathrm{rad}(abc)^{1+\epsilon}$ for all coprime $a+b = c$ & $\PiOne$ & none & \\
+\hline
+$\SigmaOne$ statements & existence of a perfect cuboid or of an odd perfect number; the negation is placeable and its machine halts iff the statement is true & $\SigmaOne$ & as above & \cref{prop:total} \\
+\hline
+$\BB(n) \leq b$, fixed $n$, $b$ & no $n$-state machine halts after step $b$; the machine runs all of them past $b$ & $\PiOne$ & none built & \\
+\hline
+\multicolumn{5}{|l|}{\cellcolor{black!8}\textbf{No $\PiOne$ formulation known}} \\
+\hline
+Collatz & every positive $n$ reaches $1$; the cycle-free fragment above is $\PiOne$ & $\PiTwo$ & & beeping ladder \\
+\hline
+Twin primes, Polignac & infinitely many primes of a given form & $\PiTwo$ & & beeping ladder \\
+\hline
+$\mathrm{P} \neq \mathrm{NP}$ & every polynomial-time machine fails on some SAT instance & $\PiTwo$ & & beeping ladder \\
+\hline
+Irrationality of $\gamma$ & ``$\alpha \neq p/q$'' is $\SigmaOne$ for computable $\alpha$, so ``$\alpha \notin \mathbb{Q}$'' is $\PiTwo$ as stated & $\PiTwo$ & & beeping ladder \\
+\hline
+$abc$, usual form & $\forall \epsilon\,\exists K_\epsilon\,\forall (a,b,c)\,\ldots$ & $\Pi_3$ & & \\
+\hline
+Normality of $\pi$ & every digit block has the expected limiting frequency & $\Pi_3$ & & \\
+\hline
+Continuum Hypothesis, large cardinals, Choice & not sentences of arithmetic; visible only through $\Con{\ZF + X}$ & & & \\
+\hline
+\multicolumn{5}{|l|}{\cellcolor{black!8}\textbf{Form not known to us}} \\
+\hline
+BSD, Hodge, Navier-Stokes, Yang-Mills & no arithmetical formulation of low quantifier complexity known to us & & & \\
+\hline
+\multicolumn{5}{|l|}{\cellcolor{black!8}\textbf{Finite}} \\
+\hline
+$R(5,5)$, Moore graph of degree $57$ & decided by one bounded computation; the machine is the computation & $\Delta_0$ & & not listed \\
+\hline
+\end{tabular}
+\caption{Placeability. Ranks are relative to $\ZF$ except $\Con{\PA}$ (\cref{conv:entries}); every figure is an upper bound. The problems placed in this paper are stated in \cref{app:problems}. A quantifier prefix classifies the formulation shown, not the problem: a $\PiTwo$ sentence may be $T$-provably equivalent to a $\PiOne$ one, and then it has a rank; the third block records that no such equivalence is known to us.}
+\label{tab:placeability}
+\end{table}
+
+\textbf{$\PiTwo$ sentences and the beeping ladder}: a counterexample to $\forall x\,\exists y\,\phi(x,y)$ is an $x$ for which no $y$ works, and confirming it is not a finite computation, so such a sentence has no counterexample search of the kind the rank measures. It has a measure of its own. Aaronson \cite{Aaronson2020} defines the beeping Busy Beaver function $\BBB(n)$ over machines with a designated state: $b(M)$ is the last step at which $M$ enters that state, and $\BBB(n)$ is the maximum of $b(M)$ over $n$-state machines for which $b(M)$ is finite. For $A = \forall x\,\exists y\,\phi(x,y)$, a machine that searches for $y$ at each $x$ in turn and beeps at each success beeps infinitely often if and only if $A$ is true. If $M$ has $n$ states and $B = \BBB(n)$, then $A$ is equivalent to the $\SigmaOne$ sentence ``$M$ beeps at some step after $B$'' and $\neg A$ to the $\PiOne$ sentence ``$M$ does not beep after step $B$''. So knowing $\BBB(n)$ lowers $A$ one level in the arithmetical hierarchy; it does not reduce $A$ to a finite computation, consistent with the fact that whether $M$ beeps finitely often is $\Sigma_2$-complete \cite{Aaronson2020}. One could define a beeping rank by replacing $\Halts(M) \leftrightarrow \neg A$ with ``$M$ beeps infinitely often $\leftrightarrow A$''; the known values $\BBB(1) = 1$, $\BBB(2) = 6$, $\BBB(3) = 55$, and $\BBB(4) = 32\,779\,478$ \cite{bbchallengeWikiBBB} would give it a floor by the argument of \cref{thm:floor} once their proofs are checked against $T$. We have not developed this and have built no beeping machines.
+
+\textbf{Non-arithmetical sentences}: the Continuum Hypothesis, large cardinal axioms, and statements about the Axiom of Choice are not sentences of arithmetic, and we know of no $T$-provable equivalence of any of them with an arithmetical sentence, so we assign them no rank. $\Con{\ZFC + X}$ is $\PiOne$ for any recursively axiomatized $X$ and can be placed, but its rank measures the encoding of the axioms, not the set-theoretic content.

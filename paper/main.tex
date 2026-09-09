@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{url}
+\usepackage{fontawesome5}
+
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% ==== theorem environments: one color per kind, used for the left bar, the background tint, and the head
+\definecolor{thmColor}{RGB}{31,64,140}
+\definecolor{propColor}{RGB}{16,110,90}
+\definecolor{lemColor}{RGB}{110,48,140}
+\definecolor{corColor}{RGB}{160,80,20}
+\definecolor{defColor}{RGB}{80,80,80}
+\definecolor{convColor}{RGB}{120,90,40}
+\definecolor{assColor}{RGB}{140,40,60}
+
+% \stmtstyle{style name}{head color}{body font}
+\newcommand{\stmtstyle}[3]{\newtheoremstyle{#1}{}{}{#3}{}{\bfseries\color{#2}}{:}{ }{\thmname{##1}\thmnumber{ ##2}\thmnote{ {\normalfont\color{black}(##3)}}}}
+\stmtstyle{thmS}{thmColor}{\itshape}
+\stmtstyle{propS}{propColor}{\itshape}
+\stmtstyle{lemS}{lemColor}{\itshape}
+\stmtstyle{corS}{corColor}{\itshape}
+\stmtstyle{defS}{defColor}{\normalfont}
+\stmtstyle{convS}{convColor}{\normalfont}
+\stmtstyle{assS}{assColor}{\normalfont}
+
+\theoremstyle{thmS}\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{propS}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{lemS}\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{corS}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{defS}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{assS}\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{convS}\newtheorem{convention}[theorem]{Convention}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\tcbset{stmt/.style={enhanced, breakable, frame hidden, sharp corners, boxrule=0pt, left=8pt, right=8pt, top=4pt, bottom=4pt, before skip=10pt, after skip=10pt, borderline west={2.5pt}{0pt}{#1}, colback=#1!5}}
+\tcolorboxenvironment{theorem}{stmt=thmColor}
+\tcolorboxenvironment{proposition}{stmt=propColor}
+\tcolorboxenvironment{lemma}{stmt=lemColor}
+\tcolorboxenvironment{corollary}{stmt=corColor}
+\tcolorboxenvironment{definition}{stmt=defColor}
+\tcolorboxenvironment{convention}{stmt=convColor}
+\tcolorboxenvironment{assumption}{stmt=assColor}
+
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{convention}{Convention}{Conventions}
+
+% ==== macros
+\input{macros}
+
+% ==== front matter
+\title{The Busy Beaver Rank of Arithmetical Statements}
+\author{%
+  Joseph Jabbour\enspace{\footnotesize \href{https://jjabbour.com}{\faGlobe}\enspace\href{mailto:contact@jjabbour.com}{\faEnvelope}}
+  \and
+  Ralph Razzouk\enspace{\footnotesize \href{https://ralphrazzouk.com}{\faGlobe}\enspace\href{mailto:contact@ralphrazzouk.com}{\faEnvelope}}%
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/00-abstract}
+\end{abstract}
+
+\begin{center}
+\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Disclosure}: most of the code in the accompanying repository, including the register programs, the tooling, and the Lean development, was generated with Claude Opus 5, Claude Fable 5.1, and OpenAI GPT-6 Astra under the authors' direction. Every result reported here was checked as described in \cref{sec:placements,sec:verification}.
+\end{minipage}
+\end{center}
+
+\tableofcontents
+
+\input{sections/01-introduction}
+\input{sections/02-rank}
+\input{sections/03-placeability}
+\input{sections/04-bounds}
+\input{sections/05-placements}
+\input{sections/06-verification}
+\input{sections/07-conclusion}
+
+\appendix
+\input{sections/A-problems}
+\input{sections/B-lean}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

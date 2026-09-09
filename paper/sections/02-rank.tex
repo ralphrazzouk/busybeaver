@@ -1,0 +1,93 @@
+\section{The rank}
+\label{sec:rank}
+
+\subsection{Machines and sentences}
+
+\begin{convention}[Machine model]
+\label{conv:model}
+A Turing machine with $n$ states and $k$ symbols is a tuple $(Q, \Gamma, b, q_0, \delta)$ with state set $Q = \{1, \ldots, n\}$, tape alphabet $\Gamma = \{0, \ldots, k-1\}$, blank symbol $b = 0$, initial state $q_0 = 1$, and a partial transition function
+\[
+  \delta \colon Q \times \Gamma \rightharpoonup Q \times \Gamma \times \{L, R\}.
+\]
+Since $Q$, $\Gamma$, $b$, and $q_0$ are fixed by $n$ and $k$, the machine is determined by $\delta$, and we identify the two. The tape is infinite in both directions and initially holds $b$ in every cell. A step in state $q$ reading $s$ writes $s'$, moves one cell in direction $d$, and enters $q'$ when $\delta(q,s) = (q', s', d)$; the machine halts when $\delta(q,s)$ is undefined. $\BB(n,k)$ is the maximum number of steps taken by a halting machine with $n$ states and $k$ symbols, and $\BB(n) = \BB(n,2)$.
+\end{convention}
+
+This is the model of the bbchallenge project \cite{bbchallenge2024}. Halting is by undefined transition rather than by a distinguished halting state, so the halting transition does not cost a state; the values of $\BB$ quoted below are for this convention. The tape is blank, so a machine receives no input. Every state count below is for $k = 2$ unless $k$ is written. $\BB$ is uncomputable \cite{Rado1962}. The known values are $\BB(1) = 1$, $\BB(2) = 6$, $\BB(3) = 21$, $\BB(4) = 107$, $\BB(5) = 47\,176\,870$ \cite{bbchallenge2024}, and $\BB(6) > 2\uparrow\uparrow\uparrow 5$ \cite{bbchallengeWikiBB6}.
+
+A \textbf{sentence} is a closed formula of first-order arithmetic, or of a theory that interprets arithmetic, such as $\ZF$; every sentence below is one whose truth is a question about the natural numbers. A formula of first-order arithmetic is $\Delta_0$ if all its quantifiers are bounded. A sentence is $\PiOne$ if it has the form $\forall x\, \phi(x)$ with $\phi$ in $\Delta_0$, $\SigmaOne$ if it has the form $\exists x\, \phi(x)$, and $\PiTwo$ if it has the form $\forall x \exists y\, \phi(x,y)$. A statement of the form ``for every $x$, $P(x)$'' with $P$ decided by an algorithm $D$ is formalized as the $\PiOne$ sentence ``no $x$ has a run of $D$ that rejects it'', where ``$c$ codes a rejecting run of $D$ on $x$'' is $\Delta_0$; this is the sentence we mean whenever we write such a statement. Throughout, $T$ is a recursively axiomatized theory that interprets $\PA$; the default is $\ZF$.
+
+\begin{proposition}
+\label{prop:halt-sigma1}
+For every machine $M$, $\Halts(M)$ is a $\SigmaOne$ sentence and $\neg\Halts(M)$ is $\PiOne$. If $M$ halts then $\PA \vdash \Halts(M)$.
+\end{proposition}
+
+\begin{proof}
+$\Halts(M)$ is $\exists c\, \mathrm{Run}(M,c)$, where $\mathrm{Run}(M,c)$ says that $c$ codes a complete run of $M$ from the blank tape ending in an undefined transition; checking a given code is $\Delta_0$. If $M$ halts, the code $c_0$ of its run makes $\mathrm{Run}(M,c_0)$ a true $\Delta_0$ sentence, which $\PA$ proves.
+\end{proof}
+
+\subsection{Definition}
+
+\begin{definition}[Busy Beaver rank]
+\label{def:rank}
+A machine $M$ \textbf{places} a sentence $A$ relative to $T$ if $T \vdash \Halts(M) \leftrightarrow \neg A$. The \textbf{Busy Beaver rank} of $A$ relative to $T$ is
+\[
+  \rank{T}{A} = \min\{\states(M) : M \text{ places } A \text{ relative to } T\},
+\]
+with $\min\emptyset = \infty$. A \textbf{placement} of $A$ at $n$ is a machine $M$ with $\states(M) = n$ together with a $T$-proof of the equivalence; it witnesses $\rank{T}{A} \leq n$.
+\end{definition}
+
+Two features of the definition are forced. The theory cannot be dropped,\footnote{\label{fn:trivial}If $A$ is true, the one-state machine $M_\infty$ with $\delta(1,0) = (1,0,R)$ never halts and $\Halts(M_\infty) \leftrightarrow \neg A$ is true. If $A$ is false, the one-state machine with $\delta$ undefined everywhere halts at once and the equivalence is again true. So the semantic version of the rank, with ``is true'' in place of ``$T$ proves'', is the constant $1$.} and the equivalence cannot be weakened to an implication.\footnote{$\Halts(M) \to \neg A$ alone is satisfied by any non-halting machine, and $\neg A \to \Halts(M)$ alone by any machine that halts immediately.}
+
+\subsection{Properties}
+
+\begin{proposition}[Totality]
+\label{prop:total}
+Let $T \supseteq \PA$.
+\begin{enumerate}[label=(\roman*)]
+\item If $A$ is $\PiOne$ then $\rank{T}{A} < \infty$.
+\item If $\rank{T}{A} < \infty$ then $T \vdash A \leftrightarrow B$ for some $\PiOne$ sentence $B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Write $A$ as $\forall x\,\phi(x)$ with $\phi$ in $\Delta_0$. Let $M$ enumerate $x = 0, 1, \ldots$, evaluate $\phi(x)$, and halt at the first $x$ with $\neg\phi(x)$. That $\Halts(M) \leftrightarrow \exists x\,\neg\phi(x)$ is the correctness of a program against its specification and is provable in $\PA$. (ii) Take $B = \neg\Halts(M)$ for a placing $M$ and apply \cref{prop:halt-sigma1}.
+\end{proof}
+
+We call a sentence \textbf{placeable} if it is $T$-provably equivalent to a $\PiOne$ sentence; by \cref{prop:total} these are exactly the sentences with finite rank. A $\SigmaOne$ sentence $A$ is not placeable unless $T$ decides it, but its negation is, and when we speak of the rank of an existence statement such as ``there is an odd perfect number'' we mean $\rank{T}{\neg A}$, the rank of the corresponding non-existence statement. The machine placing $\neg A$ halts if and only if $A$ is true.
+
+\begin{proposition}
+\label{prop:basic}
+\begin{enumerate}[label=(\roman*)]
+\item If $T \vdash A \leftrightarrow B$ then $\rank{T}{A} = \rank{T}{B}$.
+\item If $T \subseteq T'$ then $\rank{T'}{A} \leq \rank{T}{A}$.
+\item If $T \vdash A$ or $T \vdash \neg A$ then $\rank{T}{A} = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) A machine placing $A$ places $B$ by composing proofs. (ii) A $T$-proof is a $T'$-proof. (iii) If $T \vdash A$ then $T \vdash \neg A \leftrightarrow \bot$, and $T \vdash \Halts(M_\infty) \leftrightarrow \bot$ by induction on the step count. If $T \vdash \neg A$, the one-state machine that halts at once places $A$.
+\end{proof}
+
+By (iii), every sentence of rank at least $2$ is undecided by $T$. For $T = \ZF$ these include the open $\PiOne$ problems, if $\ZF$ does not decide them, and the sentences $\ZF$ provably does not decide, such as $\Con{\ZF}$.
+
+\subsection{Soundness}
+
+$T$ is \textbf{$\SigmaOne$-sound} if every $\SigmaOne$ sentence it proves is true; equivalently, whenever $T$ proves that a machine halts, the machine halts. This is the same as Gödel's $1$-consistency, and it follows from $\omega$-consistency and from the existence of a model of $T$ whose natural numbers are the standard ones. It is stronger than consistency: assuming $\PA$ is consistent, $\PA + \neg\Con{\PA}$ is consistent by Gödel's second theorem but proves the false $\SigmaOne$ sentence $\neg\Con{\PA}$. $\PiOne$-soundness, by contrast, is not an extra assumption at all: a consistent $T \supseteq \PA$ cannot prove a false $\PiOne$ sentence, because the negation of a false $\PiOne$ sentence is a true $\SigmaOne$ sentence, which $\PA$ already proves by \cref{prop:halt-sigma1}. The theorems below that need more than consistency need $\SigmaOne$-soundness, and we say so where it is used.
+
+\begin{theorem}[Decision]
+\label{thm:decides}
+Let $A$ be a $\PiOne$ sentence, let $M$ place $A$ relative to $T$ with $\states(M) = n$, and let $T$ be $\SigmaOne$-sound. Then $A$ is true if and only if $M$ has not halted after $\BB(n)$ steps. If $A$ is false then $T \vdash \neg A$, whether or not $T$ is $\SigmaOne$-sound.
+\end{theorem}
+
+\begin{proof}
+$M$ halts if and only if it halts within $\BB(n)$ steps, so it suffices to show that $\Halts(M) \leftrightarrow \neg A$ is true. If $M$ halts then $\PA \vdash \Halts(M)$ by \cref{prop:halt-sigma1}, so $T \vdash \neg A$, and $\neg A$ is true by $\SigmaOne$-soundness. If $\neg A$ is true then, being $\SigmaOne$, it is provable in $\PA$, so $T \vdash \Halts(M)$, and $M$ halts by $\SigmaOne$-soundness. The last clause is the second step: $\neg A$ true implies $\PA \vdash \neg A$.
+\end{proof}
+
+The hypothesis cannot be dropped. Assume $\PA$ consistent and let $T^* = \PA + \neg\Con{\PA}$. The one-state machine that halts at once places $\Con{\PA}$ relative to $T^*$, since $T^* \vdash \neg\Con{\PA}$; but $\Con{\PA}$ is true and the machine halts. The theorem says that the value $\BB(n)$ decides every $\PiOne$ sentence of rank at most $n$ at once. It does not give a procedure: $\BB(n)$ is unknown for $n \geq 6$, and even given the value, simulating $M$ for $\BB(6)$ steps is not possible.
+
+\subsection{Calibration rungs}
+
+\begin{convention}[Calibration rungs]
+\label{conv:entries}
+The tables in this paper record placements: a machine $M$ and a proof, formalizable in $\PA$, that $\Halts(M) \leftrightarrow \neg A$. If $T$ decides $A$ then $\rank{T}{A} = 1$ by \cref{prop:basic}(iii), and the placement says nothing about $\rank{T}{A}$. We still record such placements at the size of the machine. We call these \textbf{calibration rungs}: two appear below relative to $\ZF$, Fermat's Last Theorem, which $\ZF$ proves, and $\Con{\PA}$, which $\ZF$ proves. The figure for $\Con{\PA}$ is an upper bound on its rank relative to $\PA$; the figure for Fermat's Last Theorem is the size of a counterexample search computed as if the theorem were open.
+\end{convention}

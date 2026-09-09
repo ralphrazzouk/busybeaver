@@ -1,0 +1,32 @@
+title: Fermat's Last Theorem
+form: Π₁
+halts_iff: "false"
+statement: >
+  a^n + b^n = c^n has no solution in positive integers for n ≥ 3 (Wiles 1994). The machine
+  searches all (n, a, b, c) and halts iff one is found.
+notes: >
+  A resolved problem, kept as a calibration rung: the only published placement is Randels'
+  1965 flowchart estimate of "< 400 states". The search is by a growing bound B, with the
+  exponent taking B values from 3 and a, b, c running to B, so every tuple is eventually
+  reached (reference.py checks the enumeration covers a full box). Two things make it cheap
+  enough to test: a^n is computed once per (n, a) rather than per tuple, and the c loop stops
+  as soon as c^n passes a^n + b^n.
+placements:
+  - id: tme-211
+    states: 211
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: fermat_tme.py
+    machine: machines/fermat_tme.tm
+    note: >
+      framework 75 + decision DAG 136, sixteen registers; powers by repeated multiplication,
+      multiplication by repeated addition. Checked with the native simulator (tools/tmrun):
+      with exponents from 1 it halts on 1 + 1 = 2; with the exponent fixed at 2 it halts after
+      1.04·10¹⁰ steps and the decoded registers are exactly (n,a,b,c) = (2,3,4,5), the
+      Pythagorean triple; with the exponent fixed at 3 and a probe at bound 4 it halts at the
+      end of that bound (2.6·10¹⁰ steps), so no a³ + b³ = c³ with a, b, c ≤ 4 was found; a
+      probe on the real exponent range halts at the end of bound 2; and the machine itself
+      does not halt in 2·10¹¹ steps.
+    budget: 30000000000

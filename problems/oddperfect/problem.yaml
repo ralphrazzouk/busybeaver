@@ -1,0 +1,38 @@
+title: No odd perfect number
+form: Π₁
+halts_iff: "false"
+statement: >
+  No odd n equals the sum of its proper divisors. The machines sum the proper divisors of
+  each odd n by trial division and halt iff the sum equals n.
+placements:
+  - id: tme-121
+    states: 121
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: oddperfect_tme.py
+    machine: machines/oddperfect_tme.tm
+    note: >
+      framework 57 + decision DAG 64, seven registers. Checked by variants that halt iff the
+      proper-divisor sum equals a constant instead of n: sum 1 halts at n = 3, sum 4 halts at
+      n = 9 (= 1 + 3), sum 2 never halts (no odd n has it); the real machine does not halt in
+      2·10⁸ steps.
+
+      Verified in lean/BBLadder/OddPerfect/Refine121.lean: halts_iff_exists_odd_natPerfect proves blank-tape halting iff an odd Nat.Perfect number exists. The axiom dependencies are propext, Classical.choice, Lean.ofReduceBool, and Quot.sound; no sorryAx. Run lake build BBLadder.Verified from lean/ to check the completed placements and their axiom lists.
+    budget: 200000000
+  - id: nql-351
+    states: 351
+    symbols: 2
+    method: nql
+    status: claimed
+    date: 2026-09
+    source: oddperfect.nql
+    machine: machines/oddperfect.tm
+    rigs:
+      - subs: {"if (s == n)": "if (s == 4)"}
+        expect_halt: true
+        note: n = 9 has proper-divisor sum 1 + 3 = 4
+      - subs: {"if (s == n)": "if (s == 1 + n)"}
+        expect_halt: false
+        note: no odd n ≤ budget has σ(n) − n = n + 1 (first odd abundant is 945, far beyond)

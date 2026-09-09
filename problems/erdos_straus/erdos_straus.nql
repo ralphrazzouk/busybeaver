@@ -1,0 +1,34 @@
+/* Erdős–Straus: for every n >= 2, 4/n = 1/x + 1/y + 1/z has a solution in positive
+   integers.  Equivalent: 4xyz = n(xy + yz + zx).  Search x <= y <= z; for fixed n, x
+   ranges over n/4 < x <= 3n/4 and y over x <= y <= 2nx/(4x - n); z is then determined:
+   z = nxy / (4xy - n(x+y)) must be a positive integer.  Halts iff some n has no solution.
+   Hook FOUND runs when a solution is found. */
+global n; global x; global y; global ybound; global num; global den; global r; global found;
+
+proc modulus(a, b, out) { out = a; while (out >= b) { out = out - b; } }
+
+proc main() {
+    n = 1;
+    while (0 < n) {
+        n = n + 1;
+        found = 0;
+        x = 1;
+        while (x + x + x + x <= n + n + n) {
+            if (n < x + x + x + x) {
+                ybound = (n * x + n * x) / (x + x + x + x - n);
+                y = x;
+                while (y <= ybound) {
+                    den = 4 * x * y - n * x - n * y;
+                    if (0 < den) {
+                        num = n * x * y;
+                        modulus(num, den, r);
+                        if (r == 0) { found = 1; /*FOUND*/ }
+                    }
+                    y = y + 1;
+                }
+            }
+            x = x + 1;
+        }
+        if (found == 0) { return; }
+    }
+}

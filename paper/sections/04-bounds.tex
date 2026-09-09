@@ -1,0 +1,102 @@
+\section{Lower bounds and the ceiling}
+\label{sec:bounds}
+
+\subsection{The floor}
+
+\begin{theorem}[Floor]
+\label{thm:floor}
+Let $T \supseteq \PA$ be consistent, and suppose $T$ proves, for each machine $M$ with at most five states, either $\Halts(M)$ or $\neg\Halts(M)$. Then every sentence $A$ that $T$ does not decide has $\rank{T}{A} \geq 6$.
+\end{theorem}
+
+\begin{proof}
+Suppose $M$ places $A$ and $\states(M) \leq 5$. By hypothesis $T \vdash \Halts(M)$ or $T \vdash \neg\Halts(M)$. Since $T \vdash \Halts(M) \leftrightarrow \neg A$, $T$ decides $A$.
+\end{proof}
+
+The hypothesis is what the determination of $\BB(5)$ supplies, up to one step we have not checked. Every machine with at most five states either halts within $\BB(5) = 47\,176\,870$ steps, in which case $\PA$ proves $\Halts(M)$ by \cref{prop:halt-sigma1}, or is certified non-halting by one of the five deciders of \cite{bbchallenge2024} (loops, $n$-gram closed position sets, repeated word lists, finite automata reduction, and its weighted variant) or by an individual proof for one of thirteen sporadic machines. The classification is formalized in Coq \cite{bbchallenge2024}, whose logic is far stronger than $\PA$. Each certificate is an induction on the run and we expect it to be formalizable in $\PA$; the bbchallenge team has stated informally that all deciders translate into $\PA$, and indeed into $\mathrm{RCA}_0$ \cite{Aaronson2024BB5}, but this has not been carried out in print. Until it is, the floor for $T \supseteq \PA$ rests on that expectation, and \cref{thm:floor} as stated does not.
+
+Two further cautions. The floor concerns sentences that $T$ does not decide, not sentences that are open. A true conjecture may have an undiscovered $T$-proof, in which case its rank is $1$; asserting $\rank{T}{A} \geq 6$ for a named conjecture $A$ asserts that $T$ does not decide $A$, which for every problem in \cref{sec:placements} is itself unknown. And $\rank{T}{A} \geq 6$ says nothing about the rank of $\neg A$ unless $\neg A$ is also placeable.
+
+\begin{proposition}
+\label{prop:floor-converse}
+Let $n$ be the least number of states of a machine whose halting $T$ does not decide, and let $M_0$ be such a machine with $n$ states. Then $\rank{T}{\neg\Halts(M_0)} = n$.
+\end{proposition}
+
+\begin{proof}
+$M_0$ places $\neg\Halts(M_0)$. A machine with fewer than $n$ states is decided by $T$, and a decided machine places no undecided sentence, as in \cref{thm:floor}.
+\end{proof}
+
+So the least rank of a $T$-undecided sentence is the least size of a $T$-undecided machine. For $T = \ZF$ this number lies between $6$ and $393$ (\cref{sec:ceiling}); nothing narrower is known. Aaronson has conjectured that it is below $20$ \cite{Aaronson2020}, and more recently that it may be $7$, $8$, or $9$ \cite{Aaronson2025BB6}; these are conjectures, and no argument places any specific six-state machine outside $\ZF$.
+
+\begin{theorem}[Rigidity]
+\label{thm:rigid}
+Let $n \geq 1$ and $T \supseteq \PA$ consistent. Consider:
+\begin{enumerate}[label=(\roman*)]
+\item every sentence $A$ that $T$ does not decide has $\rank{T}{A} \geq n+1$;
+\item $T$ decides $\Halts(M)$ for every machine $M$ with at most $n$ states;
+\item $T \vdash \BB(n) = \bar b$ for some numeral $\bar b$.
+\end{enumerate}
+Then (i) and (ii) are equivalent, (iii) implies (ii), and if $T$ is $\SigmaOne$-sound then (ii) implies (iii).
+\end{theorem}
+
+\begin{proof}
+(i)$\Rightarrow$(ii): if $M$ has at most $n$ states and $T$ does not decide $\Halts(M)$, then $\neg\Halts(M)$ is an undecided sentence placed by $M$, so of rank at most $n$.
+(ii)$\Rightarrow$(i): the proof of \cref{thm:floor}.
+(iii)$\Rightarrow$(ii): if $T \vdash \BB(n) = \bar b$, then for every $M$ with at most $n$ states $T$ proves that $M$ halts within $b$ steps or never halts; whether $M$ halts within $b$ steps is a $\Delta_0$ sentence that $\PA$ decides, and either way $T$ decides $\Halts(M)$.
+(ii)$\Rightarrow$(iii) under $\SigmaOne$-soundness: for each $M$ with at most $n$ states, if $T \vdash \Halts(M)$ then $M$ halts by $\SigmaOne$-soundness, at some standard time $t_M$, and $\PA$ proves that it halts at $t_M$; if $T \vdash \neg\Halts(M)$ the non-halting is already a theorem of $T$. Let $b$ be the largest $t_M$. Then $T$ proves that some machine halts at step $b$ and that none halts later, which is $\BB(n) = \bar b$.
+\end{proof}
+
+Without $\SigmaOne$-soundness the last implication fails. Take a machine $U$ whose halting $\PA$ does not decide; $U$ does not halt, since a halt would be $\PA$-provable. Let $n \geq \states(U)$ and extend $\PA + \Halts(U)$, which is consistent, by consistent decisions of the finitely many remaining halting sentences of machines with at most $n$ states. The result satisfies (ii). But for every numeral $\bar b$, $\PA$ proves that $U$ has not halted within $b$ steps, so the result cannot prove $\BB(n) = \bar b$ without proving $\neg\Halts(U)$ and becoming inconsistent.
+
+For a $\SigmaOne$-sound $T$, the theorem says that the least rank of a $T$-undecided sentence is exactly one more than the largest $n$ for which $T$ proves the value of $\BB(n)$. It is a statement about $T$, not about what anyone knows: the number does not move when a proof is found, only our knowledge of it does. The general lower bound we can currently establish for undecided sentences is $6$, and it will become $7$ when the six-state machines are classified in a way that $T$ can verify, and not before.
+
+\subsection{Lower bounds for specific sentences}
+
+\begin{proposition}
+\label{prop:specific-lower}
+Let $A$ be $T$-undecided and $n \geq 1$. Then $\rank{T}{A} > n$ if and only if $T \nvdash \Halts(M) \leftrightarrow \neg A$ for every $T$-undecided machine $M$ with at most $n$ states.
+\end{proposition}
+
+\begin{proof}
+A $T$-decided machine places no undecided sentence, so only undecided machines can place $A$.
+\end{proof}
+
+The right-hand side is a relative independence statement: $T$ cannot prove a specific undecided sentence equivalent to the halting of a specific undecided machine. For sentences built for the purpose such statements are available, and they give sentences of every large rank.
+
+\begin{proposition}
+\label{prop:counting}
+Let $T \supseteq \PA$ be consistent. For every $n$ there is a $\PiOne$ sentence $R$ with $\rank{T}{R} > n$.
+\end{proposition}
+
+\begin{proof}
+Extend $T$ to a consistent theory $S$ that decides $\Halts(M)$ for every machine $M$ with at most $n$ states, by adding finitely many axioms as in the discussion after \cref{thm:rigid}. Let $R$ be a Rosser sentence for $S$ \cite{Rosser1936}: a $\PiOne$ sentence that $S$ neither proves nor refutes, which exists because $S$ is consistent. If some $M$ with at most $n$ states placed $R$ relative to $T$, then $S \vdash \Halts(M) \leftrightarrow \neg R$ and $S$ decides $\Halts(M)$, so $S$ would decide $R$.
+\end{proof}
+
+The construction is not effective in $n$: choosing the axioms of $S$ requires knowing which machines halt. It shows that the rank is unbounded on $\PiOne$ sentences, which one can also see by counting: iterated Rosser sentences $R_0, R_1, \ldots$, each a Rosser sentence for $T + R_0 + \cdots + R_{j-1}$, are pairwise $T$-inequivalent, since $T \vdash R_i \leftrightarrow R_j$ with $i < j$ would make $R_j$ a theorem of $T + R_0 + \cdots + R_{j-1}$; and there are finitely many machines of each size. What is not available, for any of the problems in \cref{sec:placements} or for any other conjecture that arose independently of this question, is a proof that $\rank{T}{A} > 6$. We know of no technique for such a bound. This is the sense in which the rank of an open problem is known only from above.
+
+\subsection{The ceiling}
+\label{sec:ceiling}
+
+\begin{theorem}[Ceiling]
+\label{thm:ceiling}
+Let $T$ be $\SigmaOne$-sound. If $\rank{T}{\Con{T}} \leq c$ then $T$ does not prove $\BB(n) = \bar b$ for any $n \geq c$ and any numeral $\bar b$.
+\end{theorem}
+
+\begin{proof}
+Let $M$ place $\Con{T}$ with $\states(M) \leq c$. If $T \vdash \BB(n) = \bar b$ for some $n \geq c$, then $T \vdash \BB(c) \leq \bar b$, so $T$ decides $\Halts(M)$ as in \cref{thm:rigid}, hence decides $\Con{T}$. $T$ is consistent, so by G\"odel's second theorem $T \nvdash \Con{T}$; therefore $T \vdash \neg\Con{T}$, a false $\SigmaOne$ sentence, contradicting $\SigmaOne$-soundness.
+\end{proof}
+
+This is the theorem of Yedidia and Aaronson \cite{YedidiaAaronson2016}, stated by them and by Aaronson \cite{Aaronson2020} under the assumption that $T$ is arithmetically sound; $\SigmaOne$-soundness is what the proof uses. Consistency alone does not suffice: $T^* = \PA + \neg\Con{\PA}$ is consistent, proves $\neg\Con{T^*}$ (a proof of $0 = 1$ from $\PA$ is one from $T^*$), so $\rank{T^*}{\Con{T^*}} = 1$, and $T^*$ proves $\BB(1) = 1$.
+
+The machines that witness the hypothesis for $T = \ZF$ have their own history. Yedidia and Aaronson's $7910$-state machine \cite{YedidiaAaronson2016} searches for a counterexample to a statement of Friedman about order-invariant graphs \cite{FriedmanOIG}; that statement implies $\Con{\ZFC}$ and is equivalent to the consistency of $\ZFC$ plus the stationary Ramsey property, so the machine bounds the least $n$ at which $\ZF$ cannot prove $\BB(n)$ under a large-cardinal consistency assumption, but does not place $\Con{\ZF}$ itself. O'Rear's machines of $1919$ and then $748$ states \cite{ORear2017} search directly for a proof of $0 = 1$ from the axioms of $\ZF$ and remove that dependency \cite{Aaronson2020}; Riebel's $745$ \cite{Riebel2023} and Wade's $432$ \cite{Wade2025} are refinements of the same search. Wade's repository, at the commit used for the compiler in this paper, reports a further reduction to $393$ states (August 2026) \cite{Wade2025}; the bbchallenge record still lists $432$ \cite{bbchallengeWikiIndep}. None of these machines has a machine-checked correctness proof, and Wade's $432$-state version received a bug fix twelve days after it was committed. We call the best of these figures the \textbf{ceiling} and write it as $432$ in the tables, with $393$ as the reported but unreviewed value. For $\PA$ the corresponding figure is $372$ \cite{House2026PA}, for a set-theoretic presentation of a theory mutually interpretable with $\PA$ \cite{House2026MO}. A placement of $A$ at $n$ above the ceiling is a valid upper bound on $\rank{\ZF}{A}$, but the value $\BB(n)$ that would decide $A$ is one $\ZF$ cannot prove, if $\ZF$ is $\SigmaOne$-sound. For $n$ between $6$ and the ceiling nothing is known either way.
+
+\subsection{What the numbers do and do not order}
+
+Every figure in this paper is an upper bound, and upper bounds do not order the quantities they bound: from $\rank{\ZF}{A} \leq 223$ and $\rank{\ZF}{B} \leq 432$ nothing follows about which of $\rank{\ZF}{A}$ and $\rank{\ZF}{B}$ is smaller. What the figures order is the sizes of the counterexample searches that have been written down. Two observations survive this caution. First, the size of a consistency search is dominated by the encoding of the axioms of the theory, and the size of a number-theoretic search by the arithmetic of the check; there is no reason for these to be comparable, and the placements are consistent with that: $\Con{\ZF}$ at $432$ sits between the Erd\H{o}s-Straus conjecture at $223$ and the Riemann hypothesis at $744$. Second, the rank is not proof difficulty: Fermat's Last Theorem is placed at $211$ and Brocard's problem at $114$, and for $T = \ZF$ the rank of Fermat's Last Theorem is $1$.
+
+\subsection{Summary}
+
+The landmarks, each an upper bound except the first two:
+\[
+  \underbrace{1}_{\text{decided}} < \underbrace{6}_{\text{floor}} \leq \underbrace{15}_{\text{Erd\H{o}s}} < \underbrace{25}_{\text{Goldbach}} < \underbrace{114 \ldots 223}_{\text{this paper}} < \underbrace{372}_{\Con{\PA}} < \underbrace{432}_{\Con{\ZF}} < \underbrace{744}_{\text{RH}}.
+\]
+For every open problem on this line the gap between the floor and the best placement is at least a factor of $2.5$ (Erd\H{o}s, $15/6$), and no technique is known that would close any of it from below.

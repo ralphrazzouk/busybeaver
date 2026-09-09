@@ -1,0 +1,126 @@
+# Published placements of problems on the Busy Beaver ladder. This file is the literature record only; the project's own placements live in problems/<name>/problem.yaml and are never mixed into it.
+#
+# states/symbols: the machine's domain BB(states, symbols).
+# status: verified (machine-checked equivalence proof) | claimed | unverified | historical
+# Sources are given as they appear in the bbchallenge wiki (Cryptids, Logical independence) and Aaronson's Busy Beaver Frontier, retrieved Sep 2026.
+
+- problem: Erdős' conjecture on powers of 2 (for n > 8, 2^n in base 3 contains a 2)
+  form: Π₁
+  states: 15
+  symbols: 2
+  who: Stérin & Woods
+  year: 2021
+  status: proved
+  source: arXiv:2107.12475
+- problem: Erdős' conjecture on powers of 2
+  form: Π₁
+  states: 5
+  symbols: 4
+  who: Stérin & Woods
+  year: 2021
+  status: proved
+  source: arXiv:2107.12475
+- problem: Goldbach's conjecture
+  form: Π₁
+  states: 25
+  symbols: 2
+  who: anonymous (27 states, 2016); Leng Yijun (25, Lean proof)
+  year: 2024
+  status: verified
+  source: github.com/lengyijun/goldbach_tm
+- problem: Goldbach's conjecture
+  form: Π₁
+  states: 43
+  symbols: 2
+  who: unknown
+  year: 2016
+  status: historical
+  source: Wikipedia, Busy beaver
+- problem: Goldbach's conjecture (Laconic-compiled)
+  form: Π₁
+  states: 4888
+  symbols: 2
+  who: Yedidia & Aaronson
+  year: 2016
+  status: historical
+  source: arXiv:1605.04343
+- problem: Weak Collatz conjecture (3x+1 has no cycle other than 1-4-2)
+  form: Π₁
+  states: 124
+  symbols: 2
+  who: Stérin
+  year: 2021
+  status: unverified
+  source: docs.bbchallenge.org/other/weak_Collatz_conjecture_124_2.txt
+- problem: Weak Collatz conjecture
+  form: Π₁
+  states: 43
+  symbols: 4
+  who: Stérin
+  year: 2021
+  status: unverified
+  source: docs.bbchallenge.org/other/weak_Collatz_conjecture_43_4.txt
+- problem: Consistency of Peano arithmetic
+  form: Π₁
+  states: 372
+  symbols: 2
+  who: M. House (LegionMammal978)
+  year: 2026
+  status: claimed
+  source: github.com/LegionMammal978/turing_machine_explorer
+- problem: Fermat's Last Theorem
+  form: Π₁
+  states: 400
+  symbols: 2
+  who: Randels (flowchart, "< 400")
+  year: 1965
+  status: historical
+  source: Studies in Turing Machines (1965), resolved by Wiles 1994
+- problem: Consistency of ZF (hence ZFC)
+  form: Π₁
+  states: 432
+  symbols: 2
+  who: A. J. Wade (after Yedidia–Aaronson 7910, O'Rear 748, Riebel 745, Ridenour 643/636, Wade 588/549)
+  year: 2025
+  status: claimed
+  source: codeberg.org/ajwade/turing_machine_explorer
+- problem: Consistency of ZFC + arbitrarily large subtle cardinals
+  form: Π₁
+  states: 493
+  symbols: 2
+  who: M. House
+  year: 2026
+  status: claimed
+  source: github.com/Saoi2/turing_machine_explorer
+- problem: Riemann hypothesis (Lagarias criterion, Matiyasevich's integer form)
+  form: Π₁
+  states: 744
+  symbols: 2
+  who: Matiyasevich & O'Rear (Yedidia–Aaronson had 5372)
+  year: 2016
+  status: claimed
+  source: github.com/sorear/metamath-turing-machines
+- problem: Consistency of ZF
+  form: Π₁
+  states: 745
+  symbols: 2
+  who: J. Riebel
+  year: 2023
+  status: historical
+  source: papers/bachelor-thesis-undecidability-bb748.pdf
+- problem: Consistency of ZF
+  form: Π₁
+  states: 748
+  symbols: 2
+  who: S. O'Rear
+  year: 2017
+  status: historical
+  source: github.com/sorear/metamath-turing-machines
+- problem: Consistency of ZF (Friedman's order-invariant graph statement)
+  form: Π₁
+  states: 7910
+  symbols: 2
+  who: Yedidia & Aaronson
+  year: 2016
+  status: historical
+  source: arXiv:1605.04343

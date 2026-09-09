@@ -1,0 +1,38 @@
+title: Legendre's conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  For every n ≥ 1 there is a prime p with n² < p < (n+1)². The machines test each candidate
+  in the interval by trial division and halt iff some interval has none.
+notes: >
+  The candidates for n are the 2n values after n²; the next value is (n+1)², which is skipped,
+  so a single running counter p visits every interval with no squaring (reference.py).
+placements:
+  - id: tme-129
+    states: 129
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: legendre_tme.py
+    machine: machines/legendre_tme.tm
+    note: >
+      framework 61 + decision DAG 68, nine registers. Checked by probe variants that halt
+      after the interval for n = 2 and for n = 3 (so the n = 1 and n = 2 intervals each found a
+      prime and did not halt the machine early), and the real machine does not halt in 3·10⁸ steps.
+    budget: 300000000
+  - id: nql-460
+    states: 460
+    symbols: 2
+    method: nql
+    status: claimed
+    date: 2026-09
+    source: legendre.nql
+    machine: machines/legendre.tm
+    rigs:
+      - subs: {"/*FOUND*/": "return;"}
+        expect_halt: true
+        note: halts on the first prime found (n = 1, p = 2)
+      - subs: {"if (found == 0) { return; }": "if (found == 0 || n == 3) { return; }"}
+        expect_halt: true
+        note: probe n = 3 (intervals for n = 1, 2 each contain a prime, so no earlier halt)

@@ -1,0 +1,43 @@
+title: Erdős–Straus conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  For every n ≥ 2, 4/n = 1/x + 1/y + 1/z has a solution in positive integers. The machines
+  search x and y for each n and halt iff some n has no solution.
+notes: >
+  Multiplication-free search (reference.py): with D = 4x − n > 0, the denominator
+  A(y) = 4xy − n(x+y) and the numerator N(y) = nxy are linear in y (A += D, N += nx), the
+  y range is A ≤ nx, and z = N/A must be an integer. Restricting to x ≤ 3n/4 loses nothing
+  (any solution can be ordered x ≤ y ≤ z); the machine lets x run to n, which is harmless.
+placements:
+  - id: tme-223
+    states: 223
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: erdos_straus_tme.py
+    machine: machines/erdos_straus_tme.tm
+    note: >
+      framework 71 + decision DAG 152, twelve registers. Checked by probe variants (halt at
+      the end of round n = 2 and n = 3, so those rounds found solutions and did not halt
+      early), a variant that never records solutions (the verdict halts at the end of round
+      2), the real machine not halting in 3·10⁸ steps, and a register trace showing every
+      completed round (n = 2..6) with its solution flag set. Below the ZF ceiling; the NQL
+      version (637) was not.
+    budget: 300000000
+  - id: nql-637
+    states: 637
+    symbols: 2
+    method: nql
+    status: claimed
+    date: 2026-09
+    source: erdos_straus.nql
+    machine: machines/erdos_straus.tm
+    rigs:
+      - subs: {"/*FOUND*/": "return;"}
+        expect_halt: true
+        note: halts on the first solution (n = 2)
+      - subs: {"if (found == 0) { return; }": "if (found == 0 || n == 5) { return; }"}
+        expect_halt: true
+        note: probe n = 5 (n = 2, 3, 4 all have solutions, so no earlier halt)

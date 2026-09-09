@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+scratch/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+/.venv/
+/venv/
+/build/
+/dist/
+
+# Local secrets and editor/OS noise
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Generated and internal documents, not published
+/LADDER.md
+/REVIEW.md
+/THIRD_PARTY_NOTICES.md
+
+# Third-party material: cloned repositories and other people's papers.
+# See README.md for what goes in resources/ and where to get it.
+resources/
+papers/
+
+# Lean build products and generator intermediates
+lean/.lake/
+lean/*.json
+!lean/lake-manifest.json
+
+# Native simulator build products (source tmrun.rs is committed)
+/tools/tmrun/tmrun
+tools/tmrun/*.exe
+tools/tmrun/*.pdb
+tools/tmrun/target/
+tools/tmrun/.tmrun-build-*/
+
+# LaTeX intermediates; main.tex, sections/, references.bib and main.pdf are committed
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.run.xml
+paper/*.synctex.gz
+paper/build.log
+
+/assets

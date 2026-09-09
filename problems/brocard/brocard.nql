@@ -1,0 +1,17 @@
+/* Brocard's problem: n! + 1 is a perfect square only for n = 4, 5, 7.
+   Halts iff some n >= 8 has n! + 1 = m^2.  f = n! is maintained incrementally.
+   Hook SQUARE runs when m*m == f + 1 (the real program returns there). */
+global n; global f; global m; global mm;
+
+proc main() {
+    n = 7;
+    f = 5040;
+    while (0 < n) {
+        n = n + 1;
+        f = f * n;
+        m = 1;
+        mm = 1;
+        while (mm < f + 1) { m = m + 1; mm = m * m; }
+        if (mm == f + 1) { /*SQUARE*/ return; }
+    }
+}

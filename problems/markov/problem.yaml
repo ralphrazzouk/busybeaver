@@ -1,0 +1,91 @@
+title: Markov uniqueness conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  A Markov triple is a solution in positive integers of x² + y² + z² = 3xyz.
+  Frobenius (1913): every Markov number is the largest element of exactly one
+  Markov triple x ≤ y ≤ z. A counterexample is two distinct ordered triples
+  with the same maximum; the search enumerates z and, for each z, all (x, y).
+notes: >
+  Reformulation used by the hand-built machine (DESIGN.md §1a): for fixed x and
+  z ≥ 2, f(y) = 3xzy − (x²+y²+z²) is strictly increasing on 1..z, so the search
+  needs only increment, add-block, and decrement-with-zero-test, and no bound on
+  y. For z ≥ 3 no triple has x = y, so the ordered count is twice the unordered
+  one and the machine halts on the third ordered hit at one z.
+placements:
+  - id: tme-156
+    states: 156
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: markov_tme.py
+    machine: machines/markov_tme.tm
+    note: >
+      Machine-checked: lean/BBLadder/Markov/Refine156.lean proves
+      `halts_iff_not_uniqueness : Halts machine ↔ ¬ MarkovUniqueness` for this machine
+      (axioms: propext, Classical.choice, Quot.sound, Lean.ofReduceBool; no sorry). The chain is:
+      framework lemmas on the concrete table (Framework156) → register-level machine (Abstract156,
+      Regs156) → one lemma per instruction site from the static CFG (Nodes156, generated) → loop
+      closed forms and segments (Loops156, Segments156) → one machine run per Program2 step
+      (Steps156) → representation relation and refinement (Refine156) → Program2 ↔ Program ↔
+      conjecture. The table in Lean is regenerated from this .tm file and identical.
+      The shrink-only program (program2.py) compiled with Andrew Wade's TMBuilder
+      (resources/turing_machine_explorer, the compiler behind the 432-state ZF machine):
+      framework 63 + decision DAG 93, ten registers. First version 189; then: e0 += 3z by
+      three increments per unit of z instead of a register t; the round loop rotated so the
+      round-end bookkeeping uses the old z (no correction decrements, z starts at 1); e0 kept
+      at 3xz − 2 so e := e0 − 1; the y-loop as `while g ≠ 0` with the hit block after it and
+      the underflow branch leaving the whole y block; no zeroing of g/d where they are known
+      to be 0; label blocks placed next to atoms so no no-op register is needed. Checked by
+      rigged hit budgets (0 → halts at the first hit, z = 2; 1 → halts at the second, z = 5;
+      2 → no halt in 2·10⁸ steps) and by decoding the register file along the run: hits per z
+      and d0 per round agree with program2.py through z = 7. See DESIGN.md §8 for the
+      TMBuilder constraints found on the way. Verified: lean/BBLadder/Markov/Refine156.lean proves
+      halts_iff_not_uniqueness for this machine (axioms propext, Classical.choice, Quot.sound,
+      Lean.ofReduceBool; no sorry in the dependency cone).
+    budget: 200000000
+  - id: nql-349
+    states: 349
+    symbols: 2
+    method: nql
+    status: claimed
+    date: 2026-09
+    source: markov.nql
+    machine: machines/markov_349.tm
+    note: >
+      First version 419; source-level tuning (variants.py) brought it to 349.
+      Formalized in Lean (lean/BBLadder/Markov/Machine349.lean); equivalence proof not attempted.
+    rigs:
+      - subs: {"/*PROBE*/": "if (z == 3) { return; }"}
+        expect_halt: true
+        note: probe z=3
+      - subs: {"/*AFTER*/": "if (z == 2 && 0 < found) { return; }"}
+        expect_halt: true
+        note: 2 is a Markov number
+      - subs: {"/*AFTER*/": "if (z == 3 && 0 < found) { return; }", "/*PROBE*/": "if (z == 4) { return; }"}
+        expect_halt: true
+        note: 3 is not Markov (halts on the z=4 probe, not before)
+      - subs: {"/*AFTER*/": "if (z == 5 && 0 < found) { return; }"}
+        expect_halt: true
+        note: 5 is a Markov number
+  - id: asm-73x11
+    states: 73
+    symbols: 11
+    method: assembled
+    status: verified
+    date: 2026-09
+    source: handbuilt.py
+    machine: machines/markov_73x11.txt
+    note: >
+      One block of cells, symbol = register, value = cell count. Machine-checked:
+      lean/BBLadder/Markov/Refine.lean proves
+      `halts_iff_not_uniqueness : Halts machine ↔ ¬ MarkovUniqueness`
+      with no `sorry` in its dependency cone (axioms: propext, Classical.choice,
+      Quot.sound, Lean.ofReduceBool, the last from `native_decide` on the finite
+      transition-table lookups). The chain is: generated per-macro shape lemmas →
+      generic macro semantics (Core/) → four phase lemmas (Phases73.lean) →
+      register-program correctness (Halts.lean, on Arith.lean) → refinement
+      (Refine.lean). Also checked empirically: the event stream (hits per z, D0 per
+      round) matches program.py over 2·10⁷ steps and rigged halt thresholds fire at
+      z = 2 and z = 5.

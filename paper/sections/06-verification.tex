@@ -1,0 +1,103 @@
+\section{Verification}
+\label{sec:verification}
+
+This section reports \lean{} 4 \cite{DeMouraUllrich2021} proofs over Mathlib of $\Halts(M) \leftrightarrow \neg A$ for four compiled two-symbol placements: Brocard ($114$ states), no odd perfect number ($121$), Legendre ($129$), and Markov uniqueness ($156$). The assembled $73$-state, $11$-symbol Markov machine is also verified. We describe the Markov proofs in detail, then the three further compiled refinements and their shared infrastructure. Module names refer to \cref{app:lean}; \texttt{BBLadder.Verified} guards the axiom dependencies of the four two-symbol endpoints.
+
+\subsection{What is formalized}
+
+\textbf{The machine model}: a machine with $n$ states and $k$ symbols is a function $\mathtt{Fin}\,n \to \mathtt{Fin}\,k \to \mathtt{Option}\,(\mathtt{Fin}\,n \times \mathtt{Stmt}\,k)$ over Mathlib's \texttt{Turing.Tape}, and $\Halts(M)$ is ``some iterate of the step function from the initial configuration is \texttt{none}''. This is \cref{conv:model}. The transition tables of both Markov machines are generated from the same files the simulator runs; for the $156$-state machine we re-generated the table from \texttt{markov\_tme.tm} and confirmed it is identical to the module in the repository.
+
+\textbf{The Markov conjecture}: \texttt{MarkovUniqueness} states that if $(x,y,z)$ and $(x',y',z)$ are positive solutions of $x^2+y^2+z^2 = 3xyz$ with $x \leq y \leq z$ and $x' \leq y' \leq z$ then $x = x'$ and $y = y'$. \texttt{CounterexampleAt}\,$z$ states that at least two pairs $(x,y)$ with $0 < x \leq y \leq z$ are solutions with $z$. The equivalence $\neg\texttt{MarkovUniqueness} \leftrightarrow \exists z,\ \texttt{CounterexampleAt}\,z$ is proved.
+
+\textbf{The Markov register program}: \texttt{Program} is the search as a small-step machine over eight registers and five control locations, halting on the third ordered solution at one $z$. Its correctness,
+\[
+  \texttt{halts\_iff'} : \texttt{Program.halts} \leftrightarrow \exists z,\ \texttt{CounterexampleAt}\,z,
+\]
+is proved by loop invariants: the $y$-loop maintains $g = -F(x,y,z)$ with $F(x,y,z) = 3xyz - (x^2+y^2+z^2)$, the $x$-loop maintains $d = x^2 - 3xz + z^2 + 1$, and the strict monotonicity of $F$ in $y$ on $[1,z]$ for $z \geq 2$, which is what lets the $y$-search run without a bound, is a lemma. This layer mentions no machine. It depends on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only.
+
+\subsection{The $73$-state, $11$-symbol machine}
+
+\begin{theorem}[\texttt{Refine.halts\_iff\_not\_uniqueness}]
+\label{thm:lean73}
+For the assembled $73$-state, $11$-symbol machine $M_{73}$, $\Halts(M_{73}) \leftrightarrow \neg\texttt{MarkovUniqueness}$. The proof depends on the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}, and on no admitted lemma.
+\end{theorem}
+
+The machine is assembled, not compiled: with eleven symbols each register operation has its own tape alphabet, and the machine is a sequence of macros (copy a block, subtract one block from another, sweep to a marker) of a few states each. The proof follows that structure. Per-state shape lemmas, proved by \texttt{native\_decide} from the table, feed generic macro semantics; these feed four phase lemmas matching the four control locations of \texttt{Program}; these give a simulation relation between program states and machine configurations. \texttt{Lean.ofReduceBool} enters only through \texttt{native\_decide} on table lookups.
+
+\subsection{The $156$-state, two-symbol machine}
+
+\begin{theorem}[\texttt{F156.halts\_iff\_not\_uniqueness}]
+\label{thm:lean156}
+For the compiled $156$-state, two-symbol machine $M_{156}$ of \cref{tab:placements}, $\Halts(M_{156}) \leftrightarrow \neg\texttt{MarkovUniqueness}$. The proof depends on the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}, and on no admitted lemma.
+\end{theorem}
+
+The compiled machine implements not \texttt{Program} but a variant \texttt{Program2} in which every loop variable is a count-down (\cref{sec:placements}). The two run in lockstep under the change of variables $c = 3z - v$, $e = b - w$ (\texttt{corr\_run\_all}), and $\texttt{program2\_halts\_iff} : \texttt{Program2.halts} \leftrightarrow \texttt{Program.halts}$ is proved without \texttt{native\_decide}. The theorem is then $\Halts(M_{156}) \leftrightarrow \texttt{Program2.halts}$ (\texttt{halts\_iff\_program2}), proved in four layers.
+
+\textbf{Layer 1, the framework on the tape}: a configuration at the compiler's dispatch point is written $\mathtt{tape}\ \mathit{ip}\ z\ \mathit{regs}\ \mathit{sel}$: a left marker, the instruction pointer as a bit string, a gap of $z$ blanks, and the register file, in which register $v$ is a run of $v+1$ ones, registers are separated by single blanks, and the selected register is preceded by two. For the concrete $156$-state table the following are proved, each for arbitrary pointer, gap, and register contents, each as a statement ``from this configuration the machine reaches that configuration'' (\texttt{Framework156}):
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{6.6cm}|}
+\hline
+\rowcolor{black!18}\textbf{Mechanism} & \textbf{Theorem} & \textbf{Effect} \\
+\hline
+boot & \texttt{boot} & $41\,871$ steps from the blank tape to the dispatch point; $202$ registers, all $0$ but one \\
+\hline
+$\mathsf{sel}$ & \texttt{cycle\_sel} & selection moves one register; pointer $X \mapsto X1$ \\
+\hline
+$\mathsf{inc}$ & \texttt{cycle\_inc} & selected register $+1$; pointer $X01^m \mapsto X1$ \\
+\hline
+$\mathsf{decnz}$, $r > 0$ & \texttt{cycle\_decnz\_pos} & selected register $-1$, file closes up; pointer as $\mathsf{inc}$ \\
+\hline
+$\mathsf{decnz}$, $r = 0$ & \texttt{cycle\_decnz\_zero} & registers unchanged; pointer $X01^{m_1}01^{m_2} \mapsto X1$ \\
+\hline
+$\mathsf{continue}$ & \texttt{cycle\_continue} & pointer $X11 \mapsto X$; registers unchanged \\
+\hline
+$\mathsf{break}_j$ & \texttt{breakk\_run}, \texttt{cycle\_break4} & $j+1$ pointer levels erased, the bit above flipped; proved for all $j$ \\
+\hline
+dispatch & \texttt{dispatch\_full\_run} & from the end of the pointer to the decision tree, tape unchanged \\
+\hline
+tree walk & \texttt{dag\_walk\_run} & the pointer is followed through the tree, nothing written \\
+\hline
+\end{tabular}
+\end{center}
+
+The boot is too long to prove by hand and, since Mathlib's tape is a quotient, cannot be evaluated by \texttt{native\_decide}. It is run on a list representation with an evaluator that fails if the head leaves the list (\texttt{lrun}); \texttt{lrun\_sound} shows that a successful list-level run is a machine run. The dispatcher finds the start of the pointer by walking left past it into blank cells; this needs the pointer to contain no five consecutive zeros (\texttt{IPSafe}), decidable for each pointer, and the bound is what the compiler's own \texttt{max\_zeros} computation enforces.
+
+\textbf{Layer 2, the register-level machine}: \texttt{Abstract156} defines a step relation \texttt{AStep} on configurations $(\mathit{ip}, z, \mathit{regs}, \mathit{sel})$, one step per instruction cycle, and proves \texttt{areaches\_sound}: an \texttt{AReaches} chain is a machine run. \texttt{Regs156} represents the ten live registers by a record \texttt{R10} embedded in the $202$-element register list. Its access lemmas turn reads and writes at the live indices into field accesses and updates.
+
+\textbf{Layer 3, instruction sites}: \texttt{tools/cfg156.py} constructs a register-level control-flow graph from the transition table, exploring both branches of each $\mathsf{decnz}$ without a simulation trace. The graph has $108$ instruction sites. \texttt{Nodes156} supplies $144$ transition lemmas for the $107$ non-halting sites, counting the two decrement branches separately; \texttt{Refine156} handles the halting site. The selector chains use $451$ distinct SELECT-cycle pointers, not $451$ instruction sites. From pointer $P$, gap $z$ with $|P| + z \geq 51$, and registers $R$, each transition lemma establishes reachability of its successor with the stated register effect. The gap condition holds after boot and is maintained through these compositions. The generated module contains $1\,599$ table facts proved by \texttt{native\_decide}. The final refinement uses the site lemmas with their side conditions discharged; it does not assume that a finite trace covers the program.
+
+\textbf{Layer 4, loops, segments, and the program's steps}: \texttt{Iterate156} defines register-level reachability \texttt{RAt} with the gap abstracted by the invariant. Its theorem \texttt{RAt.while\_dec} iterates a loop body until its decreasing register reaches zero. \texttt{Loops156} supplies $22$ simple-loop closed forms, and \texttt{Segments156} handles the two conditional inner loops of \texttt{sub\_flag}. \texttt{Steps156} composes these with the site lemmas into seven step cases. Each case concludes \texttt{RAtPos}, which requires at least one abstract instruction step. \texttt{Refine156} defines the location-dependent relation \texttt{Rep}: the machine keeps $z$ one behind \texttt{Program2} during round bookkeeping, keeps a hit budget satisfying $hr+h=2$, and uses the $e_0$ offsets specified by the current program location. The bounds \texttt{MBounds} follow along the program run from its invariants. The lemmas \texttt{simulates} and \texttt{simulates\_halt} then cover non-halting and halting program steps, respectively.
+
+\textbf{Progress and the halting equivalence}: reflexive reachability alone does not rule out a simulation that takes zero machine steps indefinitely. \texttt{Abstract156.astep\_ne} proves that each \texttt{AStep} changes the tape at cell $1+|X|$ for the pointer prefix $X$ in its constructor. The relation \texttt{AReachesPos} records a chain containing at least one such step; \texttt{areachespos\_sound} therefore produces a machine run of at least one step. Using the \texttt{RAtPos} step cases, \texttt{represented} proves that after $i$ non-halting program steps there is a representing configuration reached after some $m \geq i$ machine steps. If the program never halts, these arbitrarily late configurations contradict any machine halt because \texttt{none} is absorbing. Conversely, the proof follows the program to its first halting step, uses \texttt{simulates\_halt} to reach \texttt{pHalt}, and applies \texttt{halts\_from\_pHalt}. This proves \texttt{halts\_iff\_program2}; composition with the program-correctness theorems gives \cref{thm:lean156}.
+
+\textbf{An earlier enumeration}: \texttt{Table156} was generated before \texttt{Nodes156} from a $2.3$-million-step trace, recording the $483$ pointers observed at the dispatch point with one cycle theorem each. It is kept and builds, but the trace-based method cannot show that the recorded pointers are all of them, and nothing in \cref{thm:lean156} depends on it.
+
+\subsection{Three further two-symbol refinements}
+
+\begin{sloppypar}
+
+\textbf{Brocard ($114$)}: \texttt{Brocard/Refine114.lean} proves \texttt{F114.halts\_iff\_not\_brocard}, the equivalence between halting of the concrete table and failure of \texttt{BrocardConjecture}. The statement in \texttt{Brocard/Program.lean} is $\forall n,m\in\mathbb{N},\ n\geq 8 \Rightarrow n!+1\neq m^2$, matching the search after the known small solutions. The register-program proof establishes the factorial invariant and the square test by subtraction of consecutive odd numbers; \texttt{Mul114} supplies the nested multiplication-loop lemma used in the machine refinement.
+
+\textbf{No odd perfect number ($121$)}: \texttt{OddPerfect/Refine121.lean} proves \texttt{F121.halts\_iff\_odd\_perfect}, with conclusion $\Halts(M_{121})\leftrightarrow\neg\texttt{NoOddPerfect}$. Its theorem \texttt{halts\_iff\_exists\_odd\_natPerfect} also states the result directly as $\Halts(M_{121})\leftrightarrow\exists m\in\mathbb{N},\ \texttt{Odd}\,m\land\texttt{Nat.Perfect}\,m$. The bridge from the local proper-divisor sum to Mathlib's \texttt{Nat.Perfect} is proved in \texttt{OddPerfect/Program.lean}, so the final statement does not depend on an unconnected custom notion of perfection.
+
+\textbf{Legendre ($129$)}: \texttt{Legendre/Refine129.lean} proves \texttt{F129.halts\_iff\_not\_legendre}, the equivalence between halting of the concrete table and failure of \texttt{LegendreConjecture}. The statement in \texttt{Legendre/Program.lean} uses Mathlib's primality predicate and the strict interval $n^2<p<(n+1)^2$ for every $n\geq 1$. The program proof covers the interval enumeration and trial division; the refinement relates its control locations and registers to the compiled machine.
+
+Each refinement composes its program-correctness theorem with \texttt{halts\_iff\_program}. As in the Markov proof, the simulation uses positive-step reachability to exclude a machine halt when the program runs forever. These are proofs about the concrete transition tables, not merely the behavior observed in the rigs.
+\end{sloppypar}
+
+\subsection{Trust base and transfer}
+
+\sloppy
+Theorems about the mathematics (\texttt{halts\_iff'}, \texttt{program2\_halts\_iff}, the machine-generic lemmas of \texttt{Core/Framework}) depend on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Theorems about a concrete machine additionally depend on \texttt{Lean.ofReduceBool}, through \texttt{native\_decide} on the transition table and the checked evaluation of the boot. The table in \lean{} is generated from the same \texttt{.tm} file the simulator runs. The artifact tests regenerate and compare the tables of all four verified two-symbol machines. They also check the correspondence directly against the stored transition entries; these external checks are not themselves a proof of the Python generator in \lean{}.
+
+The concrete framework proofs are instantiated in \texttt{Framework114}, \texttt{Framework121}, \texttt{Framework129}, and \texttt{Framework156}. The shared \texttt{Core/Framework} includes depth-generic dispatch (\texttt{DTower}, \texttt{dispatch\_full\_d}, and \texttt{IPSafeD}) and generic breaks (\texttt{BreakTower} and \texttt{breakk\_run}); transfer is not restricted to Markov's dispatcher width. The scripts in \texttt{tools/} generate instruction-site and simple-loop lemmas from each table's control-flow graph, while step compositions use problem-specific paths and additional loop lemmas where needed. Each of the four completed refinements also has its own register-program correctness proof and representation relation. The other six compiled machines remain tested, not verified.
+
+\texttt{BBLadder.Verified} imports the four two-symbol refinements and wraps \texttt{\#print axioms} in \texttt{\#guard\_msgs}. The guarded endpoint lists contain exactly \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}; an unexpected dependency such as \texttt{sorryAx} or a custom axiom makes the guard fail. This check includes the OddPerfect endpoint stated with \texttt{Nat.Perfect}. From \texttt{lean/}, \texttt{lake build BBLadder.Verified} checks these endpoints without importing the unrelated \texttt{Markov/Main349.lean} placeholder. The assembled Markov theorem is in \texttt{Markov/Refine.lean}, outside this four-rung guard.
+\fussy
+
+\subsection{Two defects found on the way}
+
+A dispatch lemma was stated with the hypothesis $\forall j,\ j < |l|$, which no finite list satisfies; it compiled and was useless. \texttt{Smoke} instantiates the framework theorems at concrete arguments to catch this class of defect; two of its entries still take the walk of pointer $101$ to the instruction state as a hypothesis rather than proving it, and that pointer walks elsewhere, so those two entries do not yet catch what they are meant to. Second, the mechanism by which the compiled program exits a loop (the exit node's own transition erases the last pointer bit before the framework's break state runs) was misread from the transition table twice and found by tracing the running machine. Both are reasons \texttt{Nodes156}, \texttt{Loops156}, \texttt{Segments156}, and \texttt{Steps156} are generated from the table rather than written from a reading of it.

@@ -1,0 +1,344 @@
+@article{Rado1962,
+  author  = {Rad{\'o}, Tibor},
+  title   = {On Non-Computable Functions},
+  journal = {Bell System Technical Journal},
+  volume  = {41},
+  number  = {3},
+  pages   = {877--884},
+  year    = {1962},
+  doi     = {10.1002/j.1538-7305.1962.tb00480.x}
+}
+
+@article{Aaronson2020,
+  author  = {Aaronson, Scott},
+  title   = {The Busy Beaver Frontier},
+  journal = {SIGACT News},
+  volume  = {51},
+  number  = {3},
+  pages   = {32--54},
+  year    = {2020},
+  doi     = {10.1145/3427361.3427369}
+}
+
+@article{YedidiaAaronson2016,
+  author  = {Yedidia, Adam and Aaronson, Scott},
+  title   = {A Relatively Small {T}uring Machine Whose Behavior Is Independent of Set Theory},
+  journal = {Complex Systems},
+  volume  = {25},
+  number  = {4},
+  pages   = {297--328},
+  year    = {2016},
+  doi     = {10.25088/ComplexSystems.25.4.297},
+  note    = {arXiv:1605.04343}
+}
+
+@inproceedings{SterinWoods2024,
+  author    = {St{\'e}rin, Tristan and Woods, Damien},
+  title     = {Hardness of Busy Beaver Value {BB}(15)},
+  booktitle = {Reachability Problems (RP 2024)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {15050},
+  pages     = {120--137},
+  publisher = {Springer},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-72621-7_9}
+}
+
+@misc{SterinWoods2021,
+  author        = {St{\'e}rin, Tristan and Woods, Damien},
+  title         = {Hardness of busy beaver value {BB}(15)},
+  year          = {2021},
+  eprint        = {2107.12475},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CC}
+}
+
+@mastersthesis{Riebel2023,
+  author = {Riebel, Johannes},
+  title  = {The Undecidability of {BB}(748): Understanding {G}\"odel's Incompleteness Theorems},
+  school = {Universit{\"a}t Augsburg},
+  year   = {2023},
+  type   = {Bachelor's thesis},
+  note   = {March 2023. The 745-state result is stated conditionally on the correctness of the NQL compiler and code}
+}
+
+@misc{ORear2017,
+  author       = {O'Rear, Stefan},
+  title        = {{metamath-turing-machines}: {T}uring machines from {M}etamath proofs, and the {NQL} compiler},
+  year         = {2016},
+  howpublished = {\url{https://github.com/sorear/metamath-turing-machines}},
+  note         = {748-state machine for $\mathrm{Con}(\mathsf{ZF})$ (May 2016); 744-state machine for the Riemann hypothesis via Lagarias' criterion in Matiyasevich's integer form, with Matiyasevich and Aaronson (\texttt{riemann-matiyasevich-aaronson.nql})}
+}
+
+@misc{Wade2025,
+  author       = {Wade, Andrew J.},
+  title        = {{turing\_machine\_explorer}: a {T}uring machine for the consistency of {ZF}},
+  year         = {2025},
+  howpublished = {\url{https://codeberg.org/ajwade/turing_machine_explorer}},
+  note         = {Includes the TMBuilder compiler used in the present work. The machine omits regularity and choice. 432 states at commit 33b3030 (August 2025, recorded by the bbchallenge wiki); 393 states at commit 9c5c2e8 (August 2026), the checkout used here. Neither has an independent correctness check}
+}
+
+@misc{House2026PA,
+  author       = {House, Matthew L.},
+  title        = {A 372-state {T}uring machine for the consistency of {P}eano arithmetic},
+  year         = {2026},
+  howpublished = {\url{https://github.com/LegionMammal978/turing_machine_explorer}},
+  note         = {Wade's 432-state machine with the set-theoretic axioms replaced by adjunction and separation; see \url{https://wiki.bbchallenge.org/wiki/Logical_independence}}
+}
+
+@misc{House2026Subtle,
+  author       = {{Saoi2} and House, Matthew L.},
+  title        = {A 493-state {T}uring machine for the consistency of {ZFC} with arbitrarily large subtle cardinals},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Saoi2/turing_machine_explorer}},
+  note         = {Committed by GitHub user Saoi2 (February 2026), who credits House on the bbchallenge wiki; the wiki records no verification. See \url{https://wiki.bbchallenge.org/wiki/Logical_independence}}
+}
+
+@misc{House2026MO,
+  author       = {House, Matthew L.},
+  title        = {Interpreting {PA} with only adjunction + separation},
+  year         = {2026},
+  howpublished = {MathOverflow question 508137, \url{https://mathoverflow.net/questions/508137}},
+  note         = {Identifies the theory encoded by the 372-state machine and a typo in Friedman's schema; the answer sketches the interpretation of PA}
+}
+
+@misc{bbchallengeWikiIndep,
+  author       = {{The bbchallenge Collaboration}},
+  title        = {Logical independence},
+  howpublished = {bbchallenge wiki, \url{https://wiki.bbchallenge.org/wiki/Logical_independence}},
+  year         = {2026},
+  note         = {History of machines independent of ZF and PA; records $6 \leq N_{\mathrm{ZF}} \leq 432$ and notes that none of the machines has been formally verified; retrieved September 2026}
+}
+
+@misc{bbchallengeWikiBBB,
+  author       = {{The bbchallenge Collaboration}},
+  title        = {Beeping {B}usy {B}eaver},
+  howpublished = {bbchallenge wiki, \url{https://wiki.bbchallenge.org/wiki/Beeping_Busy_Beaver}},
+  year         = {2026},
+  note         = {Known values $\mathrm{BBB}(1..4)$, the last attributed to a Coq development; retrieved September 2026}
+}
+
+@misc{Aaronson2024BB5,
+  author       = {Aaronson, Scott},
+  title        = {{BusyBeaver(5)} is now known to be 47,176,870},
+  year         = {2024},
+  howpublished = {Shtetl-Optimized, \url{https://scottaaronson.blog/?p=8088}},
+  note         = {Comment 119 relays the bbchallenge team's statement that all deciders used for $\mathrm{BB}(5)$ translate into a fragment of PA}
+}
+
+@misc{Aaronson2025BB6,
+  author       = {Aaronson, Scott},
+  title        = {{BusyBeaver(6)} is really quite large},
+  year         = {2025},
+  howpublished = {Shtetl-Optimized, \url{https://scottaaronson.blog/?p=8972}},
+  note         = {Conjectures, in the post and comments, that $\mathrm{BB}(n)$ may already be independent of ZFC for $n$ between 7 and 9}
+}
+
+@misc{FriedmanOIG,
+  author       = {Friedman, Harvey M.},
+  title        = {Order invariant graphs and finite incompleteness},
+  year         = {2014},
+  howpublished = {Manuscript, \url{https://u.osu.edu/friedman.8/files/2014/01/FIiniteSeqInc062214a-v9w7q4.pdf}},
+  note         = {The statement encoded by the 7910-state machine of Yedidia and Aaronson}
+}
+
+@article{Rosser1936,
+  author  = {Rosser, J. Barkley},
+  title   = {Extensions of some theorems of {G}\"odel and {C}hurch},
+  journal = {Journal of Symbolic Logic},
+  volume  = {1},
+  number  = {3},
+  pages   = {87--91},
+  year    = {1936},
+  doi     = {10.2307/2269028}
+}
+
+@article{CaludeCalude2009,
+  author  = {Calude, Cristian S. and Calude, Elena},
+  title   = {Evaluating the Complexity of Mathematical Problems: Part 1},
+  journal = {Complex Systems},
+  volume  = {18},
+  number  = {3},
+  pages   = {267--285},
+  year    = {2009},
+  doi     = {10.25088/ComplexSystems.18.3.267}
+}
+
+@article{CaludeCalude2010,
+  author  = {Calude, Cristian S. and Calude, Elena},
+  title   = {Evaluating the Complexity of Mathematical Problems: Part 2},
+  journal = {Complex Systems},
+  volume  = {18},
+  number  = {4},
+  pages   = {387--401},
+  year    = {2010},
+  doi     = {10.25088/ComplexSystems.18.4.387}
+}
+
+@article{CaludeCalude2013,
+  author  = {Calude, Cristian S. and Calude, Elena},
+  title   = {Algorithmic Complexity of Mathematical Problems: An Overview of Results and Open Problems},
+  journal = {International Journal of Unconventional Computing},
+  volume  = {9},
+  number  = {3--4},
+  pages   = {327--343},
+  year    = {2013}
+}
+
+@article{Hutter2002,
+  author  = {Hutter, Marcus},
+  title   = {The Fastest and Shortest Algorithm for All Well-Defined Problems},
+  journal = {International Journal of Foundations of Computer Science},
+  volume  = {13},
+  number  = {3},
+  pages   = {431--443},
+  year    = {2002},
+  doi     = {10.1142/S0129054102001199},
+  note    = {Section 7 defines the length of the shortest program provably equivalent to a given one}
+}
+
+@misc{Leng2024,
+  author       = {Leng, Yijun},
+  title        = {{goldbach\_tm}: a 25-state {T}uring machine for {G}oldbach's conjecture, verified in {L}ean 4},
+  year         = {2024},
+  howpublished = {\url{https://github.com/lengyijun/goldbach_tm}},
+  note         = {The anonymous 27-state machine of 2016 has two identical states; Leng merges them and removes one more state, and verifies the 25-state result}
+}
+
+@misc{Sterin2021Collatz,
+  author       = {St{\'e}rin, Tristan},
+  title        = {A 124-state, 2-symbol {T}uring machine for the weak {C}ollatz conjecture},
+  year         = {2021},
+  howpublished = {\url{https://docs.bbchallenge.org/other/weak_Collatz_conjecture_124_2.txt}},
+  note         = {Uses the map $n \mapsto (3n+1)/2$ for odd $n$; the file states that the machine has not been proved correct. A 43-state, 4-symbol machine is at \texttt{weak\_Collatz\_conjecture\_43\_4.txt}}
+}
+
+@phdthesis{Randels1965,
+  author = {Randels, James Bennett},
+  title  = {Studies in {T}uring Machines},
+  school = {Ohio State University},
+  year   = {1965},
+  note   = {Pp.\ 81--82: flowchart for a machine searching for a counterexample to Fermat's Last Theorem, fewer than 400 states. \url{http://rave.ohiolink.edu/etdc/view?acc_num=osu1486567232687544}}
+}
+
+@misc{bbchallenge2024,
+  author       = {{The bbchallenge Collaboration}},
+  title        = {Determination of the fifth {B}usy {B}eaver value},
+  year          = {2025},
+  eprint       = {2509.12337},
+  archiveprefix = {arXiv},
+  note         = {$\mathrm{BB}(5) = 47\,176\,870$, announced July 2024, with a Coq-verified proof}
+}
+
+@misc{bbchallengeWikiBB6,
+  author       = {{The bbchallenge Collaboration}},
+  title        = {{BB(6)}},
+  howpublished = {bbchallenge wiki, \url{https://wiki.bbchallenge.org/wiki/BB(6)}},
+  year         = {2026},
+  note         = {Lower bound $\mathrm{BB}(6) > 2\uparrow\uparrow\uparrow 5$ (mxdys, June 2025) and the list of undecided six-state machines; retrieved September 2026}
+}
+
+@article{Lagarias2002,
+  author  = {Lagarias, Jeffrey C.},
+  title   = {An Elementary Problem Equivalent to the {R}iemann Hypothesis},
+  journal = {The American Mathematical Monthly},
+  volume  = {109},
+  number  = {6},
+  pages   = {534--543},
+  year    = {2002},
+  doi     = {10.1080/00029890.2002.11919883}
+}
+
+@article{Frobenius1913,
+  author  = {Frobenius, Ferdinand Georg},
+  title   = {{\"U}ber die {M}arkoffschen {Z}ahlen},
+  journal = {Sitzungsberichte der K{\"o}niglich Preussischen Akademie der Wissenschaften zu Berlin},
+  pages   = {458--487},
+  year    = {1913}
+}
+
+@book{Aigner2013,
+  author    = {Aigner, Martin},
+  title     = {Markov's Theorem and 100 Years of the Uniqueness Conjecture},
+  publisher = {Springer},
+  year      = {2013},
+  doi       = {10.1007/978-3-319-00888-2}
+}
+
+@article{Lehmer1932,
+  author  = {Lehmer, D. H.},
+  title   = {On {E}uler's totient function},
+  journal = {Bulletin of the American Mathematical Society},
+  volume  = {38},
+  number  = {10},
+  pages   = {745--751},
+  year    = {1932}
+}
+
+@article{Erdos1979,
+  author  = {Erd{\H{o}}s, Paul},
+  title   = {Some unconventional problems in number theory},
+  journal = {Mathematics Magazine},
+  volume  = {52},
+  number  = {2},
+  pages   = {67--70},
+  year    = {1979},
+  doi     = {10.1080/0025570X.1979.11976756}
+}
+
+@incollection{Chaitin1987,
+  author    = {Chaitin, Gregory J.},
+  title     = {Computing the Busy Beaver Function},
+  booktitle = {Open Problems in Communication and Computation},
+  editor    = {Cover, Thomas M. and Gopinath, B.},
+  publisher = {Springer},
+  pages     = {108--112},
+  year      = {1987},
+  doi       = {10.1007/978-1-4612-4808-8_28}
+}
+
+@book{LiVitanyi2008,
+  author    = {Li, Ming and Vit{\'a}nyi, Paul},
+  title     = {An Introduction to {K}olmogorov Complexity and Its Applications},
+  publisher = {Springer},
+  edition   = {3rd},
+  year      = {2008}
+}
+
+@misc{Michel2019,
+  author        = {Michel, Pascal},
+  title         = {The Busy Beaver Competition: a historical survey},
+  year          = {2019},
+  eprint        = {0906.3749v6},
+  archiveprefix = {arXiv},
+  note          = {Version 6; the record has since been updated}
+}
+
+@inproceedings{DeMouraUllrich2021,
+  author    = {de Moura, Leonardo and Ullrich, Sebastian},
+  title     = {The {L}ean 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- CADE 28},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12699},
+  pages     = {625--635},
+  publisher = {Springer},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+@article{Friedman1998,
+  author  = {Friedman, Harvey M.},
+  title   = {Finite functions and the necessary use of large cardinals},
+  journal = {Annals of Mathematics},
+  volume  = {148},
+  number  = {3},
+  pages   = {803--893},
+  year    = {1998}
+}
+
+@book{Kleene1952,
+  author    = {Kleene, Stephen Cole},
+  title     = {Introduction to Metamathematics},
+  publisher = {North-Holland},
+  year      = {1952}
+}

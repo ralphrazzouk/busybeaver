@@ -1,0 +1,32 @@
+From: BusyBeaver project
+Subject: [PATCH] Fix NameError in TMBuilder.label when a nested label is resolved
+
+At commit 9c5c2e8 of https://codeberg.org/ajwade/turing_machine_explorer the
+method TMBuilder.label refers to `self_sequences`, which is undefined, on the
+branch that resolves a nested labeled block. Every register program in this
+repository that nests a labeled block (for example problems/markov/markov_tme.py)
+takes that branch, so the unpatched compiler raises NameError on them.
+
+Apply from the repository root after cloning the compiler:
+
+    cd resources/turing_machine_explorer
+    git checkout 9c5c2e8
+    git apply ../../tools/tmbuilder-nested-label.patch
+
+---
+ TMBuilder.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMBuilder.py b/TMBuilder.py
+index e73c17d..f43379b 100644
+--- a/TMBuilder.py
++++ b/TMBuilder.py
+@@ -403,7 +403,7 @@ class TMBuilder:
+             if isinstance(val, int) and name in self.sequences[val].unresolved_labels:
+                 rv=self.add_sequence(self.label(name, self.sequences[val].seq, zeros, ones))
+                 # transfer the sequence name over to the new sequence
+-                self.sequences[rv].name = self_sequences[val].name
++                self.sequences[rv].name = self.sequences[val].name
+                 return rv
+             if isinstance(val, tuple) or isinstance(val, list):
+                 return self.label(name, val, zeros, ones)

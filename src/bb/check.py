@@ -1,0 +1,79 @@
+"""Behavioral checks for placed machines, driven by problems/<name>/problem.yaml.
+
+For each NQL placement: compile the source, run the real machine for its budget (it must not halt), then compile each rig (a source variant with a known answer) and confirm it halts or not as declared. Machines with method `assembled` are checked by the problem's own script (declared as `check:` in the placement).
+
+    python -m bb.check                 # every problem
+    python -m bb.check markov brocard  # some
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+
+from .nql import compile_text
+from . import native
+from .repo import SCRATCH, Placement, Problem, all_problems, load_problem
+
+
+def check_nql(p: Problem, pl: Placement) -> bool:
+    src_path = os.path.join(p.dir, pl.source)
+    src = open(src_path, encoding="utf-8").read()
+    path = os.path.join(SCRATCH, p.name, f"{pl.id}.tm")
+    m = compile_text(src, path)
+    ok = True
+    if m.states != pl.states:
+        print(f"  [{pl.id}] state count {m.states} != declared {pl.states}")
+        ok = False
+    t0 = time.time()
+    halted, steps, *_ = native.run(path, pl.budget)
+    print(f"  [{pl.id}] {m.states} states; real run: halted={halted} in {steps:,} steps ({time.time()-t0:.0f}s)"
+          f"  {'OK' if not halted else 'UNEXPECTED HALT'}")
+    ok &= not halted
+    for i, rig in enumerate(pl.rigs):
+        rs = src
+        for a, b in rig.subs.items():
+            if a not in rs:
+                print(f"  [{pl.id}] rig {i}: substitution target not found: {a!r}")
+                ok = False
+            rs = rs.replace(a, b)
+        rig_path = os.path.join(SCRATCH, p.name, f"{pl.id}_rig{i}.tm")
+        compile_text(rs, rig_path)
+        h, s, *_ = native.run(rig_path, pl.budget)
+        good = h == rig.expect_halt
+        ok &= good
+        print(f"  [{pl.id}] rig {i} ({rig.note}): expect halt={rig.expect_halt}, got {h} at {s:,}  {'OK' if good else 'MISMATCH'}")
+    return ok
+
+
+def check_problem(p: Problem) -> bool:
+    print(f"== {p.name}: {p.title}")
+    ok = True
+    for pl in p.placements:
+        if pl.method == "nql":
+            ok &= check_nql(p, pl)
+        else:
+            script = os.path.join(p.dir, pl.source)
+            if script.endswith(".py"):
+                r = subprocess.run([sys.executable, script, "--check", str(pl.budget)], capture_output=True, text=True)
+                tail = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]
+                print(f"  [{pl.id}] {pl.method}: {tail}")
+                ok &= r.returncode == 0
+            else:
+                print(f"  [{pl.id}] {pl.method}: no automated check")
+    return ok
+
+
+def main(argv: list[str]) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    probs = [load_problem(n) for n in argv] if argv else all_problems()
+    ok = all([check_problem(p) for p in probs])
+    print("ALL OK" if ok else "FAILURES")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

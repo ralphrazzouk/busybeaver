@@ -87,10 +87,10 @@ def write_outputs(a: Asm) -> None:
     os.makedirs(os.path.join(ROOT, "assets", "graphs"), exist_ok=True)
     with open(os.path.join(ROOT, "assets", "graphs", n + ".dot"), "w", encoding="utf-8") as f:
         f.write(a.to_dot())
-    with open(os.path.join(ROOT, "lean", "BBLadder", "Markov", "Machine73.lean"), "w", encoding="utf-8") as f:
-        f.write(a.to_lean("BBLadder.Markov.M73"))
+    with open(os.path.join(ROOT, "lean", "BBRank", "Markov", "Machine73.lean"), "w", encoding="utf-8") as f:
+        f.write(a.to_lean("BBRank.Markov.M73"))
     used = reachable_pairs(a, 3_000_000)
-    print(f"  wrote machines/{n}.txt, assets/graphs/{n}.dot, lean/BBLadder/Markov/Machine73.lean")
+    print(f"  wrote machines/{n}.txt, assets/graphs/{n}.dot, lean/BBRank/Markov/Machine73.lean")
     print(f"  halting transitions: {a.halting_transitions()}; reachable (state,symbol) pairs: {len(used)}/{len(a.order)*len(SYMS)}")
 
 

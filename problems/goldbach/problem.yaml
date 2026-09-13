@@ -7,10 +7,27 @@ statement: >
 notes: >
   This does not beat the literature, Leng Yijun's hand-built 25-state machine has a Lean
   proof, and is kept as the calibration rung: the same pipeline that produced our other
-  placements lands at 166 here, so this compiler costs about 6.6× a careful hand design.
+  placements lands at 113 here, so this compiler costs about 4.5× a careful hand design.
   Falling out of the p loop is exactly "no pair exists", so the halt is the loop's own
   continuation and no found-flag register is needed.
 placements:
+  - id: tme-113
+    states: 113
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: goldbach113_tme.py
+    machine: machines/goldbach113_tme.tm
+    note: >
+      Five registers pp qq d r s, no flag and no counters: the pair (p, q) is held as pp = p, qq = q
+      and E is never stored (the round's tail rebuilds the next head from the pair found); primality
+      is the flag-free count-down trial division of the Legendre/odd-perfect machines, with the
+      subtraction rebuilding the tested register. framework 52 + decision DAG 61. Rigs: over every
+      integer the search halts at E = 11 with pp = 11, qq = 0 decoded; probes halt at the end of the
+      round for E = 20 and E = 30 with the smallest-p pair on the tape (3 + 17, 7 + 23); the real
+      machine does not halt in 2·10¹⁰ steps.
+    budget: 20000000000
   - id: tme-166
     states: 166
     symbols: 2

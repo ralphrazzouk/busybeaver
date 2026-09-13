@@ -1,4 +1,4 @@
-"""Generate lean/BBLadder/Markov/Loops156.lean: for every simple `while_decnz` loop of the compiled program, its register-level effect from the loop head to the loop exit.
+"""Generate lean/BBRank/Markov/Loops156.lean: for every simple `while_decnz` loop of the compiled program, its register-level effect from the loop head to the loop exit.
 
 A simple loop is a `dec` site whose success branch returns to the site through `inc`/`cont` sites only. Its body effect is a fixed record update (the decrement plus the increments); `RAt.while_dec` iterates it `R.r` times and `<loop>_zero` takes the exit.
 """

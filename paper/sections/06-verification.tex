@@ -1,103 +1,68 @@
 \section{Verification}
 \label{sec:verification}
 
-This section reports \lean{} 4 \cite{DeMouraUllrich2021} proofs over Mathlib of $\Halts(M) \leftrightarrow \neg A$ for four compiled two-symbol placements: Brocard ($114$ states), no odd perfect number ($121$), Legendre ($129$), and Markov uniqueness ($156$). The assembled $73$-state, $11$-symbol Markov machine is also verified. We describe the Markov proofs in detail, then the three further compiled refinements and their shared infrastructure. Module names refer to \cref{app:lean}; \texttt{BBLadder.Verified} guards the axiom dependencies of the four two-symbol endpoints.
+The five current two-symbol machines have complete \lean{} 4 \cite{DeMouraUllrich2021} proofs over Mathlib. Each proof establishes the blank-tape halting equivalence for the actual transition table, not merely an abstract search or a finite collection of runs. \Cref{tab:lean-hand} identifies the concrete machines and their endpoint theorems; module paths and direct build commands are given in \cref{app:lean}.
 
-\subsection{What is formalized}
+A machine with $n$ states and $k$ symbols is a function $\mathtt{Fin}\,n \to \mathtt{Fin}\,k \to \mathtt{Option}\,(\mathtt{Fin}\,n \times \mathtt{Stmt}\,k)$ over Mathlib's \texttt{Turing.Tape}. The proposition $\Halts(M)$ means that some iterate from the blank initial configuration is \texttt{none}. Halting is by undefined transition and costs no additional state, as in \cref{conv:model}.
 
-\textbf{The machine model}: a machine with $n$ states and $k$ symbols is a function $\mathtt{Fin}\,n \to \mathtt{Fin}\,k \to \mathtt{Option}\,(\mathtt{Fin}\,n \times \mathtt{Stmt}\,k)$ over Mathlib's \texttt{Turing.Tape}, and $\Halts(M)$ is ``some iterate of the step function from the initial configuration is \texttt{none}''. This is \cref{conv:model}. The transition tables of both Markov machines are generated from the same files the simulator runs; for the $156$-state machine we re-generated the table from \texttt{markov\_tme.tm} and confirmed it is identical to the module in the repository.
-
-\textbf{The Markov conjecture}: \texttt{MarkovUniqueness} states that if $(x,y,z)$ and $(x',y',z)$ are positive solutions of $x^2+y^2+z^2 = 3xyz$ with $x \leq y \leq z$ and $x' \leq y' \leq z$ then $x = x'$ and $y = y'$. \texttt{CounterexampleAt}\,$z$ states that at least two pairs $(x,y)$ with $0 < x \leq y \leq z$ are solutions with $z$. The equivalence $\neg\texttt{MarkovUniqueness} \leftrightarrow \exists z,\ \texttt{CounterexampleAt}\,z$ is proved.
-
-\textbf{The Markov register program}: \texttt{Program} is the search as a small-step machine over eight registers and five control locations, halting on the third ordered solution at one $z$. Its correctness,
-\[
-  \texttt{halts\_iff'} : \texttt{Program.halts} \leftrightarrow \exists z,\ \texttt{CounterexampleAt}\,z,
-\]
-is proved by loop invariants: the $y$-loop maintains $g = -F(x,y,z)$ with $F(x,y,z) = 3xyz - (x^2+y^2+z^2)$, the $x$-loop maintains $d = x^2 - 3xz + z^2 + 1$, and the strict monotonicity of $F$ in $y$ on $[1,z]$ for $z \geq 2$, which is what lets the $y$-search run without a bound, is a lemma. This layer mentions no machine. It depends on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only.
-
-\subsection{The $73$-state, $11$-symbol machine}
-
-\begin{theorem}[\texttt{Refine.halts\_iff\_not\_uniqueness}]
-\label{thm:lean73}
-For the assembled $73$-state, $11$-symbol machine $M_{73}$, $\Halts(M_{73}) \leftrightarrow \neg\texttt{MarkovUniqueness}$. The proof depends on the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}, and on no admitted lemma.
-\end{theorem}
-
-The machine is assembled, not compiled: with eleven symbols each register operation has its own tape alphabet, and the machine is a sequence of macros (copy a block, subtract one block from another, sweep to a marker) of a few states each. The proof follows that structure. Per-state shape lemmas, proved by \texttt{native\_decide} from the table, feed generic macro semantics; these feed four phase lemmas matching the four control locations of \texttt{Program}; these give a simulation relation between program states and machine configurations. \texttt{Lean.ofReduceBool} enters only through \texttt{native\_decide} on table lookups.
-
-\subsection{The $156$-state, two-symbol machine}
-
-\begin{theorem}[\texttt{F156.halts\_iff\_not\_uniqueness}]
-\label{thm:lean156}
-For the compiled $156$-state, two-symbol machine $M_{156}$ of \cref{tab:placements}, $\Halts(M_{156}) \leftrightarrow \neg\texttt{MarkovUniqueness}$. The proof depends on the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}, and on no admitted lemma.
-\end{theorem}
-
-The compiled machine implements not \texttt{Program} but a variant \texttt{Program2} in which every loop variable is a count-down (\cref{sec:placements}). The two run in lockstep under the change of variables $c = 3z - v$, $e = b - w$ (\texttt{corr\_run\_all}), and $\texttt{program2\_halts\_iff} : \texttt{Program2.halts} \leftrightarrow \texttt{Program.halts}$ is proved without \texttt{native\_decide}. The theorem is then $\Halts(M_{156}) \leftrightarrow \texttt{Program2.halts}$ (\texttt{halts\_iff\_program2}), proved in four layers.
-
-\textbf{Layer 1, the framework on the tape}: a configuration at the compiler's dispatch point is written $\mathtt{tape}\ \mathit{ip}\ z\ \mathit{regs}\ \mathit{sel}$: a left marker, the instruction pointer as a bit string, a gap of $z$ blanks, and the register file, in which register $v$ is a run of $v+1$ ones, registers are separated by single blanks, and the selected register is preceded by two. For the concrete $156$-state table the following are proved, each for arbitrary pointer, gap, and register contents, each as a statement ``from this configuration the machine reaches that configuration'' (\texttt{Framework156}):
-
-\begin{center}
+\begin{table}[htbp]
+\centering
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{6.6cm}|}
+\begin{tabular}{@{}lcl>{\raggedright\arraybackslash}p{6.5cm}@{}}
 \hline
-\rowcolor{black!18}\textbf{Mechanism} & \textbf{Theorem} & \textbf{Effect} \\
+\textbf{Namespace} & $\boldsymbol{(n,k)}$ & \textbf{Machine} & \textbf{Endpoint file and theorem} \\
 \hline
-boot & \texttt{boot} & $41\,871$ steps from the blank tape to the dispatch point; $202$ registers, all $0$ but one \\
-\hline
-$\mathsf{sel}$ & \texttt{cycle\_sel} & selection moves one register; pointer $X \mapsto X1$ \\
-\hline
-$\mathsf{inc}$ & \texttt{cycle\_inc} & selected register $+1$; pointer $X01^m \mapsto X1$ \\
-\hline
-$\mathsf{decnz}$, $r > 0$ & \texttt{cycle\_decnz\_pos} & selected register $-1$, file closes up; pointer as $\mathsf{inc}$ \\
-\hline
-$\mathsf{decnz}$, $r = 0$ & \texttt{cycle\_decnz\_zero} & registers unchanged; pointer $X01^{m_1}01^{m_2} \mapsto X1$ \\
-\hline
-$\mathsf{continue}$ & \texttt{cycle\_continue} & pointer $X11 \mapsto X$; registers unchanged \\
-\hline
-$\mathsf{break}_j$ & \texttt{breakk\_run}, \texttt{cycle\_break4} & $j+1$ pointer levels erased, the bit above flipped; proved for all $j$ \\
-\hline
-dispatch & \texttt{dispatch\_full\_run} & from the end of the pointer to the decision tree, tape unchanged \\
-\hline
-tree walk & \texttt{dag\_walk\_run} & the pointer is followed through the tree, nothing written \\
+\texttt{Legendre29} & $(29,2)$ & \texttt{M29.machine} & \texttt{Halts.lean}: \texttt{halts\_iff\_not\_legendre} \\
+\texttt{OddPerfect29} & $(29,2)$ & \texttt{M29.machine} & \texttt{Halts.lean}: \texttt{halts\_iff\_exists\_odd\_natPerfect} \\
+\texttt{WeakCollatz43} & $(43,2)$ & \texttt{M43.machine} & \texttt{Halts.lean}: \texttt{halts\_iff\_not\_weakCollatz} \\
+\texttt{Brocard51} & $(51,2)$ & \texttt{M51.machine} & \texttt{Main.lean}: \texttt{halts\_iff\_not\_brocard} \\
+\texttt{Markov65} & $(65,2)$ & \texttt{M65.machine} & \texttt{Halts.lean}: \texttt{halts\_iff\_not\_markovUniqueness} \\
 \hline
 \end{tabular}
-\end{center}
+\caption{Current actual-table endpoints. Machine and theorem identifiers are qualified by \texttt{BBRank.} followed by the namespace in the first column; files lie in the corresponding directory under \texttt{lean/BBRank/}.}
+\label{tab:lean-hand}
+\end{table}
 
-The boot is too long to prove by hand and, since Mathlib's tape is a quotient, cannot be evaluated by \texttt{native\_decide}. It is run on a list representation with an evaluator that fails if the head leaves the list (\texttt{lrun}); \texttt{lrun\_sound} shows that a successful list-level run is a machine run. The dispatcher finds the start of the pointer by walking left past it into blank cells; this needs the pointer to contain no five consecutive zeros (\texttt{IPSafe}), decidable for each pointer, and the bound is what the compiler's own \texttt{max\_zeros} computation enforces.
+\begin{theorem}[Current hand-built machines]
+\label{thm:lean-hand}
+For each machine in \cref{tab:lean-hand}, $\Halts(M) \leftrightarrow \neg A$, where $A$ is the corresponding conjecture. The OddPerfect endpoint states the equivalent conclusion $\Halts(M) \leftrightarrow \exists n\in\mathbb{N},\ \texttt{Odd}\,n \land \texttt{Nat.Perfect}\,n$. These are unconditional equivalences about the concrete tables, with no admitted lemma or assumed machine-equivalence premise.
+\end{theorem}
 
-\textbf{Layer 2, the register-level machine}: \texttt{Abstract156} defines a step relation \texttt{AStep} on configurations $(\mathit{ip}, z, \mathit{regs}, \mathit{sel})$, one step per instruction cycle, and proves \texttt{areaches\_sound}: an \texttt{AReaches} chain is a machine run. \texttt{Regs156} represents the ten live registers by a record \texttt{R10} embedded in the $202$-element register list. Its access lemmas turn reads and writes at the live indices into field accesses and updates.
+\subsection{Direct symbolic proofs}
 
-\textbf{Layer 3, instruction sites}: \texttt{tools/cfg156.py} constructs a register-level control-flow graph from the transition table, exploring both branches of each $\mathsf{decnz}$ without a simulation trace. The graph has $108$ instruction sites. \texttt{Nodes156} supplies $144$ transition lemmas for the $107$ non-halting sites, counting the two decrement branches separately; \texttt{Refine156} handles the halting site. The selector chains use $451$ distinct SELECT-cycle pointers, not $451$ instruction sites. From pointer $P$, gap $z$ with $|P| + z \geq 51$, and registers $R$, each transition lemma establishes reachability of its successor with the stated register effect. The gap condition holds after boot and is maintained through these compositions. The generated module contains $1\,599$ table facts proved by \texttt{native\_decide}. The final refinement uses the site lemmas with their side conditions discharged; it does not assume that a finite trace covers the program.
+The proofs start from finite identities for the transition rows and then reason symbolically about the tape. A configuration is represented by its state and lists to the left and right of the head, interpreted on Mathlib's quotient tape. Local lemmas quantify over block lengths and surrounding tape contexts; induction proves scans, pointer movements, subtraction, and restoration for arbitrary lengths. Their composition gives exhaustive outcomes for each arithmetic test and reconstructs the next search configuration. The resulting execution statements concern the named machine in \cref{tab:lean-hand} throughout.
 
-\textbf{Layer 4, loops, segments, and the program's steps}: \texttt{Iterate156} defines register-level reachability \texttt{RAt} with the gap abstracted by the invariant. Its theorem \texttt{RAt.while\_dec} iterates a loop body until its decreasing register reaches zero. \texttt{Loops156} supplies $22$ simple-loop closed forms, and \texttt{Segments156} handles the two conditional inner loops of \texttt{sub\_flag}. \texttt{Steps156} composes these with the site lemmas into seven step cases. Each case concludes \texttt{RAtPos}, which requires at least one abstract instruction step. \texttt{Refine156} defines the location-dependent relation \texttt{Rep}: the machine keeps $z$ one behind \texttt{Program2} during round bookkeeping, keeps a hit budget satisfying $hr+h=2$, and uses the $e_0$ offsets specified by the current program location. The bounds \texttt{MBounds} follow along the program run from its invariants. The lemmas \texttt{simulates} and \texttt{simulates\_halt} then cover non-halting and halting program steps, respectively.
+\textbf{Legendre ($29$)}: \texttt{Pointer}, \texttt{Trial}, and \texttt{Prime} prove trial division directly for \path{Legendre29.M29.machine}. For a prime input, every proper trial divisor takes the nondivisor branch; for a composite input, induction reaches a proper divisor. Both conclusions include the actual separator-filling exits and the restored surrounding tape. \texttt{Outer} and \texttt{Search} compose these paths with the search for a prime strictly between $n^2$ and $(n+1)^2$, using Mathlib's \texttt{Nat.Prime}. An interval containing a prime advances to the next interval with positive machine-step progress; an interval containing none reaches the undefined transition.
 
-\textbf{Progress and the halting equivalence}: reflexive reachability alone does not rule out a simulation that takes zero machine steps indefinitely. \texttt{Abstract156.astep\_ne} proves that each \texttt{AStep} changes the tape at cell $1+|X|$ for the pointer prefix $X$ in its constructor. The relation \texttt{AReachesPos} records a chain containing at least one such step; \texttt{areachespos\_sound} therefore produces a machine run of at least one step. Using the \texttt{RAtPos} step cases, \texttt{represented} proves that after $i$ non-halting program steps there is a representing configuration reached after some $m \geq i$ machine steps. If the program never halts, these arbitrarily late configurations contradict any machine halt because \texttt{none} is absorbing. Conversely, the proof follows the program to its first halting step, uses \texttt{simulates\_halt} to reach \texttt{pHalt}, and applies \texttt{halts\_from\_pHalt}. This proves \texttt{halts\_iff\_program2}; composition with the program-correctness theorems gives \cref{thm:lean156}.
+\textbf{No odd perfect number ($29$)}: the even physical span is $M=n+1$ for the represented odd candidate $n\geq3$. The machine tests odd proper-divisor candidates $1,3,\ldots,n-2$, including divisor $1$, and subtracts each divisor found from an initial budget $M$, saturating at zero. \texttt{OddPerfect29/Arithmetic} identifies the total subtraction with the proper-divisor sum and proves that the final residual is $1$ exactly when $\texttt{Nat.Perfect}\,n$. \texttt{Subtract} and \texttt{Loop} preserve the capacity marker even after the budget reaches zero. \texttt{Reset} and \texttt{Timed} prove the copy-free refill to that marker, its relocation, and the advance to span $M+2$. The shared reset branches and the residual-$1$ halt test are therefore part of the actual-table proof, not assumed interfaces.
 
-\textbf{An earlier enumeration}: \texttt{Table156} was generated before \texttt{Nodes156} from a $2.3$-million-step trace, recording the $483$ pointers observed at the dispatch point with one cycle theorem each. It is kept and builds, but the trace-based method cannot show that the recorded pointers are all of them, and nothing in \cref{thm:lean156} depends on it.
+The two-symbol model and the primality/divisor routines adapt work by Leng Yijun, with the underlying transition routines attributed to an anonymous prior implementation. Leng's reduction and \lean{} verification are prior work; the artifact's \path{licenses/README.md} retains the full source and license attribution. The proofs here establish the behaviour of the adapted routines in the current tables.
 
-\subsection{Three further two-symbol refinements}
+\textbf{Weak Collatz ($43$)}: a fresh round $n\geq3$ compares $T(n),\ldots,T^{n-1}(n)$ with $n$, where $T$ is the shortcut map. If none equals $n$, the machine performs one additional, \emph{uncompared} guard evaluation before reset. \texttt{Halve}, \texttt{Count}, \texttt{Compare}, and \texttt{Next} prove this exact schedule for \texttt{WeakCollatz43.M43.machine}. Its completeness rests on \texttt{T\_cycle\_large\_strong} in \texttt{WeakCollatz43/Cycle}: a nontrivial cycle avoids $1$ and $2$, so its $p$ distinct minimal-period points lie in $[3,m]$, where $m$ is its maximum. Thus $p\leq m-2$, and the return to $m$ lies within round $m$'s $m-1$ comparisons, without using the guard as a comparison. The correspondence between cycles of $T$ and the ordinary $3x+1$ map connects this witness to weak Collatz. No termination hypothesis for arbitrary Collatz orbits is used.
 
-\begin{sloppypar}
+\textbf{Brocard ($51$)}: the round invariant stores the counter $n$ and the exact factorial payload $f=n!$. During square testing, the remaining suffix $r$ and test index $t$ satisfy $f+1=(t+1)^2+r$; a complete pass consumes the next odd increment $2t+3$. \texttt{Square}, \texttt{Cleanup}, and \texttt{Repair} cover exact exhaustion and every overshoot path for arbitrary block lengths. In particular, both inner-overshoot exits restore the square-test pointer and travelling hole before cleanup, preserving $f$ at the multiplication interface. \texttt{Multiply} proves multiplication by $n+1$ and the final pointer reset; \texttt{Guard} rejects exact hits below $n=8$ and halts on those with $n\geq8$. \texttt{Round} combines these results into factorial-round correctness, and \texttt{Main} composes the rounds with the symbolic blank-tape boot.
 
-\textbf{Brocard ($114$)}: \texttt{Brocard/Refine114.lean} proves \texttt{F114.halts\_iff\_not\_brocard}, the equivalence between halting of the concrete table and failure of \texttt{BrocardConjecture}. The statement in \texttt{Brocard/Program.lean} is $\forall n,m\in\mathbb{N},\ n\geq 8 \Rightarrow n!+1\neq m^2$, matching the search after the known small solutions. The register-program proof establishes the factorial invariant and the square test by subtraction of consecutive odd numbers; \texttt{Mul114} supplies the nested multiplication-loop lemma used in the machine refinement.
+\textbf{Markov ($65$)}: for $z\geq2$, the search uses $T=3z-2$, $Q=Tx$, and $A=z^2-Tx^2$, with cutoff $Tx^2\leq z^2$. Substitution of $u=y-x$ turns the Markov equation into
+\[
+  A=u(Q-u),\qquad 0\leq2u\leq Q.
+\]
+\texttt{Markov65/Arithmetic} proves the cutoff, uniqueness of the lower root, and correspondence with positive solutions $x\leq y\leq z$ of the global conjecture. \texttt{Inner}, \texttt{InnerSearch}, and \texttt{Candidate} prove the decreasing-stride gap test directly on \texttt{M65.machine}, including shortfall restoration and the zero-residual case. The machine does not store or square-test a discriminant. Its outer update first saturates $A-2Q$, then consumes the positive amount $T$ while growing $Q$ by $T$. Success gives $A'=A-2Q-T$ and $Q'=Q+T$; underflow ends the round. \texttt{Saturate}, \texttt{Growth}, \texttt{Underflow}, and \texttt{OuterStep} prove these paths with the required restoration and cleanup, while \texttt{Capacity} and \texttt{Geometry} prove refill and reconstruction.
 
-\textbf{No odd perfect number ($121$)}: \texttt{OddPerfect/Refine121.lean} proves \texttt{F121.halts\_iff\_odd\_perfect}, with conclusion $\Halts(M_{121})\leftrightarrow\neg\texttt{NoOddPerfect}$. Its theorem \texttt{halts\_iff\_exists\_odd\_natPerfect} also states the result directly as $\Halts(M_{121})\leftrightarrow\exists m\in\mathbb{N},\ \texttt{Odd}\,m\land\texttt{Nat.Perfect}\,m$. The bridge from the local proper-divisor sum to Mathlib's \texttt{Nat.Perfect} is proved in \texttt{OddPerfect/Program.lean}, so the final statement does not depend on an unconnected custom notion of perfection.
+The Markov hit flag records a solution at an earlier outer index $x$, not another root at the same index. Since each lower-root test yields at most one pair with $x\leq y$, the second hit at a fixed $z$ represents a second distinct \emph{unordered} solution and takes the undefined transition. \texttt{Hit}, \texttt{Round}, and \texttt{Search} prove this count-$2$ criterion, including both positive and zero-residual hit paths. The proof covers the complete table and its capacity extension directly; it assumes no packing mask or source-to-packed equivalence.
 
-\textbf{Legendre ($129$)}: \texttt{Legendre/Refine129.lean} proves \texttt{F129.halts\_iff\_not\_legendre}, the equivalence between halting of the concrete table and failure of \texttt{LegendreConjecture}. The statement in \texttt{Legendre/Program.lean} uses Mathlib's primality predicate and the strict interval $n^2<p<(n+1)^2$ for every $n\geq 1$. The program proof covers the interval enumeration and trial division; the refinement relates its control locations and registers to the compiled machine.
+\subsection{Progress and the halting equivalences}
 
-Each refinement composes its program-correctness theorem with \texttt{halts\_iff\_program}. As in the Markov proof, the simulation uses positive-step reachability to exclude a machine halt when the program runs forever. These are proofs about the concrete transition tables, not merely the behavior observed in the rigs.
-\end{sloppypar}
+Reachability alone permits zero steps, so it is not enough to justify an unbounded search. For Legendre and OddPerfect, \texttt{reaches\_interval} and \texttt{reaches\_candidate} reach the $i$th search boundary after at least $i$ actual transitions whenever all earlier candidates pass. Brocard's \texttt{round\_ne} distinguishes successive round tapes at a counter cell, turning round reachability into positive-step reachability; \texttt{represented} then supplies the same lower bound on elapsed time. Since \texttt{none} is absorbing, these arbitrarily late nonhalting configurations exclude a halt between macro boundaries. Conversely, the least counterexample is reached by the same boundary lemmas and its certified test halts.
+
+Weak Collatz and Markov use the equivalent finite-time argument. Their nonhalting proofs induct on a putative halting time: every certified nonhalting iteration or round consumes a strictly positive number of actual transitions, leaving a smaller halting-time budget. For weak Collatz, this covers both compared iterations and the uncompared guard/reset path. For Markov, it covers complete reconstructed rounds under uniqueness. Completeness follows by reaching every finite round unless an earlier round has already halted, then detecting respectively the bounded cycle return or the second unordered hit. These arguments prove both directions of \cref{thm:lean-hand} without replacing unbounded execution by finite testing.
 
 \subsection{Trust base and transfer}
 
 \sloppy
-Theorems about the mathematics (\texttt{halts\_iff'}, \texttt{program2\_halts\_iff}, the machine-generic lemmas of \texttt{Core/Framework}) depend on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Theorems about a concrete machine additionally depend on \texttt{Lean.ofReduceBool}, through \texttt{native\_decide} on the transition table and the checked evaluation of the boot. The table in \lean{} is generated from the same \texttt{.tm} file the simulator runs. The artifact tests regenerate and compare the tables of all four verified two-symbol machines. They also check the correspondence directly against the stored transition entries; these external checks are not themselves a proof of the Python generator in \lean{}.
+The guarded concrete endpoints depend on exactly four axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}. The first three are the standard logical dependencies of the arithmetic and machine-generic proofs. The fourth enters through native evaluation of finite table facts and, for some machines, finite boot certificates; Brocard51 and Markov65 instead prove their boots symbolically. Unbounded execution is proved by induction and positive-step progress, not by native simulation. Artifact comparisons and finite regression tests are separate checks: they neither prove the Python generators correct in \lean{} nor establish an unbounded halting equivalence.
 
-The concrete framework proofs are instantiated in \texttt{Framework114}, \texttt{Framework121}, \texttt{Framework129}, and \texttt{Framework156}. The shared \texttt{Core/Framework} includes depth-generic dispatch (\texttt{DTower}, \texttt{dispatch\_full\_d}, and \texttt{IPSafeD}) and generic breaks (\texttt{BreakTower} and \texttt{breakk\_run}); transfer is not restricted to Markov's dispatcher width. The scripts in \texttt{tools/} generate instruction-site and simple-loop lemmas from each table's control-flow graph, while step compositions use problem-specific paths and additional loop lemmas where needed. Each of the four completed refinements also has its own register-program correctness proof and representation relation. The other six compiled machines remain tested, not verified.
+The finite boot certificates use the bounds-checked list evaluator \texttt{lrun}; \texttt{lrun\_sound} lifts a successful calculation to the quotient-tape semantics. \texttt{BBRank.Verified} contains guards for the current endpoint theorems, including the OddPerfect statement using \texttt{Nat.Perfect}, by wrapping \texttt{\#print axioms} in \texttt{\#guard\_msgs}. These guards reject \texttt{sorryAx}, a custom axiom, or any other unexpected dependency; they do not eliminate trust in native evaluation. The strengthened weak Collatz cycle theorem uses only the first three axioms.
 
-\texttt{BBLadder.Verified} imports the four two-symbol refinements and wraps \texttt{\#print axioms} in \texttt{\#guard\_msgs}. The guarded endpoint lists contain exactly \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, and \texttt{Lean.ofReduceBool}; an unexpected dependency such as \texttt{sorryAx} or a custom axiom makes the guard fail. This check includes the OddPerfect endpoint stated with \texttt{Nat.Perfect}. From \texttt{lean/}, \texttt{lake build BBLadder.Verified} checks these endpoints without importing the unrelated \texttt{Markov/Main349.lean} placeholder. The assembled Markov theorem is in \texttt{Markov/Refine.lean}, outside this four-rung guard.
+The formal foundation here is \lean{} with Mathlib and the stated trust base. Although the paper reports ranks relative to $\ZF$, the development does not include a formal translation of these \lean{} proofs into $\ZF$; the machine-checked equivalences should not be read as such a translation.
 \fussy
-
-\subsection{Two defects found on the way}
-
-A dispatch lemma was stated with the hypothesis $\forall j,\ j < |l|$, which no finite list satisfies; it compiled and was useless. \texttt{Smoke} instantiates the framework theorems at concrete arguments to catch this class of defect; two of its entries still take the walk of pointer $101$ to the instruction state as a hypothesis rather than proving it, and that pointer walks elsewhere, so those two entries do not yet catch what they are meant to. Second, the mechanism by which the compiled program exits a loop (the exit node's own transition erases the last pointer bit before the framework's break state runs) was misread from the transition table twice and found by tracing the running machine. Both are reasons \texttt{Nodes156}, \texttt{Loops156}, \texttt{Segments156}, and \texttt{Steps156} are generated from the table rather than written from a reading of it.

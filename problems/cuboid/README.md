@@ -5,7 +5,9 @@ Is there a box with integer edges, integer face diagonals and integer space diag
 | File | Role |
 |---|---|
 | `reference.py` | the search in plain Python, with the machine's own primitives (squares by multiplication, square-testing by subtracting odd numbers); self-checks against `isqrt` and the known small answers |
-| `cuboid_tme.py` | **best 2-symbol machine: 212 states**, compiled with Wade's TMBuilder via `bb.tme`; `--check` runs variants requiring fewer of the four conditions (which halt on known triples) and a bound probe |
-| `machines/cuboid_tme.tm` | the compiled machine |
+| `cuboid192_tme.py` | Current 192-state two-symbol candidate, compiled with TMBuilder; tested, not Lean-verified |
+| `machines/cuboid192_tme.tm` | Current tested table; its checks and budget are recorded in `problem.yaml` |
+| `cuboid_tme.py` | Earlier 212-state implementation; its rigs require fewer of the four square conditions or stop at a bound probe |
+| `machines/cuboid_tme.tm` | Retained 212-state predecessor |
 
 The rigs need 10⁹–10¹⁰ steps, so they use the native simulator in `tools/tmrun`.

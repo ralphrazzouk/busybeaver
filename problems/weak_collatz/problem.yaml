@@ -5,13 +5,77 @@ statement: >
   The only cycle of the 3x+1 map on the positive integers is 1 → 4 → 2 → 1. The machine
   searches (n, k) for an orbit that returns to its start and halts iff it finds one.
 notes: >
-  Does not beat the literature (Stérin's 124-state machine, unverified) and is kept as a
-  second calibration point: our compiled machine is 141, about 1.14×, much closer than the
-  6.6× on Goldbach, which suggests the 124 is itself a moderately optimized construction
-  rather than a hand-minimized one. Starting each orbit at n ≥ 5 is complete: {1, 2, 4} is
-  closed and 3 leaves it at once, so any other cycle contains an element ≥ 5. The parity test
-  and the halving are one loop, and 3v+1 is read off the half (v = 2h+1 ⟹ 3v+1 = 6h+4).
+  The 101-state machine is below Stérin's hand-built 124 (unverified); the earlier 141 was
+  kept as a calibration point at 1.14×. The 101 uses the shortcut map T (n/2, (3n+1)/2), whose
+  cycles other than {1, 2} correspond to the nontrivial cycles of the 3n+1 map, and runs exactly
+  n steps from each n ≥ 3: a cycle's largest element m is at least its length, so the round n = m
+  finds it. The parity test and the halving are one loop, and (3v+1)/2 is read off the half
+  (v = 2h+1 ⟹ 3h+2).
 placements:
+  - id: hand-43
+    states: 43
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_weak_collatz43.py
+    machine: machines/weak_collatz_hand43.tm
+    note: >
+      Persistent-capacity redesign: a left sentinel records the countdown capacity, eliminating the N-to-C copy. Counter consumption precedes comparison; unequal comparisons return directly to V. Shared even-return and positive-value comparison paths remove E2, F1 and F2 from the 46-state intermediate design. The actual 213-step blank boot passes through a bounded preliminary round two and reaches fresh n=3, capacity n. Each subsequent round compares n-1 shortcut iterates, then performs one additional uncompared guard evaluation before resetting.
+      Fully verified against this actual table by BBRank.WeakCollatz43.halts_iff_not_weakCollatz in lean/BBRank/WeakCollatz43/Halts.lean. Cycle.lean proves the stronger completeness bound: a nontrivial positive shortcut cycle avoids 1 and 2, so its minimal period is at most its maximum minus two. The unbounded proof covers arithmetic, positive-value comparison, both guard outcomes, persistent-capacity reset, N-to-V copying, boot and positive progress; it assumes no termination of arbitrary Collatz orbits. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound. The verified 51-state predecessor remains unchanged.
+      The exported table passed 41539 phase/micro/arithmetic/hit cases, including last-permitted comparisons and equality on an ignored guard. Exact ordinary blank execution reaches fresh round 40 at 4402930 transitions; the Rust and Python simulators agree on the complete configuration. All 86 half-rows are retained and exercised; finite coverage is not a proof assumption.
+    budget: 4402930
+  - id: hand-51
+    states: 51
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_weak_collatz.py
+    machine: machines/weak_collatz_hand51.tm
+    note: >
+      Hand-built at tape level; the same search as the 101 (for each n ≥ 3 iterate the shortcut map T
+      from n and halt if the value returns to n within the round, here n + 2 steps; a cycle's largest
+      element returns within its own value, WeakCollatz/Program.lean). Tape C 0 N 0 V, each block a
+      marker 1 plus the value in unary (steps left, n, v). A T step erases v in pairs from the left,
+      appending one cell after the marker per pair; odd v copies the marker-plus-quotient block twice
+      by a travelling hole and trims one cell (v := 3q + 2), even v appends the last pair's cell
+      (v := q). The comparison advances a pointer through N once per cell of V by a travelling hole:
+      reaching N's end with V exhausted is v = n (halt), earlier or later exits are v < n or v > n.
+      The counter loses a cell per step from its blank end; when it is gone, N += 1, V is erased and
+      one hole pass over N copies it to C and V. 54 states as designed, three pairs merged
+      (merge_halves); the boot is a 95-step path through the machine's own states found by search
+      (one otherwise unused transition), reaching n = 3. Simulation: 29 rounds from the blank tape
+      (n = 3..31, 3·10⁶ steps) run exactly n + 2 correct T steps; rigged tapes halt for (n, v) =
+      (1,1), (2,4), (8,7), (13,17), (20,7) and run for (3,3); no halt in 3·10⁹ steps.
+      Verified by BBRank.WeakCollatz51.halts_iff_not_weakCollatz in lean/BBRank/WeakCollatz51/Halts.lean: unbounded halving and odd-step copying, all comparisons, counter decrement, NEXT, 95-step boot, and n + 2 steps per round. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound.
+    budget: 3000000000
+  - id: tme-101
+    states: 101
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: weak_collatz101_tme.py
+    machine: machines/weak_collatz101_tme.tm
+    note: >
+      Five registers n ck v t s: the shortcut map, steps = n (no bound register and no (n, k)
+      counters), and a flag-free comparison that rebuilds v and n from the subtraction. framework
+      53 + decision DAG 48. Rigs: orbits from 1 or 2 halt at n = 2 after two steps (the trivial
+      T-cycle) with n, v decoded; probes halt at the end of the rounds n = 7 and n = 12 with
+      v = T^n(n) decoded; the real machine does not halt in 2·10¹⁰ steps. (The 141's probe rig
+      used the comparison scratch as its label's atom neighbour, which is why its halt was not
+      evidence; here the neighbour is a zeroing loop of that scratch.) Verified in
+      lean/BBRank/WeakCollatz/Refine101.lean (halts_iff_not_weakCollatz): the conjecture is stated
+      for the 3x+1 map C; the machine's completeness (weakCollatz_iff) is proved through the shortcut
+      map T -- each T step is one or two C steps, a T-cycle's largest element is at least its
+      minimal period (Mathlib's minimalPeriod), and a T-cycle inside {1, 2} makes the C-cycle
+      {1, 2, 4}; the register program (n ck v, steps = n) is refined to the machine with the
+      comparison's flag-free subtraction generated by tools/gen_hand.py and the halving loop as a
+      hand lemma (Halve101.lean). The compiler's two-level continue needed a new framework lemma
+      (Core: continue2_run). Axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound;
+      guarded in BBRank.Verified.
+    budget: 20000000000
   - id: tme-141
     states: 141
     symbols: 2

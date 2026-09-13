@@ -16,9 +16,9 @@ usage: python tools/instantiate_framework.py <Problem> <M-name> <depth>
 import re, sys
 
 problem, mname, depth = sys.argv[1], sys.argv[2], int(sys.argv[3])
-src = open("lean/BBLadder/Markov/Framework156.lean", encoding="utf-8").read()
-m156 = open("lean/BBLadder/Markov/Machine156.lean", encoding="utf-8").read()
-mnew = open(f"lean/BBLadder/{problem}/Machine{mname[1:]}.lean", encoding="utf-8").read()
+src = open("lean/BBRank/Markov/Framework156.lean", encoding="utf-8").read()
+m156 = open("lean/BBRank/Markov/Machine156.lean", encoding="utf-8").read()
+mnew = open(f"lean/BBRank/{problem}/Machine{mname[1:]}.lean", encoding="utf-8").read()
 names156 = re.search(r'\("(.*?)"\.splitOn', m156, re.S).group(1).split()
 namesnew = re.search(r'\("(.*?)"\.splitOn', mnew, re.S).group(1).split()
 idxnew = {nm: i for i, nm in enumerate(namesnew)}
@@ -43,9 +43,9 @@ tail = src[src.index("/-- **A cdr straight into `continue.0`.**"):]
 out = head + cycles + cont1 + brk4 + tail
 
 # ---- rename namespace / imports
-out = out.replace("import BBLadder.Markov.Machine156", f"import BBLadder.{problem}.Machine{mname[1:]}")
-out = out.replace("namespace BBLadder.Markov.F156", f"namespace BBLadder.{problem}.F{mname[1:]}")
-out = out.replace("end BBLadder.Markov.F156", f"end BBLadder.{problem}.F{mname[1:]}")
+out = out.replace("import BBRank.Markov.Machine156", f"import BBRank.{problem}.Machine{mname[1:]}")
+out = out.replace("namespace BBRank.Markov.F156", f"namespace BBRank.{problem}.F{mname[1:]}")
+out = out.replace("end BBRank.Markov.F156", f"end BBRank.{problem}.F{mname[1:]}")
 out = out.replace("open Multi Multi.Framework M156 Turing", f"open Multi Multi.Framework {mname} Turing")
 out = re.sub(r"\bM156\.", f"{mname}.", out)
 
@@ -54,6 +54,8 @@ def reindex(m):
     old = int(m.group(2))
     nm = names156[old]
     if nm not in idxnew:
+        if nm.startswith(("6.break.", "4.dispatch.")):
+            return m.group(0)   # a break/dispatch level this machine lacks; the towers below are rebuilt
         raise SystemExit(f"state {nm} (Markov index {old}) missing in {mname}")
     return f"def {m.group(1)} : Fin n := ⟨{idxnew[nm]}, by decide⟩"
 out = re.sub(r"def (\w+) : Fin n := ⟨(\d+), by decide⟩", reindex, out)
@@ -148,6 +150,76 @@ out = out.replace("theorem cycle_break4 (X : List (Fin 2)) (ms : List ℕ) (hms 
 out = out.replace("    (hq : machine q 1 = some (brk4, ⟨Dir.left, 0⟩))", f"    (hq : machine q 1 = some (brk{brk_max}, ⟨Dir.left, 0⟩))")
 out = out.replace("  have h2 := step_write_left machine q brk4 _ (1 + L.length) hlt (by omega) 0", f"  have h2 := step_write_left machine q brk{brk_max} _ (1 + L.length) hlt (by omega) 0")
 out = out.replace("  have h3 := brk4_run ms hms X (z + 1) regs sel", f"  have h3 := brk{brk_max}_run ms hms X (z + 1) regs sel")
+# the generic level-j break lemma is bounded by the tower depth
+out = out.replace("theorem cycle_breakK (j : ℕ) (hj : j ≤ 4)", f"theorem cycle_breakK (j : ℕ) (hj : j ≤ {brk_max})")
+
+# ---- continue.2, for machines with a two-level `continue_` (a label whose continue sits two pairs deep)
+has_cont2 = "6.continue.2" in idxnew
+if has_cont2:
+    cont2_text = f'''
+/-- `6.continue.2`. -/
+def cont2 : Fin n := ⟨{idxnew["6.continue.2"]}, by decide⟩
+theorem cont2_erase : machine cont2 1 = some (cont1, ⟨Dir.left, 0⟩) := by native_decide
+
+/-- `continue.2` on this machine: `X ++ [1, 0, 1] ↦ X` after the exit node erased the last `1`. -/
+theorem cont2_run (X : List (Fin 2)) (z : ℕ) (regs : List ℕ) (sel : ℕ) :
+    ReachesM machine
+      ⟨cont2, tapeAt (tape (X ++ [1, 0, 1]) (z + 1) regs sel) (X.length + 3)⟩
+      ⟨cont0, tapeAt (tape X (z + 4) regs sel) X.length⟩ :=
+  continue2_run machine cont2 cont1 cont0 cont2_erase cont1_skip cont1_erase X z regs sel
+
+/-- **A `continue_` two pairs deep.** The pointer below the label is `[1, 0, 1, 1]`; the exit node
+erases the last `1` into `continue.2`, which returns the four cells to the gap. -/
+theorem cycle_continue2 (X : List (Fin 2)) (z : ℕ) (regs : List ℕ) (sel : ℕ) (q : Fin n)
+    (b : ℕ) (hb : DEPTH + 2 ≤ b) (hz : 2 ≤ z)
+    (hpath : DagPath machine dag0 (X ++ [1, 0, 1]))
+    (hwalk : dagWalk machine dag0 (X ++ [1, 0, 1]) = some q)
+    (hq : machine q 1 = some (cont2, ⟨Dir.left, 0⟩))
+    (hsafe : IPSafeD DEPTH X) :
+    ReachesM machine
+      ⟨dag0, tapeAt (tape (X ++ [1, 0, 1, 1]) z regs sel) 1⟩
+      ⟨dag0, tapeAt (tape X (z + 4) regs sel) 1⟩ := by
+  have hpre : X ++ [1, 0, 1, 1] = (X ++ [1, 0, 1]) ++ [1] := by simp
+  have hlen : (X ++ [1, 0, 1]).length = X.length + 3 := by simp
+  have hcells : ∀ j, j < (X ++ [1, 0, 1]).length →
+      (tape (X ++ [1, 0, 1, 1]) z regs sel).getD (1 + j) default = (X ++ [1, 0, 1]).getD j default := by
+    intro j hj
+    rw [hpre, tape_ptr_cell _ z regs sel j (by simp; rw [hlen] at hj; omega),
+      List.getD_eq_getElem?_getD, List.getElem?_append_left hj, ← List.getD_eq_getElem?_getD]
+  have h1 := dag_walk_run machine (X ++ [1, 0, 1]) dag0 q (tape (X ++ [1, 0, 1, 1]) z regs sel) 1
+    (by rw [tape_length, hlen]; simp; omega) hcells hpath hwalk
+  rw [hlen] at h1
+  have hcell : (tape (X ++ [1, 0, 1, 1]) z regs sel).getD (1 + (X.length + 3)) default = 1 := by
+    rw [hpre]
+    have := tape_last_cell (X ++ [1, 0, 1]) 1 z regs sel
+    rw [hlen] at this
+    simpa [Nat.add_comm] using this
+  have hlt : 1 + (X.length + 3) < (tape (X ++ [1, 0, 1, 1]) z regs sel).length := by
+    simp [tape_length]; omega
+  have h2 := step_write_left machine q cont2 _ (1 + (X.length + 3)) hlt (by omega) 0
+    (by rw [hcell]; exact hq)
+  have hset : (tape (X ++ [1, 0, 1, 1]) z regs sel).set (1 + (X.length + 3)) 0
+      = tape (X ++ [1, 0, 1]) (z + 1) regs sel := by
+    rw [hpre]
+    have := tape_set_last (X ++ [1, 0, 1]) 1 0 z regs sel
+    rw [hlen] at this
+    rw [show 1 + (X.length + 3) = X.length + 3 + 1 by omega, this,
+      show (X ++ [1, 0, 1]) ++ [(0 : Fin 2)] = (X ++ [1, 0, 1]) ++ [0] from rfl, tape_trailing_zero]
+  rw [hset, show 1 + (X.length + 3) - 1 = X.length + 3 by omega] at h2
+  have h3 := cont2_run X z regs sel
+  have hconv : tapeAt (tape X (z + 4) regs sel) X.length
+      = tapeAt (List.replicate b (0 : Fin 2) ++ tape X (z + 4) regs sel) (b + X.length) :=
+    (tapeAt_blanks_append _ _ b).symm
+  have hconv' : tapeAt (List.replicate b (0 : Fin 2) ++ tape X (z + 4) regs sel) (b + 1)
+      = tapeAt (tape X (z + 4) regs sel) 1 := tapeAt_blanks_append _ 1 b
+  have h4 := dispatch_full_run (tape X (z + 4) regs sel) b X.length hb
+    (by rw [List.length_append, List.length_replicate, tape_length]; omega)
+    (tape_marker _ _ _ _) (by rw [tape_length]; omega)
+    (hsafe_of_IPSafeD DEPTH X (z + 4) regs sel b hsafe)
+  rw [← hconv, hconv'] at h4
+  exact ((h1.trans machine h2).trans machine h3).trans machine h4
+'''
+    out = out.replace(f"end BBRank.{problem}.F{mname[1:]}", cont2_text + chr(10) + f"end BBRank.{problem}.F{mname[1:]}")
 
 hdr_note = f"""/-!
 # The compiler framework on the {mname[1:]}-state {problem} machine -- GENERATED
@@ -158,15 +230,15 @@ tower of depth {brk_max}. Do not edit by hand.
 -/
 
 """
-out = out.replace(f"import BBLadder.{problem}.Machine{mname[1:]}\n", f"import BBLadder.{problem}.Machine{mname[1:]}\n\n{hdr_note}", 1)
-open(f"lean/BBLadder/{problem}/Framework{mname[1:]}.lean", "w", encoding="utf-8").write(out)
+out = out.replace(f"import BBRank.{problem}.Machine{mname[1:]}\n", f"import BBRank.{problem}.Machine{mname[1:]}\n\n{hdr_note}", 1)
+open(f"lean/BBRank/{problem}/Framework{mname[1:]}.lean", "w", encoding="utf-8").write(out)
 print("written; depth", depth, "break", brk_max)
 
 
 # ------------------------------------------------------------------ Abstract<N> and Iterate<N>
 def instantiate_textual(src_path, dst_path, extra=()):
     t = open(src_path, encoding="utf-8").read()
-    t = t.replace("BBLadder.Markov.", f"BBLadder.{problem}.")
+    t = t.replace("BBRank.Markov.", f"BBRank.{problem}.")
     t = re.sub(r"M156", mname, t)
     t = re.sub(r"F156", f"F{mname[1:]}", t)
     t = t.replace("156", mname[1:])
@@ -179,9 +251,34 @@ def instantiate_textual(src_path, dst_path, extra=()):
         t = t.replace(a, b)
     open(dst_path, "w", encoding="utf-8").write(t)
 
-instantiate_textual("lean/BBLadder/Markov/Abstract156.lean", f"lean/BBLadder/{problem}/Abstract{mname[1:]}.lean",
-                    extra=[("hms : ms.length = 5", f"hms : ms.length = {brk_max + 1}")] if brk_max != 4 else [])
+F = f"F{mname[1:]}"
+cont2_ctor = f'''  | cont2 (X : List (Fin 2)) (z : ℕ) (regs : List ℕ) (sel : ℕ) (q : Fin n)
+      (hz : 2 ≤ z)
+      (hpath : dagPathB machine dag0 (X ++ [1, 0, 1]) = true)
+      (hwalk : dagWalk machine dag0 (X ++ [1, 0, 1]) = some q)
+      (hq : machine q 1 = some ({F}.cont2, ⟨Dir.left, 0⟩)) (hsafe : IPSafeD DEPTH X) :
+      AStep ⟨X ++ [1, 0, 1, 1], z, regs, sel⟩ ⟨X, z + 4, regs, sel⟩
+'''
+cont2_sound = '''  | cont2 X z regs sel q hz hpath hwalk hq hsafe =>
+    exact cycle_continue2 X z regs sel q (DEPTH + 2) (le_refl _) hz (dagPath_of_B machine _ _ hpath) hwalk
+      hq hsafe
+'''
+cont2_ne = '''  | cont2 X z regs sel q hz _ _ _ _ =>
+    have := hn X.length; rw [toCfg_nth, toCfg_nth, show X ++ [1, 0, 1, 1] = X ++ [1] ++ [0, 1, 1] by simp,
+      tape_cell_one, tape_cell_after _ _ _ _ (by omega)] at this; exact absurd this (by decide)
+'''
+NL = chr(10)
+cont2_extra = ([("      AStep ⟨X ++ [1, 1], z, regs, sel⟩ ⟨X, z + 2, regs, sel⟩" + NL,
+                 "      AStep ⟨X ++ [1, 1], z, regs, sel⟩ ⟨X, z + 2, regs, sel⟩" + NL + cont2_ctor),
+                ("  | cont0 X z regs sel q hz hpath hwalk hq hsafe =>" + NL, cont2_sound + "  | cont0 X z regs sel q hz hpath hwalk hq hsafe =>" + NL),
+                ("  | cont0 X z regs sel q hz _ _ _ _ =>" + NL, cont2_ne + "  | cont0 X z regs sel q hz _ _ _ _ =>" + NL)]
+               if has_cont2 else [])
+instantiate_textual("lean/BBRank/Markov/Abstract156.lean", f"lean/BBRank/{problem}/Abstract{mname[1:]}.lean",
+                    extra=[("| brkK (j : ℕ) (hj : j ≤ 4)", f"| brkK (j : ℕ) (hj : j ≤ {brk_max})")] + cont2_extra
+                    + ([("hms : ms.length = 5", f"hms : ms.length = {brk_max + 1}"),
+                        ("cycle_break4", f"cycle_break{brk_max}"),
+                        (".brk4, ⟨Dir.left", f".brk{brk_max}, ⟨Dir.left")] if brk_max != 4 else []))
 record = sys.argv[4] if len(sys.argv) > 4 else "R10"
-instantiate_textual("lean/BBLadder/Markov/Iterate156.lean", f"lean/BBLadder/{problem}/Iterate{mname[1:]}.lean",
+instantiate_textual("lean/BBRank/Markov/Iterate156.lean", f"lean/BBRank/{problem}/Iterate{mname[1:]}.lean",
                     extra=[("R10", record)])
 print("wrote Abstract/Iterate")

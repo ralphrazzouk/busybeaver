@@ -8,6 +8,53 @@ notes: >
   The candidates for n are the 2n values after n²; the next value is (n+1)², which is skipped,
   so a single running counter p visits every interval with no squaring (reference.py).
 placements:
+  - id: hand-29
+    states: 29
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_legendre.py
+    machine: machines/legendre_hand29.tm
+    note: >
+      Hand-built around the 18-state primality gadget of the 25-state Goldbach machine (states 0-15,
+      18, 19 of Tm25; anonymous 2016, reduced and verified by Leng): entered on the leftmost 1 of a
+      block 1^p with a 0 to its left, it runs its trial division inside the block, touches nothing
+      two cells to the left or past the block's right separator, and exits with the block intact --
+      one exit for prime (reading the right separator), one for composite (inside the block). Tape
+      1^B 0 1^m 0 1^a with B = n + 1 and m + a + 1 = (n+1)²: the candidate m is tested; composite
+      moves the m/a separator right (m += 1, a -= 1) and halts when a = 0; prime fills the separator
+      (m := (n+1)², a harmless composite extra candidate), B += 1, and a travelling hole copies B twice
+      onto a (a := 2B), 11 states beyond the gadget. The two transitions the gadget never takes are
+      the boot (19 steps from the blank tape to 11 0 1 0 11). Simulation: the g0 entries satisfy the
+      invariant and find the least prime of each interval for n = 1..13 (6·10⁶ steps); rigged tapes
+      with no prime left in the interval halt, tapes with one left run; no halt in 2·10⁹ steps.
+      Verified by BBRank.Legendre29.halts_iff_not_legendre in lean/BBRank/Legendre29/Halts.lean: unbounded primality and composite paths for the modified gadget, separator updates, double-copy loop, 19-step blank boot, interval completeness, and positive-time progress. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound.
+    budget: 2000000000
+  - id: tme-97
+    states: 97
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: legendre97_tme.py
+    machine: machines/legendre97_tme.tm
+    note: >
+      Six registers cnt w d r s t and no flags: the candidate P = t + 1 is tested by trial division
+      with the divisor register d counting itself down from P − 1 (a flag-free subtraction, d + s =
+      D − 1, the loop's own decrement as the D-th unit; the register t is rebuilt to P by the
+      subtraction itself); the exact exit with s = 0 is D = 1, i.e. P prime, and the machine then
+      leaves the candidate loop at once, adding the untested candidates to t and to the counter w so
+      that cnt := w + 2 = 2(n+1) and t + 1 = (n+1)² for the next round. The round is entered at its
+      tail, so the all-zero register file needs no initialisation. framework 54 + decision DAG 43.
+      Rigs (K candidates after every t, all n): halt at t = 4, 9, 16, 35 for K = 1, 2, 3, 4 (the last
+      after 6.5·10⁹ steps), matching a reference computation; the round heads of the real machine show
+      t = n² − 1, cnt = 2n; no halt in 3·10¹⁰ steps. Verified in lean/BBRank/Legendre97/Refine97.lean
+      (halts_iff_not_legendre) against a new register-program proof (Legendre97/Program.lean, with
+      the invariants t + r = P, d + s + 1 = D, and "no divisor of P in (d, P) beyond 1") and a hand
+      lemma for the flag-free step (Hand97.lean). Axioms propext, Classical.choice, Lean.ofReduceBool,
+      Quot.sound; guarded in BBRank.Verified.
+    budget: 30000000000
   - id: tme-129
     states: 129
     symbols: 2

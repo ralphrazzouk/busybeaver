@@ -5,7 +5,9 @@ a^n + b^n = c^n has no solution in positive integers with n ≥ 3. Resolved (Wil
 | File | Role |
 |---|---|
 | `reference.py` | the search in plain Python: bound B, exponents from `min_exp`, a^n hoisted out of the b and c loops, c loop cut off when c^n passes a^n + b^n; self-checks (finds 1+1=2 and 3²+4²=5², covers a full box of tuples) |
-| `fermat_tme.py` | **best 2-symbol machine: 211 states**, compiled with Wade's TMBuilder via `bb.tme`; `--check` runs the rigged exponent variants and decodes the halting tuple from the tape |
-| `machines/fermat_tme.tm` | the compiled machine |
+| `fermat167_tme.py` | Current 167-state two-symbol compiled search; tested, not Lean-verified; a calibration machine for a resolved theorem, not the rank of that theorem |
+| `machines/fermat167_tme.tm` | Current tested table; its checks and budget are recorded in `problem.yaml` |
+| `fermat_tme.py` | Earlier 211-state implementation; `--check` runs its rigged exponent variants and decodes the halting tuple |
+| `machines/fermat_tme.tm` | Retained 211-state predecessor |
 
 The rigs need 10¹⁰ steps, so they use the native simulator in `tools/tmrun`.

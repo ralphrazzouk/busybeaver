@@ -6,7 +6,7 @@ $$
 T \vdash \text{Halts}(M) \leftrightarrow \neg A.
 $$
 
-This repository holds the paper that defines and studies the rank (`paper/`), ten compiled candidate placements of $\Pi_1$ problems (`problems/`), their tooling (`src/bb/`, `tools/`), and Lean 4 halting-equivalence proofs for four of the compiled two-symbol machines: Brocard (114 states), odd perfect numbers (121), Legendre (129), and Markov (156). A separate Markov machine with 73 states and 11 symbols is also verified. The other six compiled placements are tested, not formally verified.
+The two-symbol machines reported in the paper have complete Lean 4 blank-tape halting-equivalence proofs: **Legendre 29, odd perfect 29, weak Collatz 43, Brocard 51, and Markov 65**. These are verified upper bounds, not minimality claims. Four further searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
 
 The paper sources and PDF are under `paper/`. Run `python -m bb.ladder` to generate `LADDER.md` from the placement metadata.
 
@@ -36,34 +36,38 @@ If $\mathrm{ZF}$ is $\Sigma_1$-sound, $\mathrm{ZF}$ cannot prove the value of $\
 
 ### Placements
 
-Ten $\Pi_1$ problems placed by one pipeline, register program to two-symbol machine with Wade's TMBuilder:
+Hand-built two-symbol machines with complete Lean proofs of their blank-tape halting equivalences, designed around travelling-hole copies and pointer counters:
 
-| Problem | states | previous best | note |
-|---|---|---|---|
-| Brocard | 114 | 323 (our NQL) | verified in Lean |
-| No odd perfect number | 121 | 351 (our NQL) | verified in Lean using mathlib's `Nat.Perfect` |
-| Legendre | 129 | 460 (our NQL) | verified in Lean |
-| Weak Collatz | 141 | 124 (Stérin 2021) | calibration; does not improve |
-| Lehmer's totient problem | 151 | none | new |
-| Markov uniqueness | 156 | 349 (our NQL) | verified in Lean; also verified at 73 states, 11 symbols |
-| Goldbach | 166 | 25 (Leng 2024) | calibration; does not improve |
-| Fermat's Last Theorem | 211 | $< 400$ (Randels 1965) | resolved problem; calibration rung |
-| Perfect cuboid | 212 | none | new |
-| Erdős-Straus | 223 | 637 (our NQL) | previously above the $\mathrm{ZF}$ ceiling |
+| Problem | States | Lean proof |
+|---|---:|---|
+| Legendre | 29 | `lean/BBRank/Legendre29/Halts.lean` |
+| No odd perfect number | 29 | `lean/BBRank/OddPerfect29/Halts.lean` |
+| Weak Collatz | 43 | `lean/BBRank/WeakCollatz43/Halts.lean` |
+| Brocard | 51 | `lean/BBRank/Brocard51/Main.lean` |
+| Markov uniqueness | 65 | `lean/BBRank/Markov65/Halts.lean` |
 
-The two calibration rungs put the compiled route at 1.14 and 6.6 times the best published hand-built machine. These are two data points, not a bound on the other eight.
+Earlier implementations and diagnostic countertraces are retained in the artifact for reproducibility; the paper presents only the current machines.
+
+The four current tested searches are compiled with Wade's TMBuilder. Their concrete-table halting equivalences remain unproved:
+
+| Problem | States | Status |
+|---|---:|---|
+| Lehmer's totient problem | 129 | Tested |
+| Fermat's Last Theorem | 167 | Tested explicit search for a resolved theorem |
+| Perfect cuboid | 192 | Tested |
+| Erdős–Straus | 198 | Tested |
 
 ### Verification
 
-The completed two-symbol proofs are `lean/BBLadder/Brocard/Refine114.lean`, `lean/BBLadder/OddPerfect/Refine121.lean`, `lean/BBLadder/Legendre/Refine129.lean`, and `lean/BBLadder/Markov/Refine156.lean`. Each connects the concrete blank-tape machine to its conjecture through instruction-site lemmas, loop summaries, program correctness, and a representation relation with a positive-step progress argument. `lean/BBLadder/Verified.lean` imports all four and pins their permitted axiom dependencies to `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool`; introducing `sorryAx` fails that check. The default library build includes this module. `Lean.ofReduceBool` comes from `native_decide`, so native evaluation is part of the trust boundary. Python tests separately check that all four Lean tables reproduce the stored `.tm` artifacts.
+The five endpoint files above prove the actual transition tables, including initialization, unbounded arithmetic loops, and positive machine-time progress. No sampled merge correctness is assumed. `lean/BBRank/Verified.lean` guards their transitive dependencies, permitting only `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool`; an unexpected axiom or `sorryAx` fails the check. Native evaluation is used for finite table and boot certificates, not as a substitute for unbounded proofs. Python tests separately check exact table reproduction, finite contracts, and genuine halt paths.
 
-The 73-state, 11-symbol Markov proof is in `lean/BBLadder/Markov/Refine.lean`. The unrelated historical `Markov/Main349.lean` still contains a placeholder and is not a verified placement. The six remaining TMBuilder machines need their own arithmetic proofs and refinements; reusable framework lemmas do not prove arbitrary compiler correctness. These equivalences verify the encodings, not the conjectures themselves.
+The four tested compilations still need arithmetic correctness and actual-table refinements. These equivalences verify the encodings, not the conjectures themselves. Archived material outside the current endpoints includes a historical placeholder; use `BBRank.Verified` or the direct proof targets for the release audit. The formal foundation is Lean with Mathlib and the stated axioms; the development does not include a formal Lean-to-ZF proof translation.
 
 ## Assumptions
 
 - **A1 (model)**: Single tape, two symbols, blank initial tape, halt on an undefined transition, bbchallenge step counting. Multi-symbol machines are recorded in their own domain $\mathrm{BB}(n,k)$ and never compared with two-symbol counts.
 - **A2 (form)**: Placeable iff $T$-provably equivalent to a $\Pi_1$ sentence. An existence statement is discussed through its negation. $\Pi_2$ and higher formulations have no counterexample search; a beeping analogue ($\mathrm{BBB}$) is sketched in the paper but not developed.
-- **A3 (bounds)**: Every entry is an upper bound unless a lower bound is stated. The only general lower bound is $6$, and it applies to sentences $T$ does not decide, which for an open conjecture is itself unknown.
+- **A3 (bounds)**: Verified/proved placements give upper bounds; tested or claimed machines are candidate bounds until their equivalences are established. No listed state count is a minimum-state claim. The only general lower bound is $6$, and it applies to sentences $T$ does not decide, which for an open conjecture is itself unknown.
 - **A4 (meaning)**: A placement says $\mathrm{BB}(n)$ decides $A$ in principle, for $\Sigma_1$-sound $T$. Running $M_A$ for $\mathrm{BB}(n)$ steps is not possible for any $n \geq 6$.
 - **A5 (soundness)**: Where more than consistency is needed (decision theorem, ceiling, one direction of rigidity), the assumption is $\Sigma_1$-soundness of $T$. $\Pi_1$-soundness is automatic for consistent extensions of $\mathrm{PA}$ and is not an assumption.
 - **A6 (labels)**: *verified* = machine-checked proof of $\text{Halts}(M) \leftrightarrow \neg A$; *proved* = written proof, not machine-checked; *tested* = simulator checks against a reference implementation plus rigged variants with known answers; *claimed* = a machine with an informal argument or none. *historical* marks superseded entries.
@@ -73,7 +77,7 @@ The 73-state, 11-symbol Markov proof is in `lean/BBLadder/Markov/Refine.lean`. T
 
 | Problem | Form | Excluded by | Escape hatch |
 |---|---|---|---|
-| Collatz (every $n$ reaches $1$) | $\Pi_2$ | A2 | The cycle-only "weak Collatz" is $\Pi_1$ (placed at 124); no $\Pi_1$ form of the full statement is known |
+| Collatz (every $n$ reaches $1$) | $\Pi_2$ | A2 | The cycle-only "weak Collatz" is $\Pi_1$ (verified at 43); no $\Pi_1$ form of the full statement is known |
 | Twin prime, Polignac, infinitely many primes of a given form | $\Pi_2$ | A2 | no $\Pi_1$ form known |
 | $\mathrm{P} \neq \mathrm{NP}$ | $\Pi_2$ | A2 | no $\Pi_1$ form known |
 | $abc$ (general form) | $\Pi_3$ | A2 | explicit-constant versions are $\Pi_1$ |
@@ -89,10 +93,10 @@ The 73-state, 11-symbol Markov proof is in `lean/BBLadder/Markov/Refine.lean`. T
 ```
 LADDER.md              local generated leaderboard, ignored (python -m bb.ladder)
 LICENSE                MIT for original contributions, excluding paper/
-THIRD_PARTY_NOTICES.md upstream provenance and license scope
+licenses/README.md     upstream provenance and license scope
 licenses/              upstream license texts retained for incorporated material
 tests/                 portable pytest suite; optional Rust integration checks
-paper/                 the paper: main.tex, sections/, references.bib, main.pdf (all committed)
+paper/                 tracked paper sources, bibliography, and generated main.pdf
 data/literature.yaml   published placements; never mixed with ours
 problems/<name>/       one directory per problem
   problem.yaml         statement, form, placements with checks (drives LADDER.md and bb.check)
@@ -117,18 +121,34 @@ tools/
   tmrun/tmrun.rs       native .tm simulator (Rust); built on first use by bb.native
   tmbuilder-nested-label.patch   one-line fix to the pinned TMBuilder (see References / Code)
   cfg156.py            static control-flow graph of the compiled Markov machine
-  gen_nodes156.py      emits lean/BBLadder/Markov/Nodes156.lean from the graph
-  gen_loops156.py      emits lean/BBLadder/Markov/Loops156.lean
-  gen_segments156.py   emits lean/BBLadder/Markov/Segments156.lean
-  gen_steps156.py      emits lean/BBLadder/Markov/Steps156.lean
+  gen_nodes156.py      emits lean/BBRank/Markov/Nodes156.lean from the graph
+  gen_loops156.py      emits lean/BBRank/Markov/Loops156.lean
+  gen_segments156.py   emits lean/BBRank/Markov/Segments156.lean
+  gen_steps156.py      emits lean/BBRank/Markov/Steps156.lean
   trace156.py          the earlier trace-based enumeration (Table156.lean)
-lean/                  Lake project `bb_ladder` over Mathlib
-  BBLadder/Core/       machine models and the machine-generic framework lemmas
-  BBLadder/Markov/     the Markov development; see paper Appendix B for the module map
-  BBLadder/Brocard/    verified 114-state refinement
-  BBLadder/OddPerfect/ verified 121-state refinement
-  BBLadder/Legendre/   verified 129-state refinement
-  BBLadder/Verified.lean four two-symbol proofs and guarded axiom lists
+lean/                  Lake project `bb_rank` over Mathlib
+  BBRank/Core/       machine models and the machine-generic framework lemmas
+  BBRank/Markov/     the Markov development; see paper Appendix B for the module map
+  BBRank/Brocard/    verified 114-state refinement
+  BBRank/Brocard98/  verified 98-state refinement (fourth-hit halt, flag-free square test, `w` as the product scratch)
+  BBRank/OddPerfect/ verified 121-state refinement
+  BBRank/OddPerfect116/ verified 116-state refinement (same program, three redundant resets removed)
+  BBRank/OddPerfect96/ verified 96-state refinement (divisors counted down, flag-free modulus, five registers)
+  BBRank/Legendre97/ verified 97-state refinement (no flags or counters; a prime leaves the candidate loop)
+  BBRank/Markov65/   verified 65-state binary gap search and actual-table proof
+  BBRank/Markov140/  verified 140-state refinement (no flag; d and d0 rebuilt by the loops that consume them)
+  BBRank/WeakCollatz/ verified 101-state refinement (shortcut map, steps = n; the completeness proof uses Mathlib's minimalPeriod)
+  BBRank/Legendre/   verified 129-state refinement
+  BBRank/Legendre29/ verified hand-built 29-state machine
+  BBRank/OddPerfect29/ verified coordinated-routing 29-state machine
+  BBRank/OddPerfect30/ verified odd-only, copy-free hand-built 30-state predecessor
+  BBRank/OddPerfect34/ verified fixed-span hand-built 34-state predecessor
+  BBRank/OddPerfect43/ verified hand-built 43-state predecessor
+  BBRank/Brocard51/ verified repaired hand-built 51-state machine
+  BBRank/Brocard50/ archived failed design and Lean-proved reachable bad reset
+  BBRank/WeakCollatz43/ verified persistent-counter hand-built 43-state machine
+  BBRank/WeakCollatz51/ verified hand-built 51-state predecessor
+  BBRank/Verified.lean the nineteen two-symbol proofs and guarded axiom lists
 assets/graphs/         rendered state graphs
 resources/             third-party repositories, not committed (see References / Code)
 papers/                reference PDFs, not committed
@@ -145,7 +165,7 @@ python -m pytest                  # core tests need no external compilers, Lean 
 python -m bb.ladder               # creates ignored local LADDER.md
 ```
 
-The tests cover parsers, halt conventions, sparse/dense simulator agreement, state minimization, all placement counts, assembly reproduction, all four verified binary Lean tables, and metadata/rendering. When `rustc` is on PATH, integration tests compile the Rust simulator in a temporary directory and compare it with Python; only those integration cases skip when Rust is unavailable. Tests do not require the external compiler checkouts or generated documents. The full behavioral rigs are separate and require the pinned/patched compilers listed under [References → Code](#code):
+The tests cover parsers, halt conventions, sparse/dense simulator agreement, state minimization, all placement counts, assembly reproduction, all nineteen verified binary Lean tables, and metadata/rendering. When `rustc` is on PATH, integration tests compile the Rust simulator in a temporary directory and compare it with Python; only those integration cases skip when Rust is unavailable. Tests do not require the external compiler checkouts or generated documents. The full compiled behavioral rigs are separate and require the pinned/patched compilers listed under [References → Code](#code). For `method: hand`, `bb.check` reads the stored table, checks its state count, and runs its recorded blank-tape prefix; it does not run a write-only generator as a test or replace the seeded regression suite and Lean proof:
 
 ```sh
 python -m bb.check markov          # rigs and the step budget for one problem
@@ -156,7 +176,7 @@ Install Rust for large-budget checks. `bb.native` builds `tools/tmrun/tmrun.rs` 
 
 ```
 cd lean
-lake build BBLadder.Verified        # four completed two-symbol refinements and axiom checks
+lake build BBRank.Verified        # nineteen verified two-symbol machines (five problems) and axiom checks
 lake build                         # full library, including the historical Main349 placeholder
 ```
 
@@ -167,7 +187,9 @@ make                               # main.pdf
 
 Lean uses the version in `lean/lean-toolchain` and dependencies pinned in `lean/lake-manifest.json`; install elan first. Build the paper with a LaTeX installation containing `latexmk` and the packages listed in `paper/main.tex`. Graphviz is optional for `bb.viz`; without it the command emits DOT source only.
 
-The generated Lean modules are produced, in order, by `python tools/cfg156.py`, `python tools/gen_nodes156.py`, then `gen_loops156.py`, `gen_segments156.py`, and `gen_steps156.py`. The scripts retain their historical names but select `markov` (default), `brocard`, `legendre`, or `oddperfect` using the `BBPROB` environment variable and `tools/bbcfg.py`. The step paths in `gen_steps156.py` are problem-specific: adding another config entry alone does not establish a new correctness proof. For example, after emitting its machine table, Brocard's framework/abstract/iteration files are instantiated with `python tools/instantiate_framework.py Brocard M114 6 R8`; `gen_regs.py` uses the corresponding `BBPROB` config. Regeneration overwrites generated modules, so use a clean worktree and inspect the diff.
+The generated compiled-machine Lean modules are produced, in order, by `python tools/cfg156.py`, `python tools/gen_nodes156.py`, then `gen_loops156.py`, `gen_segments156.py`, and `gen_steps156.py`. The hand lemmas for the flag-free subtraction loops of the 96-, 97- and 140-state machines (`Hand96`, `Hand97`, `Hand140`) come from `gen_hand.py`, which walks the loop's unit path and its underflow path in the CFG; Brocard's `Mul98` is the one hand-written loop file. The scripts retain their historical names but select `markov` (default), `markov140`, `weak_collatz101`, `brocard`, `brocard98`, `legendre`, `legendre97`, `oddperfect`, `oddperfect116`, or `oddperfect96` using the `BBPROB` environment variable and `tools/bbcfg.py`. The step paths in `gen_steps156.py` are problem-specific: adding another config entry alone does not establish a new correctness proof. For example, after emitting its machine table, Brocard's framework/abstract/iteration files are instantiated with `python tools/instantiate_framework.py Brocard M114 6 R8` (and `Brocard98 M98 4 R6` for the 98-state machine, whose break tower has depth 5; the script reads the break depth from the machine); `gen_regs.py` uses the corresponding `BBPROB` config. Regeneration overwrites generated modules, so use a clean worktree and inspect the diff.
+
+The current hand-built tables are reproduced separately with `python problems/legendre/hand_legendre.py`, `python problems/oddperfect/hand_oddperfect29.py`, `python problems/weak_collatz/hand_weak_collatz43.py`, `python problems/brocard/hand_brocard51.py`, and `python problems/markov/hand_markov65.py`. Legendre's generator requires the pinned `resources/goldbach_tm` checkout; the frozen table, its Lean proof, and artifact tests do not. The archived `hand_brocard.py` reproduces the withdrawn 50-state design, not its verified repair. These generators write tables; use pytest and the Lean targets for validation, and inspect any regeneration diff.
 
 The `.json` intermediates are ignored; `lean/lake-manifest.json` is the exception and must be tracked. Generated `.lean` files are included so checking the proofs does not require either external compiler. `Table156.lean` was produced from an earlier trace (`tools/trace156.py` writes `lean/cycles156.json`); its Lean emitter is not in the repository and nothing in the current proof depends on that historical module.
 
@@ -177,7 +199,7 @@ The `.json` intermediates are ignored; `lean/lake-manifest.json` is the exceptio
 2. Create `problems/<name>/` with `problem.yaml` and `reference.py`; the reference must self-check against a direct implementation of the statement.
 3. Write the TMBuilder program `<name>_tme.py`, keeping registers few and every loop variable a count-down. Add rigs that halt on known instances, at least one probe, and a register trace.
 4. `python -m bb.check <name>`; `python -m bb.ladder`.
-5. To verify: add `lean/BBLadder/<Problem>/` following `Markov/`: conjecture, generated machine, register program as a state machine, refinement, main theorem.
+5. To verify: add `lean/BBRank/<Problem>/` following `Markov/`: conjecture, generated machine, register program as a state machine, refinement, main theorem.
 
 ## Side finding
 

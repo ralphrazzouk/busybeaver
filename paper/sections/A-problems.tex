@@ -1,60 +1,88 @@
 \section{The placed problems}
 \label{app:problems}
 
-Each problem is stated in the form placed, followed by the search the machine performs and the reformulation that made the search small. All are $\PiOne$; the machine halts if and only if the statement is false. Machines are in the repository in the bbchallenge text format, one line per state, \texttt{<state> = <write> <move> <next>\ \ <write> <move> <next>} for the transitions on $0$ and on $1$; compiled machines carry the compiler's state names, which record the framework role of each state (\texttt{1.inc}, \texttt{4.dispatch.2}, \texttt{6.break.1}) and, for tree nodes, the position in the program's control tree.
+This appendix describes the nine current machines in \cref{sec:placements}. The five hand-built machines have verified equivalences between blank-tape halting and falsity of their respective statements. For the four tested compilations, that equivalence is the specification, not a proved result. Each statement has a $\PiOne$ formulation, and each search is intended to halt on a finite counterexample.
+
+All nine transition tables use the repository's named-state \texttt{.tm} format: one line per state, \texttt{<state> = <write> <move> <next>\ \ <write> <move> <next>}, for the transitions on $0$ and $1$. The counts include blank-tape initialization and every control state. Table and source paths below are relative to \texttt{problems/}; proof paths and other artifact paths are relative to the repository root.
+
+\subsection{Current hand-built machines}
 
 \begin{center}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|l|l|r|r|}
+\begin{tabular}{|l|l|r|}
 \hline
-\rowcolor{black!18}\textbf{Problem} & \textbf{File under \texttt{problems/}} & \textbf{States} & \textbf{Symbols} \\
+\rowcolor{black!18}\textbf{Problem} & \textbf{Table under \texttt{problems/}} & \textbf{States} \\
 \hline
-Brocard's problem & \texttt{brocard/machines/brocard\_tme.tm} & 114 & 2 \\
+Legendre & \path{legendre/machines/legendre_hand29.tm} & 29 \\
 \hline
-No odd perfect number & \texttt{oddperfect/machines/oddperfect\_tme.tm} & 121 & 2 \\
+No odd perfect number & \path{oddperfect/machines/oddperfect_hand29.tm} & 29 \\
 \hline
-Legendre's conjecture & \texttt{legendre/machines/legendre\_tme.tm} & 129 & 2 \\
+Weak Collatz & \path{weak_collatz/machines/weak_collatz_hand43.tm} & 43 \\
 \hline
-Weak Collatz conjecture & \texttt{weak\_collatz/machines/weak\_collatz\_tme.tm} & 141 & 2 \\
+Brocard & \path{brocard/machines/brocard_hand51.tm} & 51 \\
 \hline
-Lehmer's totient problem & \texttt{lehmer/machines/lehmer\_tme.tm} & 151 & 2 \\
-\hline
-Markov uniqueness conjecture & \texttt{markov/machines/markov\_tme.tm} & 156 & 2 \\
-\hline
-Goldbach's conjecture & \texttt{goldbach/machines/goldbach\_tme.tm} & 166 & 2 \\
-\hline
-Fermat's Last Theorem & \texttt{fermat/machines/fermat\_tme.tm} & 211 & 2 \\
-\hline
-Perfect cuboid & \texttt{cuboid/machines/cuboid\_tme.tm} & 212 & 2 \\
-\hline
-Erd\H{o}s-Straus conjecture & \texttt{erdos\_straus/machines/erdos\_straus\_tme.tm} & 223 & 2 \\
-\hline
-Markov uniqueness conjecture & \texttt{markov/machines/markov\_73x11.txt} & 73 & 11 \\
+Markov uniqueness & \path{markov/machines/markov_hand65.tm} & 65 \\
 \hline
 \end{tabular}
 \end{center}
 
-Each problem directory also contains \texttt{problem.yaml} (statement, placements, rigs, step budgets), \texttt{reference.py} (the search in Python with self-checks), and the register program (\texttt{<name>\_tme.py}). \texttt{python -m bb.check <problem>} compiles each rigged variant, runs it and the unrigged machine for the recorded budget, and reports whether each halts as expected.
+\textbf{Legendre's conjecture (29, verified)}: for every $n\geq1$ there is a prime strictly between $n^2$ and $(n+1)^2$. The source is \path{legendre/hand_legendre.py}, using the shared core in \path{tools/hand.py} at the repository root. The primality core is adapted from an anonymous construction reduced and verified by Leng Yijun; the artifact's \path{licenses/README.md} records the attribution, source revision, modifications, and license. The local proof concerns the modified transition table, not an unchanged application of an upstream theorem.
 
-\textbf{Brocard's problem (114)}: $n!+1$ is a perfect square only for $n \in \{4,5,7\}$. The machine keeps $f = n!$ incrementally and tests whether $f+1$ is a square by subtracting $1, 3, 5, \ldots$; the difference reaches exactly $0$ if and only if $f+1$ is a square. A countdown register skips $n \leq 7$.
+At a test entry the tape has the form $1^B\,0\,1^m\,0\,1^a$, where $B=n+1$ and $m+a+1=(n+1)^2$. The core tests $m$ within its block. A composite verdict advances the separator, increasing $m$ and decreasing $a$; exhaustion without a prime halts. A prime verdict fills the separator to form the next square boundary and changes $(B,m,a)$ to $(B+1,m+a+1,2B)$: a travelling hole copies each of the old $B$ cells twice while adding the new counter cell. Testing the square boundary itself is harmless because it is composite. The $19$-transition blank boot reaches the initial layout. The proof in \path{lean/BBRank/Legendre29/Halts.lean} covers the modified primality core, interval updates, startup, completeness, and positive-time progress through the unbounded search.
 
-\textbf{No odd perfect number (121)}: no odd $n$ equals the sum of its proper divisors. The machine sums the proper divisors of each odd $n$ by trial division (repeated subtraction) and halts if the sum equals $n$.
+\textbf{No odd perfect number (29, verified)}: no positive odd $n$ equals the sum of its proper divisors. The source is \path{oddperfect/hand_oddperfect29.py}. An even physical span $M$ represents the odd candidate $n=M-1$. A residue-zero ring tests only the odd proper-divisor candidates $1,3,\ldots,n-2$, with divisor $1$ handled explicitly. A unary budget starts at $M$ and loses each divisor found, saturating at zero. Writing $\sigma(n)$ for the sum of all positive divisors, its final value is
+\[
+  \max(0,2n+1-\sigma(n)),
+\]
+which equals one exactly when $n$ is perfect. A capacity marker to the left preserves $M$ even after saturation. Rejection refills the spent-budget gap, grows the source by two, and moves the marker two cells left; the reset takes $4M+13$ transitions and needs no separate source-to-budget copy. The $40$-transition boot starts at $n=3$; $1$ is not perfect. The proof in \path{lean/BBRank/OddPerfect29/Halts.lean} establishes the full blank-tape equivalence with the existence of an odd perfect number. The arithmetic and reset contracts are for odd candidates only.
 
-\textbf{Legendre's conjecture (129)}: for every $n \geq 1$ there is a prime in $(n^2, (n+1)^2)$. The candidates for $n$ are the $2n$ integers after $n^2$, and the next integer is $(n+1)^2$, so one running counter visits every interval and no squaring is performed. Each candidate is tested by trial division.
+\textbf{Weak Collatz conjecture (43, verified)}: the only positive cycle of the full $3n+1$ map is $1\to4\to2\to1$. The source is \path{weak_collatz/hand_weak_collatz43.py}. The machine uses the shortcut map $T(v)=v/2$ for even $v$ and $T(v)=(3v+1)/2$ for odd $v$. Unary erasure in pairs computes the half; for $v=2q+1$, copying produces $3q+2$. A left sentinel records the countdown capacity. From each fresh $n\geq3$, the machine compares $T(n),\ldots,T^{n-1}(n)$ with $n$, halting on equality, and then evaluates $T^n(n)$ as an uncompared guard before resetting. Equality on the guard does not halt. A nontrivial shortcut cycle of maximum $m$ avoids $1$ and $2$, so its minimal period is at most $m-2$; the $m-1$ comparisons therefore suffice. The actual $213$-transition boot passes through a bounded preliminary round $2$ before reaching fresh round $3$. The proof in \path{lean/BBRank/WeakCollatz43/Halts.lean} covers both guard outcomes and unbounded round progress without assuming termination of arbitrary Collatz orbits.
 
-\textbf{Weak Collatz conjecture (141)}: the only cycle of $n \mapsto n/2$ ($n$ even), $n \mapsto 3n+1$ ($n$ odd) on the positive integers is $1 \to 4 \to 2 \to 1$. The machine searches pairs $(n,k)$ for an orbit that returns to its start after $k$ steps. Orbits start at $n \geq 5$: the set $\{1,2,4\}$ is closed and $3$ leaves it at once, so any other cycle contains an element $\geq 5$. The parity test and the halving are one loop, and $3v+1$ is read off the half: $v = 2h+1$ gives $3v+1 = 6h+4$.
+\textbf{Brocard's problem (51, verified)}: for $n\geq1$, $n!+1$ is a square only for $n\in\{4,5,7\}$. The source is \path{brocard/hand_brocard51.py}. A unary block stores $F=n!$ with two zero-cell pointers. Rather than constructing a square, the machine tests $F=3+5+\cdots+(2m-1)$: successive pointer passes add the next odd increment, and an exact endpoint detects $F+1=m^2$. An eight-cell guard permits halting only for $n\geq8$. Rejection restores the pointers, uses nested travelling-hole copies to form $(n+1)F$, and rebuilds the next factorial layout. On both \texttt{HD}/$0$ and \texttt{HE}/$0$ overshoot exits, \texttt{RECOVER\_Q} fills the $Q$ pointer before the return walk restores the travelling hole. The proof in \path{lean/BBRank/Brocard51/Main.lean} covers square testing, pointer restoration, multiplication, the small cases, blank-tape startup, and positive-time progress.
 
-\textbf{Lehmer's totient problem (151)}: if $n \geq 2$ and $\varphi(n) \mid n-1$ then $n$ is prime \cite{Lehmer1932}; $n = 1$ is excluded since $\varphi(1) = 1$ divides $0$. $\varphi(n)$ is counted as $\#\{k : 1 \leq k \leq n,\ \gcd(k,n) = 1\}$ with coprimality by repeated subtraction, and primality is not tested separately: $\varphi(n) = n-1$ exactly when $n$ is prime, so compositeness is a subtraction of a number already computed. The search starts at $n = 2$.
+\textbf{Markov uniqueness conjecture (65, verified)}: a Markov triple is a positive solution of $x^2+y^2+z^2=3xyz$; Frobenius's uniqueness conjecture states that each Markov number is the maximum of exactly one triple with $x\leq y\leq z$ \cite{Frobenius1913,Aigner2013}. The source is \path{markov/hand_markov65.py}. For each $z\geq2$, put $T=3z-2$, $Q=Tx$, $A=z^2-Tx^2$, and $u=y-x$. Under the cutoff $A\geq0$, the search uses
+\[
+  A=u(Q-u),\qquad 2u\leq Q.
+\]
+The lower-root condition gives the sorted solutions $x\leq y\leq z$. Subtracting successive strides $Q-1,Q-3,\ldots$ tests this gap equation without constructing a discriminant or testing a square; $A=0$ is also a hit. Two pointers restore $Q$ and $A$ after nonhalting tests. Advancement to $x+1$ uses $Q'=Q+T$ and $A'=A-2Q-T$: the tape first computes $\max(A-2Q,0)$, then consumes the positive $T$ while growing the separator. Underflow ends the search at this $z$, while equality remains a valid next candidate. A marker at round-relative position $z^2+z+3$ permits reconstruction without a separate copy; its neighbor records the first unordered hit, and a second hit halts. Both nonhalting hit-return paths restore temporary marks, including the one-cell capacity-gap case. The proof in \path{lean/BBRank/Markov65/Halts.lean} establishes equivalence with the global uniqueness statement, including the harmless omission of the unique $z=1$ case.
 
-\textbf{Markov uniqueness conjecture (156)}: a Markov triple is a positive solution of $x^2+y^2+z^2 = 3xyz$; Frobenius conjectured \cite{Frobenius1913} that every Markov number is the largest element of exactly one triple $x \leq y \leq z$ \cite{Aigner2013}. The machine enumerates $z$ and, for each $z$, all ordered $(x,y)$, and halts on the third ordered solution at one $z$: for $z \geq 3$ no solution has $x = y$, so two unordered solutions give four ordered ones. For fixed $x$ and $z \geq 2$ the function $f(y) = 3xzy - (x^2+y^2+z^2)$ is strictly increasing on $[1,z]$, so the $y$-search needs only increment, add-block, and decrement-with-zero-test, and no bound on $y$. Both facts are proved in \lean{} (\cref{sec:verification}).
+\subsection{Current tested compiled machines}
 
-\textbf{Goldbach's conjecture (166)}: every even $E \geq 4$ is a sum of two primes. The machine tries every $p \leq E-2$ for each $E$; falling out of the $p$-loop is exactly ``no pair exists'', so no flag register is needed.
+The following four sources use Wade's TMBuilder \cite{Wade2025}. Their recorded runs and source variants are summarized in \cref{tab:placements,tab:checks}; none has a proved concrete-table halting equivalence in this artifact.
 
-\textbf{Fermat's Last Theorem (211)}: $a^n+b^n = c^n$ has no positive solution for $n \geq 3$. The search is by a growing bound $B$ with $n \in [3, B+2]$ and $a,b,c \leq B$; $a^n$ is computed once per $(n,a)$, and the $c$-loop stops when $c^n$ exceeds $a^n+b^n$, so not every tuple is visited, but every solution is reached, since $c^n$ is increasing in $c$. Powers are by repeated multiplication and multiplication by repeated addition. A calibration rung (\cref{conv:entries}); the only previous placement is Randels' estimate of fewer than $400$ states \cite{Randels1965}.
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|l|r|}
+\hline
+\rowcolor{black!18}\textbf{Problem} & \textbf{Table under \texttt{problems/}} & \textbf{States} \\
+\hline
+Lehmer & \path{lehmer/machines/lehmer129_tme.tm} & 129 \\
+\hline
+Fermat & \path{fermat/machines/fermat167_tme.tm} & 167 \\
+\hline
+Perfect cuboid & \path{cuboid/machines/cuboid192_tme.tm} & 192 \\
+\hline
+Erd\H{o}s--Straus & \path{erdos_straus/machines/erdos_straus198_tme.tm} & 198 \\
+\hline
+\end{tabular}
+\end{center}
 
-\textbf{Perfect cuboid (212)}: no box with positive integer edges $a,b,c$ has integral face diagonals $\sqrt{a^2+b^2}$, $\sqrt{a^2+c^2}$, $\sqrt{b^2+c^2}$, and space diagonal $\sqrt{a^2+b^2+c^2}$; positivity matters, since $(0,3,4)$ satisfies the four equations. The machine searches triples with $a, b, c \geq 1$ and tests the four sums of squares for squareness by subtracting consecutive odd numbers. The four tests are chained so that a failure leaves its own block and lands after the chain, skipping the remaining tests without a flag; the $a^2+b^2$ test is outside the $c$-loop.
+\textbf{Lehmer's totient problem (129, tested)}: if $n\geq2$ and $\varphi(n)\mid n-1$, then $n$ is prime \cite{Lehmer1932}. The source is \path{lehmer/lehmer129_tme.py}. The search starts at $n=2$ and counts
+\[
+  \varphi(n)=\#\{k:1\leq k<n,\ \gcd(k,n)=1\}.
+\]
+Coprimality is tested by trial division using repeated subtraction, with each candidate divisor counting itself down. A shared divisor greater than one exits the loop without counting $k$. The verdict divides $n-1$ by $\varphi(n)$ and counts the quotient: exact division with quotient at least two is the halting condition, whereas quotient one means $\varphi(n)=n-1$ and hence primality. Thus the search needs no separate primality test. The restriction $n\geq2$ is essential because $\varphi(1)=1$ divides zero.
 
-\textbf{Erd\H{o}s-Straus conjecture (223)}: for every $n \geq 2$, $4/n = 1/x+1/y+1/z$ has a solution in positive integers. For each $n$ the machine searches $x$ and $y$ and asks whether $z$ is an integer. With $D = 4x-n > 0$, the denominator $A(y) = 4xy - n(x+y)$ and numerator $N(y) = nxy$ are linear in $y$ ($A \mathrel{+}= D$, $N \mathrel{+}= nx$), the $y$-range is $A \leq nx$, and $z = N/A$ is tested for integrality by repeated subtraction. No multiplication is performed.
+\textbf{Fermat's Last Theorem (167, tested)}: $a^n+b^n=c^n$ has no positive integer solution for $n\geq3$. The source is \path{fermat/fermat167_tme.py}. At growing bound $B$, the search visits $3\leq n\leq B+2$ and $1\leq b\leq a\leq B$. For each pair of bases it increases $c$ from $2$ until $c^n$ equals or exceeds $a^n+b^n$, halting on equality. The monotonicity of $c^n$ makes this inner search finite; every possible solution is reached after ordering $a\geq b$ and choosing a sufficiently large $B$. Registers store the bounded bases minus one and the exponent minus three after their loop decrements. Powers use repeated multiplication, and multiplication uses repeated addition. The status concerns this particular compiled search, not the truth of the already proved theorem (\cref{conv:entries}).
 
-\textbf{Framework states}: the framework of a compiled machine consists of the boot ($7$ states), $\mathsf{sel}$ ($6$), $\mathsf{inc}$ ($4$), $\mathsf{decnz}$ ($8$), the return walks ($6$), the register-selector chain (one state per register per instruction applied to it), the dispatcher (a run of counting states whose length the compiler fixes per program, plus the root: $4+1$ for Markov, $6+1$ for Brocard), and the break/continue tower ($\mathsf{break}_0$ to $\mathsf{break}_j$ for loop depth $j$, plus two $\mathsf{continue}$ states). The first five groups, $31$ states, have identical transition rows in all ten machines. Markov's framework is $31 + 20 + 5 + 7 = 63$.
+\textbf{Perfect cuboid (192, tested)}: no box with positive integer edges $a,b,c$ has all three face diagonals and its space diagonal integral. Equivalently, the four numbers $a^2+b^2$, $a^2+c^2$, $b^2+c^2$, and $a^2+b^2+c^2$ are not all squares. The source is \path{cuboid/cuboid192_tme.py}. At bound $B$, the machine searches $1\leq c\leq b\leq a\leq B$; symmetry makes this ordering sufficient. Positivity excludes degenerate boxes. Each square test subtracts consecutive odd numbers, accepting exactly on exhaustion without underflow. The tests are chained so that failure skips the remaining conditions without a flag. The $a^2+b^2$ test is outside the $c$-loop, and the three other tests precede the halt.
+
+\textbf{Erd\H{o}s--Straus conjecture (198, tested)}: for every $n\geq2$, $4/n=1/x+1/y+1/z$ has a solution in positive integers. The source is \path{erdos_straus/erdos_straus198_tme.py}. A solution can be ordered $x\leq y\leq z$, so its least denominator satisfies $x\leq3n/4$. The machine searches $1\leq x\leq n$, retaining only $D=4x-n>0$, and visits the finite range
+\[
+  \frac{nx}{D}<y\leq\frac{2nx}{D}.
+\]
+With $A(y)=4xy-n(x+y)$ and $N(y)=nxy$, this range is $0<A\leq nx$, and the remaining denominator is $z=N/A$. The updates $A\mathrel{+}=D$ and $N\mathrel{+}=nx$ allow the search to proceed by addition and repeated-subtraction divisibility tests, without multiplication. Finding a solution ends the round with $D=0$; exhausting the $x$-range leaves $D=3n>0$ and reaches the halting verdict. These finite denominator bounds give the statement its $\PiOne$ formulation. A proof that the compiled transition table implements the complete search remains required.
+
+\textbf{Compiled framework classification}: in these four tables, names beginning with \texttt{0a.} or \texttt{0b.} are boot states; \texttt{1.} implements instructions; \texttt{2.} the return walks; \texttt{3.} the register selectors; \texttt{4.} and \texttt{5.} the dispatcher and root; and \texttt{6.} the break/continue tower. All remaining names are decision-DAG nodes. This classification yields the framework and DAG counts in \cref{tab:placements}; it assigns neither framework states nor registers to the five hand-built designs. Each problem's \texttt{problem.yaml} links its current source, exact table, assurance status, and recorded finite checks.

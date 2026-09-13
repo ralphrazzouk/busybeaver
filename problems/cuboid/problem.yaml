@@ -12,6 +12,22 @@ notes: >
   failure leaves its own block and lands after the whole chain, which skips the remaining
   tests without needing a flag; the a²+b² test is hoisted out of the c loop.
 placements:
+  - id: tme-192
+    states: 192
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: cuboid192_tme.py
+    machine: machines/cuboid192_tme.tm
+    note: >
+      Eleven registers B a b c A2 B2 C2 r w s s2: the edges count themselves down with a ≥ b ≥ c (no
+      counters ca cb cc), the four square tests are the flag-free odd-number subtraction of the
+      Brocard machine (no `fl`, no `w := 1`), and the squares are (x+1)² by one multiplication.
+      framework 65 + decision DAG 127. Rigs: one and two conditions halt on edges (4, 3) and (4, 3, 3)
+      at bound 4; a probe halts at the end of bound 6 (2.4·10⁹ steps); the real machine does not halt
+      in 6·10¹⁰ steps.
+    budget: 60000000000
   - id: tme-212
     states: 212
     symbols: 2

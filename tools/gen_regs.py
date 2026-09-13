@@ -1,4 +1,4 @@
-"""Generate lean/BBLadder/<Problem>/Regs<N>.lean: the program's registers as a record, the
+"""Generate lean/BBRank/<Problem>/Regs<N>.lean: the program's registers as a record, the
 embedding into the boot's register file, and the access/update lemmas. See tools/bbcfg.py."""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))

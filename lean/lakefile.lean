@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
-package "bb_ladder" where
+package "bb_rank" where
   version := v!"0.1.0"
   keywords := #["math", "busy-beaver"]
   leanOptions := #[
@@ -11,5 +11,5 @@ package "bb_ladder" where
 require "leanprover-community" / "mathlib"
 
 @[default_target]
-lean_lib «BBLadder» where
+lean_lib «BBRank» where
 

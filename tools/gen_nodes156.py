@@ -1,4 +1,4 @@
-"""Generate lean/BBLadder/Markov/Nodes156.lean: one register-level lemma per instruction site of the 156-state Markov machine, from lean/cfg156.json (tools/cfg156.py).
+"""Generate lean/BBRank/Markov/Nodes156.lean: one register-level lemma per instruction site of the 156-state Markov machine, from lean/cfg156.json (tools/cfg156.py).
 
 Each lemma says: from the dispatch point with written pointer P, gap z with |P| + z >= 51, and registers R : {RECORD} with nothing selected, the machine reaches the dispatch point at the successor pointer with the register effect, in AReaches. Every table fact the lemma needs (the DAG walk's endpoint and transparency, the exit row, IPSafe) is emitted here and proved by native_decide / decide, so this file does not depend on Table156.
 
@@ -23,7 +23,7 @@ names = re.search(r'\("(.*?)"\.splitOn', open(f"{LEAN_DIR}/Machine{SUFFIX}.lean"
 assert names == tnames, "state order differs between Machine156.lean and the .tm"
 IDX = {n: i for i, n in enumerate(names)}
 FIELD = _FIELD
-EXIT_STATE = {"cont0": "cont0", "cont1": "cont1", "brk1": "brk1", "brk4": "brk4", "brk2": "brk2", "brk3": "brk3"}
+EXIT_STATE = {"cont0": "cont0", "cont1": "cont1", "cont2": "cont2", **{f"brk{j}": f"brk{j}" for j in range(0, 10)}}
 
 
 def L(bits):
@@ -114,7 +114,7 @@ def exit_fact(P, kind, X):
     fact_of[key] = nm
     W = P[:-1]
     q = walk(W)
-    exp = {"cont0": "6.continue.0", "cont1": "6.continue.1"}.get(kind, "6.break." + kind[3:] if kind.startswith("brk") else None)
+    exp = {"cont0": "6.continue.0", "cont1": "6.continue.1", "cont2": "6.continue.2"}.get(kind, "6.break." + kind[3:] if kind.startswith("brk") else None)
     assert names[table[q][5]] == exp, P
     facts.extend([f"theorem {nm}_path : dagPathB machine dag0 {L(W)} = true := by native_decide",
               f"theorem {nm}_walk : dagWalk machine dag0 {L(W)} = some ⟨{q}, by decide⟩ := by native_decide",
@@ -217,12 +217,20 @@ for P, n in nodes.items():
             assert X == succ + "0" * k
             body = [f"  refine AReachesPos.step (AStep.cont1 {L(X)} z R.toList NREG _ (by omega) (by simp)\n    {fw}_path {fw}_walk {fw}_row {fw}_safe) ?_"]
             zout = "z + 2"
+        elif kind == "cont2":
+            X = P[:-4]
+            assert P == X + "1011"
+            fw = exit_fact(P, kind, X)
+            k = len(X) - len(succ)
+            assert X == succ + "0" * k
+            body = [f"  refine AReachesPos.step (AStep.cont2 {L(X)} z R.toList NREG _ (by omega)\n    {fw}_path {fw}_walk {fw}_row {fw}_safe) ?_"]
+            zout = "z + 4"
         elif kind == "cont0":
             X = P[:-1]
             fw = exit_fact(P, kind, X)
             k = len(X) - len(succ)
             assert X == succ + "0" * k
-            body = [f"  refine AReachesPos.step (AStep.cont0 {L(X)} z R.toList NREG _ (by omega) (by simp)\n    {fw}_path {fw}_walk {fw}_row {fw}_safe) ?_"]
+            body = [f"  refine AReachesPos.step (AStep.cont0 {L(X)} z R.toList NREG _ (by omega)\n    {fw}_path {fw}_walk {fw}_row {fw}_safe) ?_"]
             zout = "z + 1"
         elif kind == "brk1":
             X, ms = strip_levels(P[:-1], 2)

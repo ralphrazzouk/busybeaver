@@ -10,16 +10,16 @@ from bb.nqltm import NqlMachine
 from bb.repo import ROOT, all_problems
 
 EXPECTED_PLACEMENTS = {
-    "brocard": {"tme-114": (114, 2), "nql-323": (323, 2)},
-    "cuboid": {"tme-212": (212, 2)},
-    "erdos_straus": {"tme-223": (223, 2), "nql-637": (637, 2)},
-    "fermat": {"tme-211": (211, 2)},
-    "goldbach": {"tme-166": (166, 2)},
-    "legendre": {"tme-129": (129, 2), "nql-460": (460, 2)},
-    "lehmer": {"tme-151": (151, 2)},
-    "markov": {"tme-156": (156, 2), "nql-349": (349, 2), "asm-73x11": (73, 11)},
-    "oddperfect": {"tme-121": (121, 2), "nql-351": (351, 2)},
-    "weak_collatz": {"tme-141": (141, 2)},
+    "brocard": {"hand-51": (51, 2), "tme-98": (98, 2), "tme-114": (114, 2), "nql-323": (323, 2)},
+    "cuboid": {"tme-192": (192, 2), "tme-212": (212, 2)},
+    "erdos_straus": {"tme-198": (198, 2), "tme-223": (223, 2), "nql-637": (637, 2)},
+    "fermat": {"tme-167": (167, 2), "tme-211": (211, 2)},
+    "goldbach": {"tme-113": (113, 2), "tme-166": (166, 2)},
+    "legendre": {"hand-29": (29, 2), "tme-97": (97, 2), "tme-129": (129, 2), "nql-460": (460, 2)},
+    "lehmer": {"tme-129": (129, 2), "tme-151": (151, 2)},
+    "markov": {"hand-65": (65, 2), "tme-140": (140, 2), "tme-156": (156, 2), "nql-349": (349, 2), "asm-73x11": (73, 11)},
+    "oddperfect": {"hand-29": (29, 2), "hand-30": (30, 2), "hand-34": (34, 2), "hand-43": (43, 2), "tme-96": (96, 2), "tme-116": (116, 2), "tme-121": (121, 2), "nql-351": (351, 2)},
+    "weak_collatz": {"hand-43": (43, 2), "hand-51": (51, 2), "tme-101": (101, 2), "tme-141": (141, 2)},
 }
 
 
@@ -33,7 +33,7 @@ def test_all_problem_metadata_counts_and_files():
         assert {p.id: (p.states, p.symbols) for p in problem.placements} == EXPECTED_PLACEMENTS[problem.name]
         for placement in problem.placements:
             context = (problem.name, placement.id)
-            assert placement.method in {"nql", "tmbuilder", "assembled"}, context
+            assert placement.method in {"nql", "tmbuilder", "assembled", "hand"}, context
             assert placement.status in {"claimed", "tested", "verified"}, context
             assert isinstance(placement.date, str) and placement.date, context
             assert placement.budget > 0, context
@@ -76,23 +76,24 @@ def test_tmbuilder_artifacts_are_partition_irreducible_and_share_framework_rows(
     count = 0
     for problem in all_problems():
         placements = [p for p in problem.placements if p.method == "tmbuilder"]
-        assert len(placements) == 1, problem.name
-        machine = NqlMachine.load(str(Path(problem.dir) / placements[0].machine))
-        minimized = minimize_nql(machine)
-        assert minimized == machine, problem.name
-        assert minimize_nql(minimized) == minimized, problem.name
-        rows = {}
-        for name, row in zip(machine.names, machine.table):
-            if name.startswith(core_prefixes):
-                w0, d0, n0, w1, d1, n1 = row
-                rows[name] = (w0, d0, machine.names[n0] if n0 >= 0 else "HALT", w1, d1, machine.names[n1] if n1 >= 0 else "HALT")
-        assert len(rows) == 31, problem.name
-        if core_rows is None:
-            core_rows = rows
-        else:
-            assert rows == core_rows, problem.name
-        count += 1
-    assert count == 10
+        assert placements, problem.name
+        for placement in placements:
+            machine = NqlMachine.load(str(Path(problem.dir) / placement.machine))
+            minimized = minimize_nql(machine)
+            assert minimized == machine, (problem.name, placement.id)
+            assert minimize_nql(minimized) == minimized, (problem.name, placement.id)
+            rows = {}
+            for name, row in zip(machine.names, machine.table):
+                if name.startswith(core_prefixes):
+                    w0, d0, n0, w1, d1, n1 = row
+                    rows[name] = (w0, d0, machine.names[n0] if n0 >= 0 else "HALT", w1, d1, machine.names[n1] if n1 >= 0 else "HALT")
+            assert len(rows) == 31, (problem.name, placement.id)
+            if core_rows is None:
+                core_rows = rows
+            else:
+                assert rows == core_rows, (problem.name, placement.id)
+            count += 1
+    assert count == 21
 
 
 def _register_values(cells, names):

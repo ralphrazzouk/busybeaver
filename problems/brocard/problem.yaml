@@ -10,6 +10,41 @@ notes: >
   iff f + 1 is a square (reference.py). The TMBuilder machine skips the test for n ≤ 7 with a
   countdown register, so the known solutions 4, 5, 7 do not halt it.
 placements:
+  - id: hand-51
+    states: 51
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_brocard51.py
+    machine: machines/brocard_hand51.tm
+    note: >
+      Hand-built two-pointer square test inside a factorial block, repaired and verified in lean/BBRank/Brocard51/Main.lean (BBRank.Brocard51.halts_iff_not_brocard). The added RECOVER_Q state repairs both HD/HE overshoot exits: fill Q, restore the travelling hole, then perform the original multiplication and reset. Symbolic proofs cover every square-test pass, both overshoot cases, nested copying, the n >= 8 guard, known small solutions, blank-tape boot, and positive-time progress through all factorial rounds. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound; native evaluation is confined to finite table facts.
+      The former hand-50 placement is withdrawn, not a smaller proved bound. Its original table remains at machines/brocard_hand50.tm for regression purposes. lean/BBRank/Brocard50/EarlyRounds.lean proves blank_reaches_bad_reset: after reaching (n,F)=(6,720), the old table corrupts the layout into an apparent counter 23, payload 16031, and a leftover block of six ones. This establishes failure of the intended factorial simulation, not a counterexample to a conjecture.
+    budget: 3000000000
+  - id: tme-98
+    states: 98
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: brocard98_tme.py
+    machine: machines/brocard98_tme.tm
+    note: >
+      Tests every n ≥ 1 and halts on the fourth n with n! + 1 a square; since exactly three (4, 5, 7)
+      lie below 8, this is equivalent to a counterexample at some n ≥ 8. Compared with tme-114: the
+      skip register k (7 increments) becomes a hit counter h (3 increments); the square test needs no
+      underflow flag (the failing decrement of r is detected inline and w is restored from the copy
+      scratch); w doubles as the multiplication scratch; and the outer test loop's own decrement of r
+      supplies the "+1" of each odd number, so w starts at 0 and needs no undo. framework 56 +
+      decision DAG 42, six registers. Rigs: hits = 0, 1, 2 halt at n = 4, 5, 7 with f = n! decoded
+      (the third after 2.5·10¹⁰ steps); the real machine does not halt in 3·10¹⁰ steps. Verified in
+      lean/BBRank/Brocard98/Refine98.lean (halts_iff_not_brocard) against a new register-program
+      proof (Brocard98/Program.lean: fourth-hit halting, the three known solutions as a lemma, the
+      odd-number invariant r + k² = f + 1 with w = 2k) and two hand lemmas for the flag-free subtraction
+      step and the nested product (Mul98.lean). Axioms propext, Classical.choice, Lean.ofReduceBool,
+      Quot.sound; guarded in BBRank.Verified.
+    budget: 30000000000
   - id: tme-114
     states: 114
     symbols: 2

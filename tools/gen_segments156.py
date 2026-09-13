@@ -1,4 +1,4 @@
-"""Generate lean/BBLadder/Markov/Segments156.lean: register-level lemmas for the *non-simple* parts of the compiled Markov program, from cfg156.json / zouts156.json / the simple loops.
+"""Generate lean/BBRank/Markov/Segments156.lean: register-level lemmas for the *non-simple* parts of the compiled Markov program, from cfg156.json / zouts156.json / the simple loops.
 
   * `sub_flag` inner loops (`while s ≠ 0: small += 1; if big ≠ 0 then big -= 1 else f += 1`): one iteration in each of its two branches, then the iterated closed form.
   * Straight-line segments between "program points": a path of inc / cont / brk nodes and simple-loop heads, composed into one `RAt` with the total register effect.

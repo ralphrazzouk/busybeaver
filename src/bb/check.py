@@ -1,6 +1,6 @@
 """Behavioral checks for placed machines, driven by problems/<name>/problem.yaml.
 
-For each NQL placement: compile the source, run the real machine for its budget (it must not halt), then compile each rig (a source variant with a known answer) and confirm it halts or not as declared. Machines with method `assembled` are checked by the problem's own script (declared as `check:` in the placement).
+For each NQL placement: compile the source, run the real machine for its budget (it must not halt), then compile each rig (a source variant with a known answer) and confirm it halts or not as declared. Compiled and assembled non-NQL placements delegate to the source script's --check interface. Hand-built binary placements check the stored table's count and finite blank-tape prefix without invoking a generator that may only overwrite the artifact; their symbolic proofs and detailed seeded regressions are checked separately.
 
     python -m bb.check                 # every problem
     python -m bb.check markov brocard  # some
@@ -14,6 +14,7 @@ import sys
 import time
 
 from .nql import compile_text
+from .nqltm import NqlMachine
 from . import native
 from .repo import SCRATCH, Placement, Problem, all_problems, load_problem
 
@@ -48,12 +49,31 @@ def check_nql(p: Problem, pl: Placement) -> bool:
     return ok
 
 
+def check_hand(p: Problem, pl: Placement) -> bool:
+    """A bounded artifact check, not a proof or a substitute for the hand-machine regression suite."""
+    if pl.symbols != 2:
+        print(f"  [{pl.id}] hand: no stored-table checker for {pl.symbols} symbols")
+        return False
+    path = os.path.join(p.dir, pl.machine)
+    machine = NqlMachine.load(path)
+    if machine.states != pl.states:
+        print(f"  [{pl.id}] state count {machine.states} != declared {pl.states}")
+        return False
+    print(f"  [{pl.id}] hand: checking stored table, {pl.budget:,}-step blank prefix (not a proof)")
+    halted, steps, *_ = native.run(path, pl.budget)
+    print(f"  [{pl.id}] hand: halted={halted} after {steps:,} steps"
+          f"  {'UNEXPECTED HALT' if halted else 'PREFIX OK'}")
+    return not halted
+
+
 def check_problem(p: Problem) -> bool:
     print(f"== {p.name}: {p.title}")
     ok = True
     for pl in p.placements:
         if pl.method == "nql":
             ok &= check_nql(p, pl)
+        elif pl.method == "hand":
+            ok &= check_hand(p, pl)
         else:
             script = os.path.join(p.dir, pl.source)
             if script.endswith(".py"):

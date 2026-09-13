@@ -5,6 +5,108 @@ statement: >
   No odd n equals the sum of its proper divisors. The machines sum the proper divisors of
   each odd n by trial division and halt iff the sum equals n.
 placements:
+  - id: hand-29
+    states: 29
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_oddperfect29.py
+    machine: machines/oddperfect_hand29.tm
+    note: >
+      Coordinated routing reduction of hand-30: contract g15/0, g4/0, ADV/1 into a single transition reaching SUB with the same temporary hole. The freed g4/0 row performs marker installation; the other STEP caller uses NEWMARK/1 on a known source one. Four surviving rows change and STEP is removed. The odd-only arithmetic, saturated subtraction, capacity-marker layout, exact 40-step blank boot, and 4M+13 reset time are preserved; each proper divisor saves two transitions.
+      Fully verified against the actual 29-state table by BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect in lean/BBRank/OddPerfect29/Halts.lean. Symbolic proofs cover the contracted subtraction entry, both reset reroutings, all odd divisor phases, capacity framing, boot, and global progress. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound. Native evaluation is confined to finite table and boot certificates. Predecessors 30, 34 and 43 remain verified and unchanged; no minimality or sub-25 result is claimed.
+      Exact-table tests include arbitrary local shortcut contexts, direct pointer/subtraction/reset contracts, odd sigma rounds, saturated abundant inputs 945 and 1575, and valid rigged-budget real halts. Rust independently reproduces the candidate-199 blank-tape endpoint after 57870221 transitions.
+    budget: 57870221
+  - id: hand-30
+    states: 30
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_oddperfect30.py
+    machine: machines/oddperfect_hand30.tm
+    note: >
+      Combined odd-divisor and copy-free redesign. Even physical span M represents odd n=M-1; budget starts at M. The residue-zero ring tests only odd proper divisors 1,3,...,n-2, with modulus one handled explicitly. A capacity marker to the left records M even when the budget has saturated at zero. The residual is max(0,2n+1-sigma(n)); exactly one accepts. On rejection, refilling the spent-budget gap eliminates the source-copy loop; the full reset takes exactly 4M+13 machine transitions, grows the source by two, and moves the capacity marker two cells left.
+      Fully verified for the actual 30-state table by BBRank.OddPerfect30.halts_iff_exists_odd_natPerfect in lean/BBRank/OddPerfect30/Halts.lean. The proof includes the capacity marker's preservation, every odd divisor phase, saturation, the shared reset routing, the 40-step blank boot to candidate three, harmless omission of one, and positive progress. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound. The verified 34- and 43-state machines remain intact.
+      Behavioral checks include exact phase and reset tapes, odd sigma inputs through 201, abundant 945 and 1575, and rigged odd-input acceptance with adjusted budgets within capacity. Full even-input arithmetic is deliberately outside this odd-only contract; halting on seeded 6 or 28 is not claimed. Rust independently matched the ordinary blank search through candidate 199 after 57870703 transitions.
+    budget: 57870703
+  - id: hand-34
+    states: 34
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_oddperfect34.py
+    machine: machines/oddperfect_hand34.tm
+    note: >
+      Fixed-span redesign: the divisor ring and remainder pointer occupy the candidate's own n-cell region rather than a separate copied divisor register. A left budget starts at n; proper divisors d=2..n-2 subtract d with saturation. The residual is max(0,2n+1-sigma(n)), which equals one exactly for a perfect number. Rejection copies the old source right-to-left while growing it to n+2 and rebuilding the budget; the complete 20-step blank boot reaches a synthetic rejected three, then starts the proper odd search at five. The skipped one and three are proved nonperfect.
+      Fully verified for the actual 34-state table by BBRank.OddPerfect34.halts_iff_exists_odd_natPerfect in lean/BBRank/OddPerfect34/Halts.lean. The unbounded proof covers pointer residues, every divisor phase, empty-budget subtraction, shared reset routing, copying, boot, and positive progress. No sampled merge or older machine's correctness is assumed. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound. The verified 43-state predecessor remains intact.
+      Behavioral checks include exact divisor sums and complete resets on seeded inputs through 200, perfect-number halts at 6, 28, 496, abundant 945 and 1575, and ordinary blank rounds through 199. Rust independently reproduces the blank-tape endpoint at 113046754 transitions; seeded checkpoint traps are not treated as genuine machine halts.
+    budget: 113046754
+  - id: hand-43
+    states: 43
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_oddperfect.py
+    machine: machines/oddperfect_hand43.tm
+    note: >
+      Hand-built at tape level. Tape 1^S 0 1^n 0 C with S a unary sum that starts at 2n and C a region
+      of d cells holding one 0, a pointer whose index is a counter mod d. Per divisor d from n + 1 down
+      to 2: a travelling hole over n moves the pointer left once per unit of n, wrapping, so it ends at
+      index (-n) mod d and the divisibility test is one cell (C[0] = 0 iff d | n, and C[0] = C[1] = 0
+      means d = 1, the round is over); if d | n every cell of C in turn is a hole and S loses one unit
+      per hole (S -= d, saturating at 0); then C loses a cell. At d = 1, S = 2n - (sigma(n) - 1)
+      equals 1 iff n is perfect: halt. Otherwise S is cleared, n += 2, and one hole pass over n rebuilds
+      S = 2n and C = 0 1^n. 47 states as designed; four pairs of states that are only ever entered
+      reading 0 / reading 1 merged (tools/hand.py merge_halves). Boot from the blank tape is the hole
+      pass itself (n = 1). Simulation: round entries have S = 2n, |C| = n + 1 for n = 1, 3, ..., 97
+      (2·10⁷ steps); rigged tapes halt exactly for the perfect 6, 28, 496 and run for 15, 21, 945 and
+      every odd n < 60; no halt in 3·10⁹ steps.
+      Verified by BBRank.OddPerfect43.halts_iff_exists_odd_natPerfect in lean/BBRank/OddPerfect43/Halts.lean, for the actual merged table: pointer counting, saturation, shrink, rebuilding, boot, and global progress are symbolic proofs; the arithmetic criterion is equivalent to Mathlib Nat.Perfect. Guarded in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound.
+    budget: 3000000000
+  - id: tme-96
+    states: 96
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: oddperfect96_tme.py
+    machine: machines/oddperfect96_tme.tm
+    note: >
+      Five registers n sm d r s: no underflow flag and no divisor counter. The divisors are walked
+      down from d = n − 1 to 1 by the divisor register itself; d ∣ n is decided by a subtraction
+      whose failing decrement of r is detected inline, with d restored from the copy scratch s
+      (d + s = D − 1 throughout, the outer loop's own decrement being the D-th unit); the final
+      comparison sm = n is the same flag-free subtraction on (n, s), after which n is rebuilt from s
+      and d := n + 1 is the next round's first divisor. framework 52 + decision DAG 44. Rigs: stride 1
+      (every n) halts on 6 at 5.7·10⁶ steps and, from n = 7, on 28 at 1.4·10¹⁰ steps, with s = 6 / 28
+      decoded at the halt; the divisor sums at the end of each round match σ(n) − n for the first odd
+      n; the real machine does not halt in 3·10¹⁰ steps. Verified in
+      lean/BBRank/OddPerfect96/Refine96.lean (halts_iff_exists_odd_natPerfect) against a new
+      register-program proof (OddPerfect96/Program.lean, divisors counted down with the invariant
+      sm = Σ{e ∣ n : d < e < n}) and hand lemmas for the two flag-free loops (Hand96.lean). Axioms
+      propext, Classical.choice, Lean.ofReduceBool, Quot.sound; guarded in BBRank.Verified.
+    budget: 30000000000
+  - id: tme-116
+    states: 116
+    symbols: 2
+    method: tmbuilder
+    status: verified
+    date: 2026-09
+    source: oddperfect116_tme.py
+    machine: machines/oddperfect116_tme.tm
+    note: >
+      The 121-state program without three resets that are provably redundant: sm and c are zero at
+      every round start (sm exhausted by the final comparison, c by the divisor loop) and r is zero
+      before every divisor (the mod loop exhausts it on both exits). framework 57 + decision DAG 59.
+      Same rigs as tme-121, all passing. Verified in lean/BBRank/OddPerfect116/Refine116.lean:
+      halts_iff_exists_odd_natPerfect, with the deleted resets carried as invariants of the
+      representation relation (sm = c = r = 0 at roundStart, r = 0 at divTop). Axioms propext,
+      Classical.choice, Lean.ofReduceBool, Quot.sound; no sorryAx; guarded in BBRank.Verified.
+    budget: 200000000
   - id: tme-121
     states: 121
     symbols: 2
@@ -19,7 +121,7 @@ placements:
       n = 9 (= 1 + 3), sum 2 never halts (no odd n has it); the real machine does not halt in
       2·10⁸ steps.
 
-      Verified in lean/BBLadder/OddPerfect/Refine121.lean: halts_iff_exists_odd_natPerfect proves blank-tape halting iff an odd Nat.Perfect number exists. The axiom dependencies are propext, Classical.choice, Lean.ofReduceBool, and Quot.sound; no sorryAx. Run lake build BBLadder.Verified from lean/ to check the completed placements and their axiom lists.
+      Verified in lean/BBRank/OddPerfect/Refine121.lean: halts_iff_exists_odd_natPerfect proves blank-tape halting iff an odd Nat.Perfect number exists. The axiom dependencies are propext, Classical.choice, Lean.ofReduceBool, and Quot.sound; no sorryAx. Run lake build BBRank.Verified from lean/ to check the completed placements and their axiom lists.
     budget: 200000000
   - id: nql-351
     states: 351

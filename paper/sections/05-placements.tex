@@ -1,140 +1,78 @@
 \section{Placements}
 \label{sec:placements}
 
-\subsection{Pipeline}
+This paper reports nine two-symbol machines. Five hand-built machines have verified blank-tape halting equivalences: Legendre's conjecture at $29$ states, no odd perfect number at $29$, weak Collatz at $43$, Brocard's problem at $51$, and Markov uniqueness at $65$. Four compiled searches remain tested candidates: Lehmer's totient problem at $129$ states, Fermat's Last Theorem at $167$, the perfect cuboid problem at $192$, and the Erd\H{o}s--Straus conjecture at $198$. All counts include initialization and every control state, with halting represented by an undefined transition rather than an additional state.
 
-Every placement in this section was produced in two stages.
+\subsection{Hand-built tape designs}
+\label{sec:hand-design}
 
-\textbf{Stage 1, the register program}: the counterexample search is written as a program over unbounded natural-number registers with three instructions,
-\begin{align*}
-  \mathsf{inc}\ r &: r \leftarrow r+1, \\
-  \mathsf{decnz}\ r &: \text{if } r > 0 \text{ then } r \leftarrow r-1 \text{ and continue, else branch}, \\
-  \mathsf{sel}\ r &: \text{select register } r \text{ for the next operation},
-\end{align*}
-and structured control: sequencing, labeled blocks with $\mathsf{break}$ and $\mathsf{continue}$ to an enclosing level, and $\mathsf{halt}$. Since $\mathsf{decnz}$ is the only test, every loop variable is kept as a count-down: where the search increments $v$ up to a bound $b$, the program keeps $c = b - v$ and decrements it. Each program is first written in Python (\texttt{reference.py} in the problem's directory) with checks against a direct implementation of the statement, so that reformulations of the search (for example, replacing a squaring by a running difference) are tested before compilation.
+The five verified machines implement their searches directly on the tape. Unary blocks encode arithmetic data; movable separators, temporary zero-cell pointers, and persistent capacity markers control the computation. They do not use a compiled register framework or a decision DAG.
 
-\textbf{Stage 2, compilation}: the program is compiled by Wade's TMBuilder \cite{Wade2025}, the compiler behind the $432$-state $\Con{\ZF}$ machine. The output has two parts. A \textbf{framework} implements the three instructions, a dispatcher, and a boot sequence that lays out the register file on the tape; its design is the same for every program and its size, $57$ to $75$ states over our ten machines, depends on the number of registers (one selector state per register per instruction used on it), the width of the dispatcher, and the loop depth. A \textbf{decision tree} has one state per node and encodes the program's control flow as a binary tree walked by an instruction pointer written on the tape in binary. \Cref{app:problems} gives the framework's state roles. The compiler shares common instruction subsequences and removes unreachable nodes; applying exact partition-refinement minimization to the ten outputs removes no further states.
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|r|>{\raggedright\arraybackslash}p{6.2cm}|l|}
+\hline
+\rowcolor{black!18}\textbf{Problem} & \textbf{States} & \textbf{Tape-level design} & \textbf{Status} \\
+\hline
+Legendre's conjecture & 29 & Primality core with interval separators & \st{verified} \\
+\hline
+No odd perfect number & 29 & Odd-divisor ring with a persistent capacity marker & \st{verified} \\
+\hline
+Weak Collatz conjecture & 43 & Persistent countdown; $n-1$ comparisons per round & \st{verified} \\
+\hline
+Brocard's problem & 51 & Two-pointer square test with pointer restoration & \st{verified} \\
+\hline
+Markov uniqueness conjecture & 65 & Gap-equation search; halt on a second unordered hit & \st{verified} \\
+\hline
+\end{tabular}
+\caption{The five current hand-built two-symbol placements. Each has a machine-checked blank-tape halting equivalence for its concrete transition table.}
+\label{tab:hand-placements}
+\end{table}
+
+Legendre's primality core is adapted from an anonymous construction reduced and verified by Leng Yijun; source attribution, revisions, modification notices, and licensing are recorded in the artifact's \path{licenses/README.md}. The local proof establishes the behavior of the modified table. Its interval separators avoid explicit squaring. The odd-perfect machine tests only odd candidates and odd proper divisors, subtracting each divisor from a saturating unary budget whose capacity marker survives exhaustion. Weak Collatz compares the first $n-1$ shortcut iterates from each fresh $n\geq3$ and evaluates one further, uncompared guard step. Brocard restores both square-test pointers before multiplying the factorial block for the next round. Markov searches a gap equation and records unordered solutions, halting on the second hit at one maximum. \Cref{app:problems} gives the algorithms and proof paths.
 
 \subsection{Assurance levels}
 \label{sec:assurance}
 
-A placement is a machine and a proof. We label each entry with one of four levels.
+A placement requires a machine and a proof of its halting specification. We distinguish four assurance levels when reporting our machines and the literature.
 
 \begin{description}[style=nextline]
-\item[\st{verified}] A machine-checked proof of $\Halts(M) \leftrightarrow \neg A$ in a proof assistant, where $\Halts$ is defined on the concrete transition table of $M$ and $A$ is the mathematical statement, both formalized independently, with no admitted lemma in the dependency cone.
+\item[\st{verified}] A machine-checked proof of $\Halts(M) \leftrightarrow \neg A$, with $\Halts$ defined on the concrete transition table and $A$ formalized independently, and with no admitted lemma in the dependency cone.
 \item[\st{proved}] A written proof of the equivalence, not machine-checked.
-\item[\st{tested}] The machine does not halt within a stated step budget; for each of several \textbf{rigged variants}, the same program with the statement altered so that a counterexample is known, the compiled machine halts with the register contents the reference implementation predicts; and, where recorded, the register file decoded from the tape during the run agrees with the reference implementation.
-\item[\st{claimed}] A machine published with an informal correctness argument or none, without rigged checks; compiler output whose program is argued correct informally falls here.
+\item[\st{tested}] Recorded finite checks: the unmodified table runs without halting for a stated budget, and variants with known outcomes exercise the search and halt paths. Placement-specific decoded traces provide additional checks where recorded.
+\item[\st{claimed}] A proposed machine without the preceding proof or testing evidence.
 \end{description}
 
-A tested machine can differ from its specification on inputs the rigs do not reach. The rigs exercise the program; they cannot detect a compiler defect that affects rigged and unrigged variants alike. \Cref{sec:verification} verifies the concrete compiled machines for four problems; it does not prove the compiler correct for arbitrary programs.
+The five hand-built machines in \cref{tab:hand-placements} are \st{verified} by proofs about their actual tables, including blank-tape startup and unbounded progress (\cref{sec:verification}). The four compilations in \cref{tab:placements} are \st{tested}: their halting equivalences remain specifications, not proved results. Finite runs cannot rule out errors beyond the tested cases, and verification of a hand-built table supplies no correctness theorem for a compiler or for another machine.
 
-\subsection{Calibration}
-\label{sec:calibration}
+\subsection{Four tested compiled searches}
 
-Two problems with hand-built machines in the literature were placed by the same pipeline.
+The four tested machines are generated with Andrew James Wade's TMBuilder \cite{Wade2025}. Each source expresses its search over unbounded natural-number registers using increment, conditional decrement, register selection, and structured control. Countdowns and early loop exits implement the bounded searches and arithmetic tests. Compilation produces a register framework and a decision DAG: the framework initializes the tape and implements instructions, selectors, dispatch, and return paths; the DAG encodes the program's control flow. This decomposition applies only to the four compiled machines.
 
-\begin{table}[h]
-\centering
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|l|r|r|r|l|}
-\hline
-\rowcolor{black!18}\textbf{Problem} & \textbf{Hand-built} & \textbf{Compiled} & \textbf{Ratio} & \textbf{Hand-built source} \\
-\hline
-Goldbach's conjecture & 25 & 166 & $6.6$ & anonymous, Leng \cite{Aaronson2020,Leng2024} \\
-\hline
-Weak Collatz conjecture & 124 & 141 & $1.14$ & St\'erin \cite{Sterin2021Collatz} \\
-\hline
-\end{tabular}
-\caption{The compiled route against the best published hand-built machine. The Goldbach machine is the anonymous 27-state machine of 2016 as reduced to 25 states and verified by Leng.}
-\label{tab:calibration}
-\end{table}
-
-Goldbach's inner check is a primality test, which the compiler expresses as loops over registers; weak Collatz is mostly control flow. St\'erin's machine works with the map $n \mapsto (3n+1)/2$ for odd $n$, whose cycles correspond one to one to those of the map we use, so the two machines decide the same statement. These are two comparisons against two particular published machines, neither known to be minimal. They show that the compiled route can cost anywhere from a few percent to a factor of six over a hand design; they do not bound its cost on the other eight problems, and they say nothing about the distance from any placement to the actual rank.
-
-\subsection{The ladder}
-
-\begin{table}[t]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|r|l|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
-\hline
-\rowcolor{black!18}$\rank{\ZF}{A} \leq$ & \textbf{Problem} $A$ & \textbf{Source} & \textbf{Status} \\
-\hline
-15  & Erd\H{o}s' conjecture on powers of $2$ & St\'erin and Woods \cite{SterinWoods2021} & \st{proved} \\
-\hline
-25  & Goldbach's conjecture & anonymous, Leng \cite{Aaronson2020,Leng2024} & \st{verified} \\
-\hline
-114 & Brocard's problem & this paper & \st{verified} \\
-\hline
-121 & No odd perfect number & this paper & \st{verified} \\
-\hline
-124 & Weak Collatz conjecture & St\'erin \cite{Sterin2021Collatz} & \st{claimed} \\
-\hline
-129 & Legendre's conjecture & this paper & \st{verified} \\
-\hline
-151 & Lehmer's totient problem & this paper & \st{tested} \\
-\hline
-156 & Markov uniqueness conjecture & this paper & \st{verified}, also at $\BB(73,11)$ \\
-\hline
-211 & Fermat's Last Theorem & this paper & \st{tested}; calibration rung \\
-\hline
-212 & Perfect cuboid & this paper & \st{tested} \\
-\hline
-223 & Erd\H{o}s-Straus conjecture & this paper & \st{tested} \\
-\hline
-372 & $\Con{\PA}$, relative to $\PA$ & House \cite{House2026PA} & \st{claimed} \\
-\hline
-432 & $\Con{\ZF}$ & Wade \cite{Wade2025}; $393$ reported, unreviewed & \st{claimed} \\
-\hline
-493 & $\Con{\ZFC + \text{subtle cardinals}}$ & Saoi2, credited to House \cite{House2026Subtle} & \st{claimed} \\
-\hline
-744 & Riemann hypothesis & Matiyasevich, O'Rear, Aaronson \cite{ORear2017} & \st{claimed} \\
-\hline
-\end{tabular}
-\caption{Best known two-symbol upper bound per problem. The general lower bound is $6$ (\cref{thm:floor}). Status labels as in \cref{sec:assurance}; calibration rungs as in \cref{conv:entries}.}
-\label{tab:ladder}
-\end{table}
-
-\Cref{tab:ladder} collects the best known bound for every problem we know to have been placed, from the literature and from this paper.
-
-\subsection{The placements}
-
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{|l|r|r|r|r|r|l|}
 \hline
-\rowcolor{black!18}\textbf{Problem} & \textbf{States} & \textbf{Frame\-work} & \textbf{Tree} & \textbf{Regs} & \textbf{Budget} & \textbf{Previous} \\
+\rowcolor{black!18}\textbf{Problem} & \textbf{States} & \textbf{Framework} & \textbf{DAG} & \textbf{Regs} & \textbf{Budget} & \textbf{Status} \\
 \hline
-Brocard's problem & 114 & 61 & 53 & 8 & $3 \cdot 10^{8}$ & 323 (NQL, ours) \\
+Lehmer's totient problem & 129 & 55 & 74 & 6 & $2\cdot10^9$ & \st{tested} \\
 \hline
-No odd perfect number & 121 & 57 & 64 & 7 & $2 \cdot 10^{8}$ & 351 (NQL, ours) \\
+Fermat's Last Theorem & 167 & 65 & 102 & 10 & $6\cdot10^{10}$ & \st{tested} \\
 \hline
-Legendre's conjecture & 129 & 61 & 68 & 9 & $3 \cdot 10^{8}$ & 460 (NQL, ours) \\
+Perfect cuboid & 192 & 65 & 127 & 11 & $6\cdot10^{10}$ & \st{tested} \\
 \hline
-Weak Collatz conjecture & 141 & 59 & 82 & 8 & $2 \cdot 10^{10}$ & 124 \cite{Sterin2021Collatz} \\
-\hline
-Lehmer's totient problem & 151 & 61 & 90 & 9 & $2 \cdot 10^{8}$ & none \\
-\hline
-Markov uniqueness conjecture & 156 & 63 & 93 & 10 & $2 \cdot 10^{8}$ & 349 (NQL, ours) \\
-\hline
-Goldbach's conjecture & 166 & 60 & 106 & 9 & $2 \cdot 10^{10}$ & 25 \cite{Aaronson2020,Leng2024} \\
-\hline
-Fermat's Last Theorem & 211 & 75 & 136 & 16 & $3 \cdot 10^{10}$ & $< 400$ \cite{Randels1965} \\
-\hline
-Perfect cuboid & 212 & 73 & 139 & 15 & $3 \cdot 10^{10}$ & none \\
-\hline
-Erd\H{o}s-Straus conjecture & 223 & 71 & 152 & 12 & $3 \cdot 10^{8}$ & 637 (NQL, ours) \\
+Erd\H{o}s--Straus conjecture & 198 & 66 & 132 & 10 & $2\cdot10^{10}$ & \st{tested} \\
 \hline
 \end{tabular}
-\caption{This paper's placements. All are two-symbol machines compiled as in the text and subjected to behavioral checks. Brocard ($114$), no odd perfect number ($121$), Legendre ($129$), and Markov uniqueness ($156$) are \st{verified}; the remaining six are \st{tested} (\cref{sec:verification}). ``Framework'' and ``Tree'' partition the state count; ``Regs'' is the number of registers. ``Budget'' is the number of steps the unrigged machine was run without halting; \texttt{python -m bb.check} re-runs it. ``NQL, ours'' is an earlier placement by this project with O'Rear's NQL compiler \cite{ORear2017}. Fermat's Last Theorem is a calibration rung (\cref{conv:entries}).}
+\caption{The four current tested two-symbol searches. Framework and decision-DAG states partition each total; ``Regs'' counts registers. Each budget is the recorded number of nonhalting transitions of that unmodified table. These are candidate placements, not proved rank bounds.}
 \label{tab:placements}
 \end{table}
 
-\Cref{tab:placements} lists the ten placements. The problems are stated, with the search each machine performs and the reformulation that made it small, in \cref{app:problems}. The checks behind the label \st{tested} are recorded in each problem's \texttt{problem.yaml} and summarized in \cref{tab:checks}.
+Lehmer counts coprime integers to obtain $\varphi(n)$ and uses the quotient $(n-1)/\varphi(n)$ to distinguish a composite counterexample from a prime. Fermat enumerates exponents and two bases under a growing bound, stopping the third-base search once its power exceeds the target sum. The cuboid machine chains four square tests, abandoning a candidate as soon as one fails. Erd\H{o}s--Straus uses linear updates and divisibility tests to search for three unit fractions without multiplication. Source paths and precise search ranges appear in \cref{app:problems}. Fermat is a resolved example: the $167$ states describe this explicit search, not the rank of the theorem (\cref{conv:entries}).
 
 \begin{table}[htbp]
 \centering
@@ -142,35 +80,58 @@ Erd\H{o}s-Straus conjecture & 223 & 71 & 152 & 12 & $3 \cdot 10^{8}$ & 637 (NQL,
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{6.0cm}|>{\raggedright\arraybackslash}p{5.6cm}|}
 \hline
-\rowcolor{black!18}\textbf{Problem} & \textbf{Rigged variants that halt, and where} & \textbf{Other checks} \\
+\rowcolor{black!18}\textbf{Problem} & \textbf{Variants with known halting outcomes} & \textbf{Other recorded checks} \\
 \hline
-Brocard & square test started at $n = 4$: halts on $4!+1 = 25$; at $n = 5$: halts on $5!+1 = 121$ & register trace shows $f = 1, 2, 6, 24, 120, 720$ \\
+Lehmer ($129$) & Target totients $1,2,4,6$ halt at $n=2,3,5,7$; dropping compositeness halts at $n=2$ & Target totients $3,5$ do not halt within budget; quotient $1$ decoded when compositeness is dropped \\
 \hline
-Odd perfect & halt when the proper-divisor sum equals a constant: sum $1$ halts at $n = 3$, sum $4$ at $n = 9$ & sum $2$ does not halt within budget, as no $n$ has proper-divisor sum $2$ \\
+Fermat ($167$) & Exponents from $1$ halt on $1+1=2$; exponent $2$ alone halts on $4^2+3^2=5^2$ at bound $4$ & $(a,b,c,a^n+b^n)=(4,3,5,25)$ decoded; exponent-$3$ probe at bound $4$ halts after $4.4\cdot10^9$ transitions \\
 \hline
-Legendre & probes that halt at the end of the intervals for $n = 2$ and $n = 3$ fire & the probe replaces the no-prime verdict, so this checks that the round structure is reached, not that earlier intervals contained a prime \\
+Cuboid ($192$) & One and two square conditions halt on $(4,3)$ and $(4,3,3)$ at bound $4$ & Probe at bound $6$ halts after $2.4\cdot10^9$ transitions \\
 \hline
-Weak Collatz & started at $1$, $2$, or $4$ the machine finds the cycle; decoded $n$ is $1$, $2$, $4$ & a probe rig at bound $7$ exists but reuses the halving scratch register without clearing it, so its halt is not evidence about orbits from $5, \ldots, 11$; the Collatz step of the reference program is checked for every $n < 5000$ \\
-\hline
-Lehmer & halt when $\varphi(n)$ equals a constant: $1$ at $n = 2$, $2$ at $n = 3$; compositeness test dropped: $n = 2$; divisibility test moved to $\varphi(n) \mid n$: $n = 4$ & constants $3$ and $5$ never halt within budget (no $n$ has these totients); in the last two variants the decoded $\varphi$ is the true totient, the constant-target variants destroy $\varphi$ before halting \\
-\hline
-Markov & hit budget $0$: halts at the first solution, $z = 2$; budget $1$: at the second, $z = 5$ & hits per $z$ and the round counter decoded from the tape agree with the reference through $z = 7$ \\
-\hline
-Goldbach & search over every integer at least $4$ instead of the even ones: halts after $2.36\cdot 10^{8}$ steps with $E = 11$ decoded, the first integer at least $4$ that is not a sum of two primes & probe at $E = 20$ halts, so every even $E$ with $4 \leq E \leq 20$ found a pair \\
-\hline
-Fermat & exponents from $1$: halts on $1+1 = 2$; exponent fixed at $2$: halts after $1.04\cdot 10^{10}$ steps with $(n,a,b,c) = (2,3,4,5)$ decoded & exponent $3$ with a probe at bound $4$: halts at the end of the bound after $2.6\cdot 10^{10}$ steps \\
-\hline
-Cuboid & only $a^2+b^2$ required square: halts on $(3,4)$; $a^2+b^2$ and $a^2+c^2$: halts on $(3,4,4)$ & probe at bound $6$ halts after $2.08\cdot 10^{10}$ steps \\
-\hline
-Erd\H{o}s-Straus & probes at the end of rounds $n = 2$ and $n = 3$ fire; a variant that never records solutions halts at the end of round $2$ & the probes replace the verdict, so they check round structure only; the register trace shows every completed round $n = 2, \ldots, 6$ with its solution flag set, which is the evidence that those rounds found solutions \\
+Erd\H{o}s--Straus ($198$) & Probes end rounds $2,3$ with $D=0$; suppressing solution recording halts at $n=2$ with $D=3n-1$ & Unmodified round heads $n=3,\ldots,6$ have $D=cx=Dn=0$, recording solutions in the preceding rounds \\
 \hline
 \end{tabular}
-\caption{The checks behind \st{tested}. Every unrigged machine also ran for the budget in \cref{tab:placements} without halting. The generic harness checks only whether each variant halted; the decoded values quoted here come from per-problem trace callbacks where they exist (Goldbach, Fermat, Cuboid, Lehmer, Markov, Weak Collatz) and are otherwise recorded observations that the harness does not re-assert.}
+\caption{Recorded finite checks associated only with the four tested compilations in \cref{tab:placements}. Variants alter the source to give known outcomes or insert an end-of-round halt; they are not counterexamples to the original statements. Decoded values are placement-specific observations. These checks and budgets do not describe the five hand-built machines.}
 \label{tab:checks}
 \end{table}
 
-Three of the placements have a history within this project. Markov was first placed at $419$ with the NQL compiler, then $349$ by source-level tuning, then $189$ with TMBuilder, then $156$ after a sequence of changes to the register program recorded in \texttt{problems/markov/problem.yaml}. Legendre went $460 \to 129$ and Erd\H{o}s-Straus $637 \to 223$ by rewriting the search (\cref{app:problems}); the Erd\H{o}s-Straus placement was above the $432$ ceiling and is now below it.
+The placement records in \path{problems/*/problem.yaml} identify the exact sources, tables, budgets, and observations summarized here. A probe's halt establishes that the instrumented execution reached that point, not an unbounded correctness result. The distinction between these finite checks and a halting-equivalence proof is essential to the status of the four candidates.
 
-\subsection{What the placements show}
+\subsection{The ladder}
 
-All ten machines lie below the ceiling of $432$, and all ten within a factor of two of one another. The two calibration ratios (\cref{tab:calibration}) show that a hand-built machine can be much smaller than the compiled one, so the order of the eight newly placed problems under hand-built machines, and a fortiori the order of their ranks, is unknown. We do not claim that Brocard's problem is simpler than the Erd\H{o}s-Straus conjecture; we record that its compiled search is smaller.
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|r|l|>{\raggedright\arraybackslash}p{4.1cm}|l|}
+\hline
+\rowcolor{black!18}\textbf{States} & \textbf{Problem} $A$ & \textbf{Source} & \textbf{Status} \\
+\hline
+15 & Erd\H{o}s' conjecture on powers of $2$ & St\'erin and Woods \cite{SterinWoods2021} & \st{proved} \\
+\hline
+29 & Legendre's conjecture & this paper, hand-built & \st{verified} \\
+\hline
+29 & No odd perfect number & this paper, hand-built & \st{verified} \\
+\hline
+43 & Weak Collatz conjecture & this paper, hand-built & \st{verified} \\
+\hline
+51 & Brocard's problem & this paper, hand-built & \st{verified} \\
+\hline
+65 & Markov uniqueness conjecture & this paper, hand-built & \st{verified} \\
+\hline
+129 & Lehmer's totient problem & this paper, compiled & \st{tested} \\
+\hline
+167 & Fermat's Last Theorem & this paper, compiled & \st{tested} \\
+\hline
+192 & Perfect cuboid & this paper, compiled & \st{tested} \\
+\hline
+198 & Erd\H{o}s--Straus conjecture & this paper, compiled & \st{tested} \\
+\hline
+744 & Riemann hypothesis & Matiyasevich, O'Rear, Aaronson \cite{ORear2017} & \st{claimed} \\
+\hline
+\end{tabular}
+\caption{The nine current machines in this paper and two literature placements for other problems. State counts give upper bounds on $\rank{\ZF}{A}$ when the required equivalence is proved in the reference theory; \st{tested} and \st{claimed} rows are candidates, not proved inequalities. Fermat's row records an explicit search for a resolved statement (\cref{conv:entries}).}
+\label{tab:ladder}
+\end{table}
+
+\Cref{tab:ladder} orders these particular machines, not the statements' actual ranks. It asserts neither minimality nor an exhaustive survey. The conditional lower floor for a sentence not decided by the reference theory remains $6$ (\cref{thm:floor}); none of the state counts above supplies a stronger lower bound. The contribution is five verified hand-built upper bounds, accompanied by four explicitly identified searches whose table-level correctness remains to be proved.

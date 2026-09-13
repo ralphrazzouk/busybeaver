@@ -9,7 +9,27 @@ from bb.nqltm import NqlMachine
 from bb.repo import ROOT, all_problems
 from bb.tm_to_lean import to_lean
 
-VERIFIED = [("markov", "Markov", 156), ("brocard", "Brocard", 114), ("legendre", "Legendre", 129), ("oddperfect", "OddPerfect", 121)]
+VERIFIED = [
+    ("markov", "Markov", "markov_tme.tm", "Markov", 156),
+    ("markov", "Markov140", "markov140_tme.tm", "Markov140", 140),
+    ("markov", "Markov65", "markov_hand65.tm", "Markov65", 65),
+    ("brocard", "Brocard", "brocard_tme.tm", "Brocard", 114),
+    ("brocard", "Brocard98", "brocard98_tme.tm", "Brocard98", 98),
+    ("legendre", "Legendre", "legendre_tme.tm", "Legendre", 129),
+    ("legendre", "Legendre97", "legendre97_tme.tm", "Legendre97", 97),
+    ("oddperfect", "OddPerfect", "oddperfect_tme.tm", "OddPerfect", 121),
+    ("oddperfect", "OddPerfect116", "oddperfect116_tme.tm", "OddPerfect116", 116),
+    ("oddperfect", "OddPerfect96", "oddperfect96_tme.tm", "OddPerfect96", 96),
+    ("weak_collatz", "WeakCollatz", "weak_collatz101_tme.tm", "WeakCollatz", 101),
+    ("legendre", "Legendre29", "legendre_hand29.tm", "Legendre29", 29),
+    ("oddperfect", "OddPerfect43", "oddperfect_hand43.tm", "OddPerfect43", 43),
+    ("oddperfect", "OddPerfect34", "oddperfect_hand34.tm", "OddPerfect34", 34),
+    ("oddperfect", "OddPerfect30", "oddperfect_hand30.tm", "OddPerfect30", 30),
+    ("oddperfect", "OddPerfect29", "oddperfect_hand29.tm", "OddPerfect29", 29),
+    ("brocard", "Brocard51", "brocard_hand51.tm", "Brocard51", 51),
+    ("weak_collatz", "WeakCollatz51", "weak_collatz_hand51.tm", "WeakCollatz51", 51),
+    ("weak_collatz", "WeakCollatz43", "weak_collatz_hand43.tm", "WeakCollatz43", 43),
+]
 
 
 def _raw_table(text):
@@ -26,15 +46,15 @@ def _state_names(text):
 
 def test_verified_two_symbol_placements_are_all_covered():
     actual = {(p.name, pl.states) for p in all_problems() for pl in p.placements if pl.status == "verified" and pl.symbols == 2}
-    assert actual == {(problem, states) for problem, _, states in VERIFIED}
+    assert actual == {(problem, states) for problem, _, _, _, states in VERIFIED}
 
 
-@pytest.mark.parametrize("problem,namespace,states", VERIFIED, ids=["Markov156", "Brocard114", "Legendre129", "OddPerfect121"])
-def test_verified_lean_tables_match_committed_machines_exactly(problem, namespace, states):
-    path = Path(ROOT) / "problems" / problem / "machines" / f"{problem}_tme.tm"
+@pytest.mark.parametrize("problem,namespace,machine_file,lean_dir,states", VERIFIED, ids=["Markov156", "Markov140", "Markov65", "Brocard114", "Brocard98", "Legendre129", "Legendre97", "OddPerfect121", "OddPerfect116", "OddPerfect96", "WeakCollatz101", "Legendre29", "OddPerfect43", "OddPerfect34", "OddPerfect30", "OddPerfect29", "Brocard51", "WeakCollatz51", "WeakCollatz43"])
+def test_verified_lean_tables_match_committed_machines_exactly(problem, namespace, machine_file, lean_dir, states):
+    path = Path(ROOT) / "problems" / problem / "machines" / machine_file
     machine = NqlMachine.load(str(path))
-    committed = (Path(ROOT) / "lean/BBLadder" / namespace / f"Machine{states}.lean").read_text(encoding="utf-8")
-    generated = to_lean(str(path), f"M{states}", multi=True, ns=f"BBLadder.{namespace}")
+    committed = (Path(ROOT) / "lean/BBRank" / lean_dir / f"Machine{states}.lean").read_text(encoding="utf-8")
+    generated = to_lean(str(path), f"M{states}", multi=True, ns=f"BBRank.{namespace}")
     assert generated == committed
     assert machine.states == states
     assert _state_names(committed) == machine.names
@@ -45,11 +65,11 @@ def test_verified_lean_tables_match_committed_machines_exactly(problem, namespac
             expected.append("-" if target == -1 else f"{write}{'R' if move == 1 else 'L'}{target}")
     assert len(expected) == 2 * states
     assert _raw_table(committed) == expected
-    assert committed.rstrip().endswith(f"end BBLadder.{namespace}.M{states}")
+    assert committed.rstrip().endswith(f"end BBRank.{namespace}.M{states}")
 
 
 @pytest.mark.parametrize("multi", [False, True], ids=["two", "multi"])
-@pytest.mark.parametrize("namespace", ["BBLadder.Markov", "Regression.Custom"])
+@pytest.mark.parametrize("namespace", ["BBRank.Markov", "Regression.Custom"])
 def test_generator_uses_namespace_for_both_open_and_close(namespace, multi):
     text = to_lean("1RB---_0LA1RZ", "Sample", multi=multi, ns=namespace)
     assert f"namespace {namespace}.Sample\n" in text
@@ -57,7 +77,7 @@ def test_generator_uses_namespace_for_both_open_and_close(namespace, multi):
     assert _raw_table(text) == ["1R1", "-", "0L0", "-"]
     assert _state_names(text) == ["A", "B"]
     assert "abbrev n : ℕ := 2" in text
-    assert text.startswith("import BBLadder.Core.Multi\n" if multi else "import BBLadder.Core.Two\n")
+    assert text.startswith("import BBRank.Core.Multi\n" if multi else "import BBRank.Core.Two\n")
     assert ("abbrev k : ℕ := 2" in text) is multi
 
 

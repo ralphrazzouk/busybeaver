@@ -157,7 +157,7 @@ class Asm:
         out.append("}")
         return "\n".join(out)
 
-    def to_lean(self, namespace: str, core_import: str = "BBLadder.Core.Multi") -> str:
+    def to_lean(self, namespace: str, core_import: str = "BBRank.Core.Multi") -> str:
         """Lean module defining the machine over `Fin k` symbols (table as a parsed string)."""
         rows = []
         for n in self.order:

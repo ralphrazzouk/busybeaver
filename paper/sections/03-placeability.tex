@@ -1,41 +1,41 @@
 \section{Placeability}
 \label{sec:scope}
 
-By \cref{prop:total}, a sentence has a finite rank exactly when $T$ proves it equivalent to a $\PiOne$ sentence. In terms of computability: the $\PiOne$ sentences are the sentences $\neg\Halts(M)$ up to $\PA$-provable equivalence, so the placeable sentences are those whose truth is, provably in $T$, the non-halting of one machine on the blank tape, and the rank is the smallest such machine that $T$ can identify. It is a description-length measure in the family of Kolmogorov complexity \cite{LiVitanyi2008}, and it has two direct predecessors. Calude and Calude \cite{CaludeCalude2009,CaludeCalude2010,CaludeCalude2013} define the complexity of a $\PiOne$ problem as the length in bits of the shortest register-machine program that searches for a counterexample, rank Legendre, Fermat, Goldbach, Dyson, the Riemann hypothesis, and the four color theorem by it, and list lower bounds as open; their measure is semantic, so that a proved theorem has complexity $1$ and a proved-true search is excluded only by an informal ``genuineness'' condition, as Yedidia and Aaronson observe \cite{YedidiaAaronson2016}. Hutter \cite{Hutter2002} defines the length of the shortest program \emph{provably} equivalent to a given one, for functions rather than sentences, and notes that provable equivalence makes the measure approximable from above. The rank combines the two: it measures a sentence, it requires a $T$-proof of the equivalence, and it counts states of a fixed machine model rather than bits on a universal one, so that it is an exact integer for each $T$ rather than an integer up to a constant. Like Hutter's measure it is approximable from above, by enumerating $T$-proofs.
+By \cref{prop:total}, a sentence has a finite rank exactly when $T$ proves it equivalent to a $\PiOne$ sentence. In terms of computability: the $\PiOne$ sentences are the sentences $\neg\Halts(M)$ up to $\PA$-provable equivalence, so the placeable sentences are those whose truth is, provably in $T$, the non-halting of one machine on the blank tape, and the rank is the smallest such machine that $T$ can identify. It is a description-length measure in the family of Kolmogorov complexity \cite{LiVitanyi2008}, and it has two direct predecessors. Calude and Calude \cite{CaludeCalude2009,CaludeCalude2010,CaludeCalude2013} define the complexity of a $\PiOne$ problem as the length in bits of the shortest register-machine program that searches for a counterexample, apply it to several problems, including Legendre, Fermat, and the Riemann hypothesis, and list lower bounds as open; their measure is semantic, so that a proved theorem has complexity $1$ and a proved-true search is excluded only by an informal ``genuineness'' condition, as Yedidia and Aaronson observe \cite{YedidiaAaronson2016}. Hutter \cite{Hutter2002} defines the length of the shortest program \emph{provably} equivalent to a given one, for functions rather than sentences, and notes that provable equivalence makes the measure approximable from above. The rank combines the two: it measures a sentence, it requires a $T$-proof of the equivalence, and it counts states of a fixed machine model rather than bits on a universal one, so that it is an exact integer for each $T$ rather than an integer up to a constant. Like Hutter's measure it is approximable from above, by enumerating $T$-proofs.
 
-\Cref{tab:placeability} sorts the problems we have examined. The first block is placeable and placed, in order of the best known bound; the second is placeable in a $\PiOne$ fragment or variant only; the third consists of problems for which no $\PiOne$ formulation is known to us; the fourth we cannot classify; the last is placeable but trivially so. A formal statement of each problem placed in this paper, with its search, is in \cref{app:problems}.
+\Cref{tab:placeability} sorts the problems we have examined. The first block contains selected placed problems in order of the reported state count; the second is placeable in a $\PiOne$ fragment or variant only; the third consists of problems for which no $\PiOne$ formulation is known to us; the fourth we cannot classify; the last is placeable but trivially so. A formal statement of each problem placed in this paper, with its search, is in \cref{app:problems}.
 
-\begin{table}[p]
-\centering
+\begingroup
 \footnotesize
 \renewcommand{\arraystretch}{1.05}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{6.1cm}|c|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{2.1cm}|}
+\setlength{\tabcolsep}{5.8pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{6.1cm}|c|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{2.1cm}|}
 \hline
 \cellcolor{black!18}\textbf{Problem} & \cellcolor{black!18}\textbf{Statement} & \cellcolor{black!18}\textbf{Form} & \cellcolor{black!18}\textbf{Rank} $\leq$ & \cellcolor{black!18}\textbf{Source} \\
 \hline
+\endhead
 \multicolumn{5}{|l|}{\cellcolor{black!8}\textbf{Placeable and placed}} \\
 \hline
 Erd\H{o}s, powers of $2$ & for $n > 8$, $2^n$ has a digit $2$ in base $3$ \cite{Erdos1979} & $\PiOne$ & 15 & \cite{SterinWoods2021} \\
 \hline
-Goldbach & every even $n \geq 4$ is a sum of two primes & $\PiOne$ & 25 & \cite{Aaronson2020,Leng2024} \\
+
+Legendre & a prime lies in $(n^2,(n+1)^2)$ for every $n \geq 1$ & $\PiOne$ & 29 & this paper (\st{verified}) \\
 \hline
-Brocard & $n!+1$ is a square only for $n \in \{4,5,7\}$ & $\PiOne$ & 114 & this paper \\
+Odd perfect numbers & no odd $n$ equals the sum of its proper divisors & $\PiOne$ & 29 & this paper (\st{verified}) \\
 \hline
-Odd perfect numbers & no odd $n$ equals the sum of its proper divisors & $\PiOne$ & 121 & this paper \\
+Weak Collatz & the $3n+1$ map has no cycle on the positive integers other than $1 \to 4 \to 2 \to 1$ & $\PiOne$ & 43 & this paper (\st{verified}) \\
 \hline
-Weak Collatz & the $3n+1$ map has no cycle on the positive integers other than $1 \to 4 \to 2 \to 1$ & $\PiOne$ & 124 & \cite{Sterin2021Collatz} \\
+Brocard & $n!+1$ is a square only for $n \in \{4,5,7\}$ & $\PiOne$ & 51 & this paper (\st{verified}) \\
 \hline
-Legendre & a prime lies in $(n^2,(n+1)^2)$ for every $n \geq 1$ & $\PiOne$ & 129 & this paper \\
+Markov uniqueness & every Markov number is the largest element of exactly one Markov triple & $\PiOne$ & 65 & this paper (\st{verified}) \\
 \hline
-Lehmer's totient problem & for $n \geq 2$, $\varphi(n) \mid n-1$ implies $n$ prime & $\PiOne$ & 151 & this paper \\
+Lehmer's totient problem & for $n \geq 2$, $\varphi(n) \mid n-1$ implies $n$ prime & $\PiOne$ & 129 & this paper (\st{tested}) \\
 \hline
-Markov uniqueness & every Markov number is the largest element of exactly one Markov triple & $\PiOne$ & 156 & this paper (\st{verified}) \\
+Fermat's Last Theorem & $a^n+b^n = c^n$ has no positive solution for $n \geq 3$ (proved; calibration rung) & $\PiOne$ & 167 & this paper \\
 \hline
-Fermat's Last Theorem & $a^n+b^n = c^n$ has no positive solution for $n \geq 3$ (proved; calibration rung) & $\PiOne$ & 211 & this paper \\
+Perfect cuboid & no box with positive integer edges has integral face and space diagonals & $\PiOne$ & 192 & this paper \\
 \hline
-Perfect cuboid & no box with positive integer edges has integral face and space diagonals & $\PiOne$ & 212 & this paper \\
-\hline
-Erd\H{o}s-Straus & $4/n = 1/x+1/y+1/z$ is solvable for every $n \geq 2$ & $\PiOne$ & 223 & this paper \\
+Erd\H{o}s-Straus & $4/n = 1/x+1/y+1/z$ is solvable for every $n \geq 2$ & $\PiOne$ & 198 & this paper \\
 \hline
 $\Con{\PA}$ & no proof of $0 = 1$ from the axioms of $\PA$ (relative to $\PA$) & $\PiOne$ & 372 & \cite{House2026PA} \\
 \hline
@@ -77,10 +77,10 @@ BSD, Hodge, Navier-Stokes, Yang-Mills & no arithmetical formulation of low quant
 \hline
 $R(5,5)$, Moore graph of degree $57$ & decided by one bounded computation; the machine is the computation & $\Delta_0$ & & not listed \\
 \hline
-\end{tabular}
 \caption{Placeability. Ranks are relative to $\ZF$ except $\Con{\PA}$ (\cref{conv:entries}); every figure is an upper bound. The problems placed in this paper are stated in \cref{app:problems}. A quantifier prefix classifies the formulation shown, not the problem: a $\PiTwo$ sentence may be $T$-provably equivalent to a $\PiOne$ one, and then it has a rank; the third block records that no such equivalence is known to us.}
-\label{tab:placeability}
-\end{table}
+\label{tab:placeability}\\
+\end{longtable}
+\endgroup
 
 \textbf{$\PiTwo$ sentences and the beeping ladder}: a counterexample to $\forall x\,\exists y\,\phi(x,y)$ is an $x$ for which no $y$ works, and confirming it is not a finite computation, so such a sentence has no counterexample search of the kind the rank measures. It has a measure of its own. Aaronson \cite{Aaronson2020} defines the beeping Busy Beaver function $\BBB(n)$ over machines with a designated state: $b(M)$ is the last step at which $M$ enters that state, and $\BBB(n)$ is the maximum of $b(M)$ over $n$-state machines for which $b(M)$ is finite. For $A = \forall x\,\exists y\,\phi(x,y)$, a machine that searches for $y$ at each $x$ in turn and beeps at each success beeps infinitely often if and only if $A$ is true. If $M$ has $n$ states and $B = \BBB(n)$, then $A$ is equivalent to the $\SigmaOne$ sentence ``$M$ beeps at some step after $B$'' and $\neg A$ to the $\PiOne$ sentence ``$M$ does not beep after step $B$''. So knowing $\BBB(n)$ lowers $A$ one level in the arithmetical hierarchy; it does not reduce $A$ to a finite computation, consistent with the fact that whether $M$ beeps finitely often is $\Sigma_2$-complete \cite{Aaronson2020}. One could define a beeping rank by replacing $\Halts(M) \leftrightarrow \neg A$ with ``$M$ beeps infinitely often $\leftrightarrow A$''; the known values $\BBB(1) = 1$, $\BBB(2) = 6$, $\BBB(3) = 55$, and $\BBB(4) = 32\,779\,478$ \cite{bbchallengeWikiBBB} would give it a floor by the argument of \cref{thm:floor} once their proofs are checked against $T$. We have not developed this and have built no beeping machines.
 

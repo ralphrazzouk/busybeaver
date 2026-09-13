@@ -14,7 +14,7 @@ Suppose $M$ places $A$ and $\states(M) \leq 5$. By hypothesis $T \vdash \Halts(M
 
 The hypothesis is what the determination of $\BB(5)$ supplies, up to one step we have not checked. Every machine with at most five states either halts within $\BB(5) = 47\,176\,870$ steps, in which case $\PA$ proves $\Halts(M)$ by \cref{prop:halt-sigma1}, or is certified non-halting by one of the five deciders of \cite{bbchallenge2024} (loops, $n$-gram closed position sets, repeated word lists, finite automata reduction, and its weighted variant) or by an individual proof for one of thirteen sporadic machines. The classification is formalized in Coq \cite{bbchallenge2024}, whose logic is far stronger than $\PA$. Each certificate is an induction on the run and we expect it to be formalizable in $\PA$; the bbchallenge team has stated informally that all deciders translate into $\PA$, and indeed into $\mathrm{RCA}_0$ \cite{Aaronson2024BB5}, but this has not been carried out in print. Until it is, the floor for $T \supseteq \PA$ rests on that expectation, and \cref{thm:floor} as stated does not.
 
-Two further cautions. The floor concerns sentences that $T$ does not decide, not sentences that are open. A true conjecture may have an undiscovered $T$-proof, in which case its rank is $1$; asserting $\rank{T}{A} \geq 6$ for a named conjecture $A$ asserts that $T$ does not decide $A$, which for every problem in \cref{sec:placements} is itself unknown. And $\rank{T}{A} \geq 6$ says nothing about the rank of $\neg A$ unless $\neg A$ is also placeable.
+Two further cautions. The floor concerns sentences that $T$ does not decide, not sentences that are open. A true conjecture may have an undiscovered $T$-proof, in which case its rank is $1$; asserting $\rank{T}{A} \geq 6$ for a named conjecture $A$ asserts that $T$ does not decide $A$, which for every open problem in \cref{sec:placements} is itself unknown. And $\rank{T}{A} \geq 6$ says nothing about the rank of $\neg A$ unless $\neg A$ is also placeable.
 
 \begin{proposition}
 \label{prop:floor-converse}
@@ -25,7 +25,7 @@ Let $n$ be the least number of states of a machine whose halting $T$ does not de
 $M_0$ places $\neg\Halts(M_0)$. A machine with fewer than $n$ states is decided by $T$, and a decided machine places no undecided sentence, as in \cref{thm:floor}.
 \end{proof}
 
-So the least rank of a $T$-undecided sentence is the least size of a $T$-undecided machine. For $T = \ZF$ this number lies between $6$ and $393$ (\cref{sec:ceiling}); nothing narrower is known. Aaronson has conjectured that it is below $20$ \cite{Aaronson2020}, and more recently that it may be $7$, $8$, or $9$ \cite{Aaronson2025BB6}; these are conjectures, and no argument places any specific six-state machine outside $\ZF$.
+So the least rank of a $T$-undecided sentence is the least size of a $T$-undecided machine. For $T = \ZF$, the stated floor and ceiling assumptions put this number between $6$ and $432$; the reported but unreviewed $393$-state machine would lower the upper endpoint if correct (\cref{sec:ceiling}). Aaronson has conjectured that it is below $20$ \cite{Aaronson2020}, and more recently that it may be $7$, $8$, or $9$ \cite{Aaronson2025BB6}; these are conjectures, and no argument places any specific six-state machine outside $\ZF$.
 
 \begin{theorem}[Rigidity]
 \label{thm:rigid}
@@ -91,12 +91,8 @@ The machines that witness the hypothesis for $T = \ZF$ have their own history. Y
 
 \subsection{What the numbers do and do not order}
 
-Every figure in this paper is an upper bound, and upper bounds do not order the quantities they bound: from $\rank{\ZF}{A} \leq 223$ and $\rank{\ZF}{B} \leq 432$ nothing follows about which of $\rank{\ZF}{A}$ and $\rank{\ZF}{B}$ is smaller. What the figures order is the sizes of the counterexample searches that have been written down. Two observations survive this caution. First, the size of a consistency search is dominated by the encoding of the axioms of the theory, and the size of a number-theoretic search by the arithmetic of the check; there is no reason for these to be comparable, and the placements are consistent with that: $\Con{\ZF}$ at $432$ sits between the Erd\H{o}s-Straus conjecture at $223$ and the Riemann hypothesis at $744$. Second, the rank is not proof difficulty: Fermat's Last Theorem is placed at $211$ and Brocard's problem at $114$, and for $T = \ZF$ the rank of Fermat's Last Theorem is $1$.
+Every figure in this paper is an upper bound, and upper bounds do not order the quantities they bound: from $\rank{\ZF}{A} \leq 198$ and $\rank{\ZF}{B} \leq 432$ nothing follows about which of $\rank{\ZF}{A}$ and $\rank{\ZF}{B}$ is smaller. What the figures order is the sizes of the counterexample searches that have been written down. Two observations survive this caution. First, the size of a consistency search is dominated by the encoding of the axioms of the theory, and the size of a number-theoretic search by the arithmetic of the check; there is no reason for these to be comparable, and the placements are consistent with that: $\Con{\ZF}$ at $432$ sits between the Erd\H{o}s-Straus conjecture at $198$ and the Riemann hypothesis at $744$. Second, the rank is not proof difficulty: the compiled Fermat search has $167$ states and the verified hand-built Brocard search has $51$, and for $T = \ZF$ the rank of Fermat's Last Theorem is $1$.
 
 \subsection{Summary}
 
-The landmarks, each an upper bound except the first two:
-\[
-  \underbrace{1}_{\text{decided}} < \underbrace{6}_{\text{floor}} \leq \underbrace{15}_{\text{Erd\H{o}s}} < \underbrace{25}_{\text{Goldbach}} < \underbrace{114 \ldots 223}_{\text{this paper}} < \underbrace{372}_{\Con{\PA}} < \underbrace{432}_{\Con{\ZF}} < \underbrace{744}_{\text{RH}}.
-\]
-For every open problem on this line the gap between the floor and the best placement is at least a factor of $2.5$ (Erd\H{o}s, $15/6$), and no technique is known that would close any of it from below.
+The five verified searches in this paper use $29$, $29$, $43$, $51$, and $65$ states. The four tested searches use $129$, $167$, $192$, and $198$ states. These counts belong between the small-machine floor and the consistency-search ceiling as sizes of particular implementations; they do not establish an ordering of the underlying ranks. The floor remains conditional on the reference theory's small-machine classification and on the sentence being undecided by that theory.

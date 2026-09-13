@@ -10,6 +10,24 @@ notes: >
   y range is A ≤ nx, and z = N/A must be an integer. Restricting to x ≤ 3n/4 loses nothing
   (any solution can be ordered x ≤ y ≤ z); the machine lets x run to n, which is harmless.
 placements:
+  - id: tme-198
+    states: 198
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: erdos_straus198_tme.py
+    machine: machines/erdos_straus198_tme.tm
+    note: >
+      The 223's algorithm without its flags: the three subtractions that may underflow detect the
+      failing decrement inline and restore the subtrahend from the copy scratch; a solution ends the x
+      loop by zeroing its counter and marks the round with D = 0 (an exhausted x loop leaves D = 3n),
+      replacing the found flag fd; the two copies of n at the round start are one loop and six
+      redundant zeroings are gone. Ten registers, framework 66 + decision DAG 132. Rigs: probes halt
+      at the end of rounds 2 and 3 with D = 0 decoded; with solutions not recorded the verdict halts
+      at n = 2 with D = 3n − 1; along the real run the round heads for n = 3 … 6 show D = cx = Dn = 0,
+      i.e. every earlier n found a solution; the real machine does not halt in 2·10¹⁰ steps.
+    budget: 20000000000
   - id: tme-223
     states: 223
     symbols: 2

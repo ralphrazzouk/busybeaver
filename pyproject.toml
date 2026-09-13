@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bb-ladder"
+name = "bb-rank"
 version = "0.1.0"
-description = "Placing mathematical problems on the Busy Beaver ladder"
+description = "The Busy Beaver rank: placing arithmetical statements by the smallest machine that decides them"
 requires-python = ">=3.11"
 dependencies = ["pyyaml", "pyparsing"]
 readme = "README.md"

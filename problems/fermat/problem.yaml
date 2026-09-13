@@ -12,6 +12,24 @@ notes: >
   enough to test: a^n is computed once per (n, a) rather than per tuple, and the c loop stops
   as soon as c^n passes a^n + b^n.
 placements:
+  - id: tme-167
+    states: 167
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: fermat167_tme.py
+    machine: machines/fermat167_tme.tm
+    note: >
+      Ten registers B n a b c PS P ce s s2: the counters cn ca cb cc are gone (n, a, b are copied from
+      the bound and count themselves down, so the powers use base + 1 and exponent n' + 3), b ranges
+      over 1 … a, c is unbounded (its loop leaves when cⁿ > aⁿ + bⁿ), aⁿ is recomputed per b instead
+      of copied, and the comparison is flag-free. framework 65 + decision DAG 102. Rigs: exponents
+      from 1 halt on 1 + 1 = 2; exponent 2 alone halts on 4² + 3² = 5² at bound 4 with (a, b, c, aⁿ+bⁿ) =
+      (4, 3, 5, 25) decoded; exponent 3 alone with a probe at bound 4 halts at the end of that bound
+      (4.4·10⁹ steps); a probe on the real range halts at the end of bound 2; the real machine does
+      not halt in 6·10¹⁰ steps.
+    budget: 60000000000
   - id: tme-211
     states: 211
     symbols: 2

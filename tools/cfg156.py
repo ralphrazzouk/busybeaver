@@ -50,6 +50,9 @@ def one_cycle(P):
         if nm == "1.decnz":  return "dec", W, {"pos": break_ip(0, P), "zero": break_ip(1, P)}
         if nm == "6.continue.0": return "cont0", W, {"next": norm(P[:-1])}
         if nm == "6.continue.1": return "cont1", W, {"next": norm(P[:-2])}
+        if nm == "6.continue.2":
+            assert P.endswith("1011"), P
+            return "cont2", W, {"next": norm(P[:-4])}
         if nm.startswith("6.break."):
             k = int(nm.split(".")[-1]); return f"brk{k}", W, {"next": break_ip(k, P[:-1])}
         raise SystemExit(("unknown exit", P, nm))

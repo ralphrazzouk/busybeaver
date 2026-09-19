@@ -6,9 +6,9 @@ $$
 T \vdash \text{Halts}(M) \leftrightarrow \neg A.
 $$
 
-The two-symbol machines reported in the paper have complete Lean 4 blank-tape halting-equivalence proofs: **Legendre 29, odd perfect 29, weak Collatz 43, Brocard 51, and Markov 65**. These are verified upper bounds, not minimality claims. Four further searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
+The two-symbol machines reported in the paper have complete Lean 4 blank-tape halting-equivalence proofs: **Legendre 29, Oppermann 29, odd perfect 29, Lemoine 31, weak Collatz 43, Brocard 51, Markov 65, Zaremba 76, and Giuga 83**. These are verified upper bounds, not minimality claims. Four TMBuilder searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates. Giuga and Zaremba began as compiler outputs (187 and 153 states), which remain in the artifact. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
 
-The paper sources and PDF are under `paper/`. Run `python -m bb.ladder` to generate `LADDER.md` from the placement metadata.
+The paper sources and PDF are under `paper/`. Run `python -m bb.ladder` to generate `LADDER.md` from the placement metadata. Ideas, designs in progress, and the queue of candidate problems are tracked in `ROADMAP.md`.
 
 **Disclosure**: most of the code here, including the register programs, the tooling, and the Lean development, was generated with Claude Opus 5, Claude Fable 5.1, and OpenAI GPT-6 Astra under the authors' direction. Every result was checked as described in the paper (Sections 5 and 6).
 
@@ -42,13 +42,21 @@ Hand-built two-symbol machines with complete Lean proofs of their blank-tape hal
 |---|---:|---|
 | Legendre | 29 | `lean/BBRank/Legendre29/Halts.lean` |
 | No odd perfect number | 29 | `lean/BBRank/OddPerfect29/Halts.lean` |
+| Oppermann | 29 | `lean/BBRank/Oppermann29/Halts.lean` |
+| Lemoine (every odd $n > 5$ is $p + 2q$) | 31 | `lean/BBRank/Lemoine31/Halts.lean` |
 | Weak Collatz | 43 | `lean/BBRank/WeakCollatz43/Halts.lean` |
 | Brocard | 51 | `lean/BBRank/Brocard51/Main.lean` |
 | Markov uniqueness | 65 | `lean/BBRank/Markov65/Halts.lean` |
+| Zaremba (bound 5) | 76 | `lean/BBRank/Zaremba76/ContinuedFraction.lean` |
+| Giuga | 83 | `lean/BBRank/Giuga83/Statement.lean` |
 
 Earlier implementations and diagnostic countertraces are retained in the artifact for reproducibility; the paper presents only the current machines.
 
-The four current tested searches are compiled with Wade's TMBuilder. Their concrete-table halting equivalences remain unproved:
+Oppermann and Lemoine reuse the Legendre design's primality gadget. Oppermann is Legendre's machine with a half-rate copy: the quarter-square intervals $(\lfloor k^2/4\rfloor, \lfloor (k+1)^2/4\rfloor)$ are exactly the half-intervals $(n^2-n, n^2)$, $(n^2, n^2+n)$. Lemoine tests both blocks of $1^p\,0\,1^q$ with one gadget, reading which block was tested from the tape at the exits. Their blank-tape behaviour is also tested against reference implementations (`tests/test_hand_primes.py`, `python -m bb.check`).
+
+Zaremba and Giuga are the two newest designs. Zaremba runs Euclid's algorithm by mirrored unary subtraction with a five-cell quota; its proof exports the conventional statement (coprime $b/d$ with some finite continued-fraction expansion bounded by 5, the trailing-1 expansion included). Giuga replaces the power sum by the two prime-divisor conditions, and `lean/BBRank/Giuga/Arithmetic.lean` proves that equivalence with finite-field power sums. Both halving targets from the reduction work are met: 187 → 83 (55.6%) and 153 → 76 (50.3%).
+
+The four current tested searches are compilations with Wade's TMBuilder. Their concrete-table halting equivalences remain unproved:
 
 | Problem | States | Status |
 |---|---:|---|
@@ -59,9 +67,9 @@ The four current tested searches are compiled with Wade's TMBuilder. Their concr
 
 ### Verification
 
-The five endpoint files above prove the actual transition tables, including initialization, unbounded arithmetic loops, and positive machine-time progress. No sampled merge correctness is assumed. `lean/BBRank/Verified.lean` guards their transitive dependencies, permitting only `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool`; an unexpected axiom or `sorryAx` fails the check. Native evaluation is used for finite table and boot certificates, not as a substitute for unbounded proofs. Python tests separately check exact table reproduction, finite contracts, and genuine halt paths.
+The nine endpoint files above prove the actual transition tables, including initialization, unbounded arithmetic loops, and positive machine-time progress. No sampled merge correctness is assumed. `lean/BBRank/Verified.lean` guards their transitive dependencies, permitting only `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool`; an unexpected axiom or `sorryAx` fails the check. Native evaluation is used for finite table and boot certificates, not as a substitute for unbounded proofs. Python tests separately check exact table reproduction, finite contracts, and genuine halt paths.
 
-The four tested compilations still need arithmetic correctness and actual-table refinements. These equivalences verify the encodings, not the conjectures themselves. Archived material outside the current endpoints includes a historical placeholder; use `BBRank.Verified` or the direct proof targets for the release audit. The formal foundation is Lean with Mathlib and the stated axioms; the development does not include a formal Lean-to-ZF proof translation.
+The four tested compilations still need arithmetic correctness and actual-table proofs. These equivalences verify the encodings, not the conjectures themselves. Archived material outside the current endpoints includes a historical placeholder; use `BBRank.Verified` or the direct proof targets for the release audit. The formal foundation is Lean with Mathlib and the stated axioms; the development does not include a formal Lean-to-ZF proof translation.
 
 ## Assumptions
 
@@ -91,6 +99,7 @@ The four tested compilations still need arithmetic correctness and actual-table 
 ## Repository layout
 
 ```
+ROADMAP.md             status board, designs in progress, candidate problems, rejected ideas
 LADDER.md              local generated leaderboard, ignored (python -m bb.ladder)
 LICENSE                MIT for original contributions, excluding paper/
 licenses/README.md     upstream provenance and license scope
@@ -102,6 +111,8 @@ problems/<name>/       one directory per problem
   problem.yaml         statement, form, placements with checks (drives LADDER.md and bb.check)
   reference.py         the search algorithm in Python, with self-checks
   <name>_tme.py        the TMBuilder register program; `--check` runs its rigs
+  hand_<name>.py       regenerates a hand-built table (through tools/hand.py, or standalone as for giuga/zaremba)
+  DESIGN.md            tape layout and read-domain rationale for standalone hand builders
   <name>.nql           the earlier NQL program, where one exists
   machines/            every compiled or assembled machine for the problem
 src/bb/                tooling (pip install -e .)
@@ -118,6 +129,8 @@ src/bb/                tooling (pip install -e .)
   tm_to_lean.py        two-symbol .tm to Lean module
   repo.py              paths and problem.yaml loader
 tools/
+  hand.py              hand-built two-symbol machines around the Goldbach primality gadget
+  boot_search.py       half-merges and blank-tape boots for the hand machines (free rows, seeded targets)
   tmrun/tmrun.rs       native .tm simulator (Rust); built on first use by bb.native
   tmbuilder-nested-label.patch   one-line fix to the pinned TMBuilder (see References / Code)
   cfg156.py            static control-flow graph of the compiled Markov machine
@@ -140,6 +153,11 @@ lean/                  Lake project `bb_rank` over Mathlib
   BBRank/WeakCollatz/ verified 101-state refinement (shortcut map, steps = n; the completeness proof uses Mathlib's minimalPeriod)
   BBRank/Legendre/   verified 129-state refinement
   BBRank/Legendre29/ verified hand-built 29-state machine
+  BBRank/Oppermann29/ verified hand-built 29-state machine (Legendre29 with a half-rate copy)
+  BBRank/Lemoine31/  verified hand-built 31-state machine (one gadget, two blocks)
+  BBRank/Giuga/      power-sum and prime-divisor arithmetic equivalence
+  BBRank/Giuga83/    verified 83-state table, both modular passes and full blank search
+  BBRank/Zaremba76/  verified 76-state table: mirrored Euclid kernels, shared quota reset, CF form
   BBRank/OddPerfect29/ verified coordinated-routing 29-state machine
   BBRank/OddPerfect30/ verified odd-only, copy-free hand-built 30-state predecessor
   BBRank/OddPerfect34/ verified fixed-span hand-built 34-state predecessor
@@ -148,7 +166,7 @@ lean/                  Lake project `bb_rank` over Mathlib
   BBRank/Brocard50/ archived failed design and Lean-proved reachable bad reset
   BBRank/WeakCollatz43/ verified persistent-counter hand-built 43-state machine
   BBRank/WeakCollatz51/ verified hand-built 51-state predecessor
-  BBRank/Verified.lean the nineteen two-symbol proofs and guarded axiom lists
+  BBRank/Verified.lean the twenty-three two-symbol proofs and guarded axiom lists
 assets/graphs/         rendered state graphs
 resources/             third-party repositories, not committed (see References / Code)
 papers/                reference PDFs, not committed
@@ -197,7 +215,7 @@ The `.json` intermediates are ignored; `lean/lake-manifest.json` is the exceptio
 
 1. Write the statement as $\forall x\,P(x)$ with $P$ decidable, or file it in the excluded table with the assumption it violates.
 2. Create `problems/<name>/` with `problem.yaml` and `reference.py`; the reference must self-check against a direct implementation of the statement.
-3. Write the TMBuilder program `<name>_tme.py`, keeping registers few and every loop variable a count-down. Add rigs that halt on known instances, at least one probe, and a register trace.
+3. Write the TMBuilder program `<name>_tme.py`, keeping registers few and every loop variable a count-down. Add rigs that halt on known instances, at least one probe, and a register trace. For a hand-built machine, add a builder to `tools/hand.py` instead, find merges and a boot with `tools/boot_search.py`, and add seeded regressions to `tests/`.
 4. `python -m bb.check <name>`; `python -m bb.ladder`.
 5. To verify: add `lean/BBRank/<Problem>/` following `Markov/`: conjecture, generated machine, register program as a state machine, refinement, main theorem.
 

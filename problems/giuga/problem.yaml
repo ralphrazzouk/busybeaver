@@ -1,0 +1,30 @@
+title: Giuga's conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  No composite n >= 2 satisfies sum(a^(n-1), a=1..n-1) == -1 (mod n). Primes satisfy the congruence. The independent hand machine searches n=2,3,... using the equivalent prime-divisor criterion; the preserved compiled predecessor computes the power sum directly.
+notes: >
+  The correct divisor criterion is squarefree n with p | (n/p - 1) AND (p-1) | (n-1) for every prime divisor p. Given p | n, the latter is equivalent to (p-1) | (n/p - 1). The first condition itself forces squarefreeness. Ordinary Giuga numbers alone are not counterexamples: 30 satisfies the first condition but fails the second, and its power-sum residue is 15, not 29. The unchanged hand-83 table is formally verified for the full conventional power-sum conjecture by BBRank.Giuga83.halts_iff_not_giuga in lean/BBRank/Giuga83/Statement.lean, using the proved arithmetic equivalence in lean/BBRank/Giuga/Arithmetic.lean. The preserved tme-187 predecessor remains tested, not verified.
+placements:
+  - id: hand-83
+    states: 83
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_giuga.py
+    machine: machines/giuga_hand.tm
+    note: >
+      Independent blank-tape builder: a 93-state unary-ring design reduced to 83 by one exact duplicate, the free g0/0 boot row, and eight disjoint-symbol overlays. The stored 83-state table is unchanged. Lean proves its infinite-Multi execution, symbolic overlay input contracts, exact 24-step boot, total division and primality paths, quotient-one prime rejection, both q-1 modular tests, scratch cleanup, all-candidate enumeration, and positive progress. BBRank.Giuga83.halts_iff_not_giuga proves halting iff the conventional power-sum conjecture is false; nonhalts_iff_giuga proves the nonhalting formulation. The machine proof uses propext, Classical.choice, Quot.sound, and Lean.ofReduceBool, with native decisions only for the table and 24-step boot; the arithmetic equivalence uses the first three axioms. Multi preserves the halting event, not a simulator post-halt write/move configuration. Historical finite tests include arithmetic, cleanup, candidate walks, and raw/reduced lockstep. Historical diagnostic variants halt at n=2 in 133 steps when primes are admitted and at n=30 in 362859 steps when Korselt is omitted; neither variant decides the actual conjecture. See DESIGN.md for proof modules, trust boundaries, and labeled finite measurements.
+    budget: 2000000000
+  - id: tme-187
+    states: 187
+    symbols: 2
+    method: tmbuilder
+    status: tested
+    date: 2026-09
+    source: giuga_tme.py
+    machine: machines/giuga_tme.tm
+    note: >
+      Preserved byte-for-byte predecessor. Repeated-addition modular exponentiation computes the power sum, then trial division excludes primes. Its historical rigs and transient decoded n=8 progress claim were not rerun or endorsed in the hand-machine work. In particular, register decoding must account for the compiler's automatically allocated nop register and valid decoding checkpoints, rather than treating an arbitrary intermediate tape as a register boundary. The new machine does not use TMBuilder or register decoding. No Lean proof.
+    budget: 2000000000

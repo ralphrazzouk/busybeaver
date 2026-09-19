@@ -155,7 +155,7 @@ def test_literature_loader_and_render_cover_repository_metadata():
         assert isinstance(entry["symbols"], int) and entry["symbols"] > 0
     text = ladder.render()
     assert len(_table_rows(text, "Published placements")) == len(literature)
-    assert len(_table_rows(text, "This project's placements")) == 36
+    assert len(_table_rows(text, "This project's placements")) == 43
     for problem in repo.all_problems():
         assert f"### {problem.title}\n" in text
         for placement in problem.placements:

@@ -17,6 +17,10 @@ import BBRank.OddPerfect29.Halts
 import BBRank.Brocard51.Main
 import BBRank.WeakCollatz51.Halts
 import BBRank.WeakCollatz43.Halts
+import BBRank.Oppermann29.Halts
+import BBRank.Lemoine31.Halts
+import BBRank.Giuga83.Statement
+import BBRank.Zaremba76.ContinuedFraction
 
 /-!
 # Axiom checks for the verified two-symbol placements
@@ -129,6 +133,38 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 /-- info: 'BBRank.WeakCollatz51.halts_iff_not_weakCollatz' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.WeakCollatz51.halts_iff_not_weakCollatz
+
+/-- info: 'BBRank.Oppermann.conjecture_iff_good' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Oppermann.conjecture_iff_good
+
+/-- info: 'BBRank.Oppermann29.halts_iff_not_oppermann' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Oppermann29.halts_iff_not_oppermann
+
+/-- info: 'BBRank.Lemoine.conjecture_iff_good' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Lemoine.conjecture_iff_good
+
+/-- info: 'BBRank.Lemoine31.halts_iff_not_lemoine' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Lemoine31.halts_iff_not_lemoine
+
+/-- info: 'BBRank.Giuga.divisorCriterion_iff_dvd_powerSum_add_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Giuga.divisorCriterion_iff_dvd_powerSum_add_one
+
+/-- info: 'BBRank.Giuga83.halts_iff_not_giuga' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Giuga83.halts_iff_not_giuga
+
+/-- info: 'BBRank.Zaremba76.zarembaBound5_iff_cf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Zaremba76.zarembaBound5_iff_cf
+
+/-- info: 'BBRank.Zaremba76.halts_iff_not_zarembaCF' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Zaremba76.halts_iff_not_zarembaCF
 
 namespace BBRank.OddPerfect
 

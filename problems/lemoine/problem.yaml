@@ -1,0 +1,45 @@
+title: Lemoine's conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  Every odd n > 5 is p + 2q with p and q prime (Lemoine 1895, also Levy's conjecture). The machine
+  tries q = 2, 3, … with p = n − 2q for each odd n from 7 and halts iff some n has no such pair.
+notes: >
+  Goldbach's sibling: the same primality gadget, two blocks instead of one candidate. p is always odd
+  and 1 is composite to the gadget, so the search for n ends exactly when p = 1 fails (reference.py).
+placements:
+  - id: hand-31
+    states: 31
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_lemoine.py
+    machine: machines/lemoine_hand31.tm
+    note: >
+      Hand-built around the 18-state primality gadget of the 25-state Goldbach machine. Tape 1^p 0 1^q
+      with p + 2q = n. The gadget tests p; its prime exit at the block's right separator steps right and
+      reads q's first cell (enter the test on q with g0's own move) or, after q, the blank beyond q
+      (both prime: next n). Its composite exit walks left to the block's left neighbour, fills it, and
+      one cell further reads p's last cell (q was tested: erase it, the separator has moved left) or a
+      blank (p was tested: undo the fill, walk to the separator and do the same), then erases p's first
+      cell: q += 1, p −= 2, and HALT if p was 1, i.e. every q has failed. Next n: each cell of q, erased
+      from the right, appends two cells to p's left; then q := 2 through the composite action:
+      p := p + 2q − 2 = (n + 2) − 4. 32 states as designed, one pair merged (X5 only ever read on 0,
+      CR only on 1; tools/hand.py merge_halves); the two-merge variants at 30 admit no boot within 150
+      steps.
+      Boot: 29 steps from the blank tape in g19 through the gadget row g0 on 0 (tools/boot_search.py)
+      to a configuration of the run seeded with 11111 0 1 (n = 7, q = 1); g9 on 1 and X7 on 1 stay free.
+      Simulation: from the blank tape the tested blocks are exactly the sequence of reference.py
+      tests(n) for n = 7, 9, …, 175 (6·10⁷ steps; tests/test_hand_primes.py checks the first 6·10⁶);
+      seeded n = 3 and n = 5 halt, seeded n with a pair left run to it; no halt in 2·10⁹ steps.
+      Verified by BBRank.Lemoine31.halts_iff_not_lemoine in lean/BBRank/Lemoine31/Halts.lean against
+      the actual table: the gadget's unbounded prime and composite paths with the Lemoine exits (the
+      prime exit stepping right into PR, the composite exit scanning left into CL), stated from g1 so
+      that the q test entered from PR shares them; both composite continuations (p tested / q tested)
+      and both halts at p = 1; the destructive double copy by induction on q's cells; the pair search
+      per odd n by induction on (p − 1)/2 (Search.lean: Found, advance, search_found, search_fail);
+      the 37-step blank boot to n = 7 with q = 2; the correspondence with the statement for odd n > 5
+      (Statement.lean); and positive-time progress. Guarded in BBRank.Verified; axioms propext,
+      Classical.choice, Lean.ofReduceBool, Quot.sound.
+    budget: 2000000000

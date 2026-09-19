@@ -1,0 +1,44 @@
+title: Oppermann's conjecture
+form: Π₁
+halts_iff: "false"
+statement: >
+  For every n ≥ 2 there is a prime p with n² − n < p < n² and a prime p' with n² < p' < n² + n. The
+  machine tests each candidate by trial division and halts iff one of these intervals has no prime.
+notes: >
+  The half-intervals are the open intervals between consecutive quarter-squares ⌊k²/4⌋ (k ≥ 3), so a
+  single running counter p visits every interval; interval k has ⌊(k−1)/2⌋ candidates (reference.py).
+  Oppermann implies Legendre (29 states here as well) and Brocard's conjecture on primes between
+  consecutive prime squares.
+placements:
+  - id: hand-29
+    states: 29
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-09
+    source: hand_oppermann.py
+    machine: machines/oppermann_hand29.tm
+    note: >
+      Legendre's 29-state design (the 18-state primality gadget of the 25-state Goldbach machine plus
+      its separator updates and travelling-hole copy) with one change: the copy appends one cell per
+      two cells of the left block L instead of two per cell. Tape 1^L 0 1^m 0 1^a with m + a + 1 the
+      right end of the current quarter-square interval and L = k during interval k: composite moves the
+      m/a separator right and halts when a = 0; prime fills the separator (m := the right end, a square
+      or a pronic number and so a harmless composite candidate), L += 1, and holes at L's even cells
+      append a := ⌊L/2⌋ = ⌊((k+1)−1)/2⌋, the next interval's candidate count. The double append of
+      Legendre's H6 is gone and the hole advance H2b is new, so the count is unchanged at 29.
+      Boot: 24 steps from the blank tape in H5 through the two gadget rows the test never reads (g0 on
+      0, g9 on 1; tools/boot_search.py) to a configuration of the run seeded with 111 0 1 0 11.
+      Simulation: from the blank tape the g0 entries test exactly the candidates of the quarter-square
+      walk in reference.py through 277, the prime of interval k = 33 (6·10⁷ steps; tests/test_hand_primes.py
+      checks the first 6·10⁶), each interval leaving at its first prime; seeded tapes whose interval has
+      no prime left halt, tapes with one left run; no halt in 2·10⁹ steps.
+      Verified by BBRank.Oppermann29.halts_iff_not_oppermann in lean/BBRank/Oppermann29/Halts.lean
+      against the actual table: the gadget's unbounded prime and composite paths (ported from
+      Legendre29), the separator updates, the half-rate hole copy (one appended cell per two cells of
+      L, by induction on the number of holes), the 51-step blank boot to the interval k = 4
+      configuration (the boot's pre-interval (2, 4) is passed by finding 2; the interval k = 3 is
+      proved good separately), quarter-square arithmetic (Statement.lean: ⌊k²/4⌋, the half-interval
+      correspondence, compositeness of every left end from k = 4), and positive-time progress. Guarded
+      in BBRank.Verified; axioms propext, Classical.choice, Lean.ofReduceBool, Quot.sound.
+    budget: 2000000000

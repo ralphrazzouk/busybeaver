@@ -73,6 +73,85 @@ def legendre(boot=None, start="g0"):
     return M, start
 
 
+def oppermann(boot=None, start="H5"):
+    """Oppermann's conjecture: for every n >= 2 a prime in (n^2 - n, n^2) and one in (n^2, n^2 + n).
+
+    The open intervals between consecutive quarter-squares floor(k^2/4) = 1, 2, 4, 6, 9, 12, 16, ... are
+    exactly these half-intervals (k >= 3), and interval k, from floor(k^2/4) to floor((k+1)^2/4), has
+    floor((k-1)/2) candidates. Legendre's layout 1^L 0 1^m 0 1^a with m + a + 1 the interval's right
+    end and its two paths, except that the prime path appends one cell per TWO cells of L (holes at
+    L's even positions): a' = floor(L/2) with L = k during interval k, then L += 1, so the next
+    interval gets floor(k/2) = floor(((k+1)-1)/2) candidates after the right end itself, a square or
+    a pronic number (composite for n >= 2) kept as a harmless extra candidate. Halts iff an interval
+    has no prime, i.e. iff Oppermann fails.
+    Boot (free branches g0 on 0 and g9 on 1, found by tools/boot_search.py): 24 steps from the blank
+    tape in H5 to a configuration of the run seeded with 111 0 1 0 11 (L = 3, m = 1, a = 2).
+    """
+    M = gadget_states()
+    for q in ("g2", "g3"):
+        assert M[q][0][2] == "prime"
+        M[q] = ((1, "L", "H8"), M[q][1])
+    M["g9"] = (M["g9"][0], (0, "R", "g18"))           # unreachable inside the test; used by the boot
+    # composite path (Legendre's)
+    M["comp"] = ((1, "R", "Y"), (1, "R", "comp"))     # walk right to the m/a separator, fill it (m += 1)
+    M["Y"] = ((0, "R", None), (0, "L", "W"))          # a = 0: halt.  else a's first 1 becomes the separator (a -= 1)
+    M["W"] = ((0, "R", "g0"), (1, "L", "W"))          # back over m to its left separator, enter the test
+    # prime path: H8 back over m', H9 back over L and L += 1 at the cell before it, then holes at L's even cells
+    M["H2"] = ((0, "R", "g0"), (1, "R", "H2b"))       # cell after the hole: 0 -> done, enter the test on m'
+    M["H2b"] = ((0, "R", "g0"), (0, "R", "H3"))       # second cell after the hole: 1 -> new hole; 0 -> done
+    M["H3"] = ((0, "R", "H4"), (1, "R", "H3"))        # rest of L
+    M["H4"] = ((0, "R", "H5"), (1, "R", "H4"))        # over m'
+    M["H5"] = ((1, "L", "H7"), (1, "R", "H5"))        # over a', append one
+    M["H7"] = ((0, "L", "H8"), (1, "L", "H7"))        # back over a'
+    M["H8"] = ((0, "L", "H9"), (1, "L", "H8"))        # back over m'
+    M["H9"] = ((1, "R", "H2"), (1, "L", "H9"))        # back over L to the hole (or the cell before L), fill it
+    M["g0"] = (boot or (0, "L", "g5"), M["g0"][1])    # boot (found by search): 24 steps from the blank tape in H5
+    return M, start
+
+
+def lemoine(boot=None, start="g19"):
+    """Lemoine's (Levy's) conjecture: every odd n > 5 is p + 2q with p, q prime.
+
+    Tape  1^p 0 1^q  with p + 2q = n; q runs 2, 3, ... and p down by 2, so p is odd (1 is composite
+    to the gadget). Test p; if prime, test q; if both prime, next n. On either composite: q += 1 and
+    p -= 2 by moving the separator left and erasing p's first cell -- p was 1 means every q has
+    failed: HALT. Next n: n += 2 with q := 2 and p := n + 2 - 4 = p + 2q - 2, by a destructive copy
+    of q (each of its cells, erased from the right, appends two cells to p's left end), then q := 2
+    and the composite action p -= 2. 32 states as designed; MERGES pairs X5 (only read on 0) with CR
+    (only read on 1): 31.
+    Which block was tested is read from the exits: the prime exit at the block's right separator
+    steps right and reads q's first cell (p was tested: enter the test on q as g0 would) or the blank
+    (q was tested); the composite exit walks left to the block's left neighbour, and one cell further
+    a 1 (p's last cell: q was tested) or a 0 (p was tested) tells the two composite paths apart.
+    The boot (free branch g0 on 0, found by tools/boot_search.py): 29 steps from the blank tape in g19
+    to a configuration of the run seeded with 11111 0 1 (n = 7, q = 1). g9 on 1 and X7 on 1 stay free.
+    """
+    M = gadget_states()
+    for q in ("g2", "g3"):
+        assert M[q][0][2] == "prime"
+        M[q] = ((0, "R", "PR"), M[q][1])
+    M["g9"] = (M["g9"][0], (0, "R", "g2"))            # unreachable inside the test and unused by the boot
+    # prime exit: at the block's right separator, stepped right
+    M["PR"] = ((0, "L", "X1"), (1, "R", "g1"))        # 1: q's first cell, test q (g0's own move); 0: both prime -> NEXT (X1 steps back onto q)
+    # composite exit: q += 1, p -= 2, enter the test on p; HALT if p was 1
+    M["comp"] = ((1, "L", "CL"), (1, "L", "comp"))    # left to the block's left neighbour; fill it
+    M["CL"] = ((0, "R", "CR"), (0, "L", "F2"))        # 1: p's last cell (q tested): erase it, the separator moved left. 0: p tested
+    M["CR"] = ((0, "R", "CR2"), (0, "R", "CR2"))      # undo the fill left of p  (on0 free)
+    M["CR2"] = ((1, "L", "CL"), (1, "R", "CR2"))      # over p to the separator; fill it, then CL erases p's last cell
+    M["F2"] = ((0, "R", "F3"), (1, "L", "F2"))        # left over p to the blank
+    M["F3"] = ((0, "R", None), (0, "R", "g0"))        # erase p's first cell; p was 1 (nothing left): HALT
+    # NEXT: destructive double copy of q onto p's left end, then q := 2 and the composite action
+    M["X2"] = ((0, "R", "X7"), (0, "L", "X3"))        # q's last cell: erase; 0 (separator): q exhausted
+    M["X3"] = ((0, "L", "X4"), (1, "L", "X3"))        # left over q's rest and the separator
+    M["X4"] = ((1, "L", "X5"), (1, "L", "X4"))        # left over p; append
+    M["X5"] = ((1, "R", "X6"), (1, "R", "X6"))        # append the second  (on1 free)
+    M["X6"] = ((0, "R", "X1"), (1, "R", "X6"))        # right over p and the separator
+    M["X1"] = ((0, "L", "X2"), (1, "R", "X1"))        # over q's rest to its end, step back
+    M["X7"] = ((1, "L", "comp"), (1, "L", "comp"))    # q := 1 here, then comp fills the separator: q = 2, and p -= 2  (on1 free)
+    M["g0"] = (boot or (1, "L", "X4"), M["g0"][1])    # boot (found by search): 29 steps from the blank tape in g19
+    return M, start
+
+
 def oddperfect():
     """No odd perfect number: sigma(n) != 2n for odd n.
 
@@ -361,8 +440,11 @@ MERGES = {
     "oddperfect": [("Y1x", "WR2"), ("GN1", "SH2"), ("NL1", "SH3"), ("NL2", "Y5")],
     "brocard": [("QA", "QC"), ("EX0", "NA0"), ("NA4", "ND"), ("FB2", "NE"), ("BOOT", "FD")],
     "weak_collatz": [("V3b", "O9b"), ("E2", "CI6"), ("O5", "D5")],
+    "oppermann": [],
+    "lemoine": [("X5", "CR")],
 }
-BUILDERS = {"legendre": legendre, "oddperfect": oddperfect, "brocard": brocard, "weak_collatz": weak_collatz}
+BUILDERS = {"legendre": legendre, "oddperfect": oddperfect, "brocard": brocard, "weak_collatz": weak_collatz,
+            "oppermann": oppermann, "lemoine": lemoine}
 
 
 def build(which):

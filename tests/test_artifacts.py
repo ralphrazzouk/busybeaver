@@ -14,12 +14,16 @@ EXPECTED_PLACEMENTS = {
     "cuboid": {"tme-192": (192, 2), "tme-212": (212, 2)},
     "erdos_straus": {"tme-198": (198, 2), "tme-223": (223, 2), "nql-637": (637, 2)},
     "fermat": {"tme-167": (167, 2), "tme-211": (211, 2)},
+    "giuga": {"hand-83": (83, 2), "tme-187": (187, 2)},
     "goldbach": {"tme-113": (113, 2), "tme-166": (166, 2)},
     "legendre": {"hand-29": (29, 2), "tme-97": (97, 2), "tme-129": (129, 2), "nql-460": (460, 2)},
     "lehmer": {"tme-129": (129, 2), "tme-151": (151, 2)},
+    "lemoine": {"hand-31": (31, 2)},
     "markov": {"hand-65": (65, 2), "tme-140": (140, 2), "tme-156": (156, 2), "nql-349": (349, 2), "asm-73x11": (73, 11)},
     "oddperfect": {"hand-29": (29, 2), "hand-30": (30, 2), "hand-34": (34, 2), "hand-43": (43, 2), "tme-96": (96, 2), "tme-116": (116, 2), "tme-121": (121, 2), "nql-351": (351, 2)},
+    "oppermann": {"hand-29": (29, 2)},
     "weak_collatz": {"hand-43": (43, 2), "hand-51": (51, 2), "tme-101": (101, 2), "tme-141": (141, 2)},
+    "zaremba": {"hand-76": (76, 2), "hand-86": (86, 2), "tme-153": (153, 2)},
 }
 
 
@@ -74,9 +78,10 @@ def test_tmbuilder_artifacts_are_partition_irreducible_and_share_framework_rows(
     core_prefixes = ("0a.", "0b.", "1.", "2.")
     core_rows = None
     count = 0
+    hand_only = {"lemoine", "oppermann"}
     for problem in all_problems():
         placements = [p for p in problem.placements if p.method == "tmbuilder"]
-        assert placements, problem.name
+        assert bool(placements) == (problem.name not in hand_only), problem.name
         for placement in placements:
             machine = NqlMachine.load(str(Path(problem.dir) / placement.machine))
             minimized = minimize_nql(machine)
@@ -93,7 +98,7 @@ def test_tmbuilder_artifacts_are_partition_irreducible_and_share_framework_rows(
             else:
                 assert rows == core_rows, (problem.name, placement.id)
             count += 1
-    assert count == 21
+    assert count == 23
 
 
 def _register_values(cells, names):

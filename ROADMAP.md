@@ -6,19 +6,25 @@ The working list of placements: done, in progress, planned, and rejected, with t
 
 | Problem | Π₁ form | States | Status | Next step |
 |---|---|---:|---|---|
-| Legendre | prime in $(n^2,(n+1)^2)$ | 29 | verified | none planned; minimality unknown |
-| Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 29 | verified | — |
-| No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | — |
-| Lemoine | odd $n>5$ is $p+2q$ | 31 | verified | a 30-state variant has no boot within 150 steps; a different merge or a redesigned NEXT could get there |
+| Legendre | prime in $(n^2,(n+1)^2)$ | 29 | verified | **26 tested** (`legendre_next26.tm`): three half-read identifications; port the Legendre29 proof (rename + new boot certificate) |
+| Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 29 | verified | **28 tested** (`oppermann_next28.tm`): `g1`→`g9`; a 27-state design exists but no boot within 6000 steps |
+| No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | run `tools/deadrows.py` on it |
+| Lemoine | odd $n>5$ is $p+2q$ | 31 | verified | **29 tested** (`lemoine_next29.tm`): PR exit removed, NEXT by inverse failure action; both 28-state merges have no boot |
 | Weak Collatz | no $3x+1$ cycle but $1,4,2$ | 43 | verified | — |
 | Brocard | $n!+1=m^2$ only for $n\le 7$ | 51 | verified | — |
 | Markov uniqueness | one triple per maximum | 65 | verified | — |
-| Giuga | no composite $n$ with $\sum_{i=1}^{n-1} i^{n-1}\equiv -1 \pmod n$ | 83 | verified (hand) | Full power-sum and actual-table Lean equivalence complete; smaller designs must preserve this verified baseline |
-| Zaremba (bound 5) | every $d$ has a coprime $b<d$ with bounded partial quotients in either finite expansion | 76 | verified (hand) | Full actual-table Lean proof, exported in continued-fraction form; smaller designs must preserve this baseline |
+| Giuga | no composite $n$ with $\sum_{i=1}^{n-1} i^{n-1}\equiv -1 \pmod n$ | 83 | verified (hand) | **82 tested** (`giuga_next82.tm`): `g1`→`g9`; port the Giuga83 proof |
+| Zaremba (bound 5) | every $d$ has a coprime $b<d$ with bounded partial quotients in either finite expansion | 76 | verified (hand) | no half-read identification left (only `ResetRSeparator`); structural ideas below |
 | Lehmer totient | $\varphi(n)\mid n-1 \Rightarrow n$ prime | 129 | tested | hand-built with the odd-perfect divisor ring; promote to verified |
 | Fermat (resolved baseline) | $a^n+b^n\neq c^n$, $n\ge 3$ | 167 | tested | Beal variant (below) is the open problem |
 | Perfect cuboid | no integer box with all seven lengths integral | 192 | tested | actual-table proof |
 | Erdős–Straus | $4/n=1/x+1/y+1/z$ | 198 | tested | actual-table proof |
+
+## Half-read identification
+
+A state read only on 0 and a state read only on 1, in every reachable configuration, can be one state; the freed rows serve a new blank-tape boot found by DFS. `tools/deadrows.py` reports the half-read states of any stored table from a warm run (the rare paths must be exercised too: seed them). Results on the verified tables: Legendre 29 → 26, Oppermann 29 → 28, Giuga 83 → 82 (all tested candidates, run in lockstep with the verified machine after the boot); Zaremba 76 has only `ResetRSeparator` half-read and no partner. The Lean ports are mechanical: the same lemmas on renamed indices plus a new `Boot` certificate, and for the gadget an argument that the identified rows are unread (the smallest block the gadget ever tests is 3 for Legendre/Oppermann and 2 for Giuga).
+
+Structural ideas still open for Zaremba: avoid the ~13-state copy by working destructively on the input and reconstructing $(d,b)$; encode the L/R kernel role on the tape so one kernel serves both directions; merge the Fail/Success cleanup chains with a tape bit; drop the three Boot states by entering an existing chain on the blank tape. Two agents attempting these ran out of context or hit API errors before producing a table; the attempt is unfinished, not refuted.
 
 ## Hand-built replacements of compiled searches
 

@@ -57,6 +57,11 @@ class Problem:
         ps = [p for p in self.placements if p.symbols == symbols]
         return min(ps, key=lambda p: p.states) if ps else None
 
+    def best_verified(self, symbols: int = 2) -> Placement | None:
+        """The smallest machine-checked placement, or None; the paper's tables report these."""
+        ps = [p for p in self.placements if p.symbols == symbols and p.status == "verified"]
+        return min(ps, key=lambda p: p.states) if ps else None
+
 
 def load_problem(name: str) -> Problem:
     d = os.path.join(PROBLEMS, name)

@@ -105,6 +105,34 @@ Erd\H{o}s--Straus ($198$) & Probes end rounds $2,3$ with $D=0$; suppressing solu
 
 The placement records in \path{problems/*/problem.yaml} identify the exact sources, tables, budgets, and observations summarized here. A probe's halt establishes that the instrumented execution reached that point, not an unbounded correctness result. The distinction between these finite checks and a halting-equivalence proof is essential to the status of the four candidates.
 
+\subsection{Smaller tested candidates}
+\label{sec:candidates}
+
+Four hand-built tables smaller than the verified ones exist as \st{tested} candidates. Three are the verified tables with states identified: whenever one state is read only on $0$ and another only on $1$ in every reachable configuration, they can be a single state, and the freed rows serve a new blank-tape boot. In the primality core, the rows that test blocks of length $1$ and $2$ are never read once the search has passed the candidate $3$, so the states carrying them can absorb the core's unused row and, for Legendre, the second-append state and a duplicate row. After their boots these machines run step for step with the verified tables under the renaming. The fourth, for Lemoine, removes the separate prime-exit state (the exit steps into the core's entry state, whose two rows read the next block or the blank) and replaces the double copy by iterating the inverse of the failure action until the second block is exhausted. None has a Lean proof yet; the identifications transfer the existing proofs mechanically once the unread rows are established and the boots re-certified, while the Lemoine redesign needs new lemmas for its two changed routines.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|r|r|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.7cm}|}
+\hline
+\rowcolor{black!18}\textbf{Problem} & \textbf{States} & \textbf{Verified} & \textbf{Change} & \textbf{Finite evidence} \\
+\hline
+Legendre's conjecture & 26 & 29 & Three identifications; $64$-step boot testing the prime $3$ on the way & Walk equals the verified machine's from candidate $4$ through $331$; $10^{10}$ transitions without halting \\
+\hline
+Oppermann's conjecture & 28 & 29 & One identification; $57$-step boot & Walk equals the reference through $277$; $10^{10}$ transitions \\
+\hline
+Lemoine's conjecture & 29 & 31 & Exit into the core's entry; inverse-failure update & Tested blocks equal the reference order through $n=163$; $2\cdot10^9$ transitions \\
+\hline
+Giuga's conjecture & 82 & 83 & One identification; boot joins within $8$ steps & Lockstep with the verified table for $3\cdot10^5$ transitions; diagnostic halts at $2$ and $30$; $2\cdot10^9$ transitions \\
+\hline
+\end{tabular}
+\caption{Tested candidates below the verified counts. Each is a \st{tested} placement in the artifact next to its verified predecessor; the verified tables remain the reported results until these proofs are ported.}
+\label{tab:candidates}
+\end{table}
+
+The Zaremba table admits no such identification: only one of its states is read on a single symbol, and it has no partner. Reducing it further requires a structural change.
+
 \subsection{The ladder}
 
 \begin{table}[htbp]

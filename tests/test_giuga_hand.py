@@ -371,9 +371,9 @@ def test_predecessor_bytes_and_verified_metadata():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
     assert NqlMachine.load(str(DIRECTORY / "machines" / "giuga_tme.tm")).states == 187
     problem = load_problem("giuga")
-    best = problem.best()
-    assert (best.id, best.states, best.symbols, best.method, best.status) == ("hand-83", 83, 2, "hand", "verified")
-    assert best.machine == "machines/giuga_hand.tm" and best.source == "hand_giuga.py"
+    verified = {p.id: p for p in problem.placements}["hand-83"]
+    assert (verified.states, verified.symbols, verified.method, verified.status) == (83, 2, "hand", "verified")
+    assert verified.machine == "machines/giuga_hand.tm" and verified.source == "hand_giuga.py"
     assert any(p.id == "tme-187" for p in problem.placements)
 
 

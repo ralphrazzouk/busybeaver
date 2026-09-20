@@ -12,6 +12,7 @@ def table_before_label(text, label):
 
 
 def test_paper_hand_table_matches_current_verified_metadata():
+    """The paper's placement tables report the smallest Lean-verified machine per problem; smaller tested candidates are listed separately."""
     text = (ROOT_PATH / "paper/sections/05-placements.tex").read_text(encoding="utf-8")
     table = table_before_label(text, "tab:hand-placements")
     names = {
@@ -25,12 +26,34 @@ def test_paper_hand_table_matches_current_verified_metadata():
         "giuga": "Giuga's conjecture",
         "zaremba": "Zaremba's conjecture",
     }
-    assert set(names) == {p.name for p in all_problems() if p.best().status == "verified"}
+    assert set(names) == {p.name for p in all_problems() if p.best_verified() is not None}
     for problem, label in names.items():
-        placement = load_problem(problem).best()
-        assert placement is not None and placement.method == "hand" and placement.status == "verified"
+        placement = load_problem(problem).best_verified()
+        assert placement is not None and placement.method == "hand"
         assert re.search(re.escape(label) + r"\s*&\s*" + str(placement.states) + r"\s*&", table)
     assert "Goldbach" not in table
+
+
+def test_paper_lists_every_smaller_tested_candidate():
+    """A tested hand machine smaller than the verified one must appear in the paper's candidates table with its count, never in the verified tables."""
+    text = (ROOT_PATH / "paper/sections/05-placements.tex").read_text(encoding="utf-8")
+    verified_table = table_before_label(text, "tab:hand-placements")
+    ladder = table_before_label(text, "tab:ladder")
+    candidates = table_before_label(text, "tab:candidates")
+    labels = {"legendre": "Legendre's conjecture", "oppermann": "Oppermann's conjecture", "lemoine": "Lemoine's conjecture", "giuga": "Giuga's conjecture"}
+    found = 0
+    for p in all_problems():
+        v = p.best_verified()
+        if v is None:
+            continue
+        for pl in p.placements:
+            if pl.status == "tested" and pl.symbols == 2 and pl.states < v.states:
+                found += 1
+                label = re.escape(labels[p.name])
+                assert re.search(label + r"\s*&\s*" + str(pl.states) + r"\s*&\s*" + str(v.states) + r"\s*&", candidates), (p.name, pl.id)
+                assert not re.search(label + r"\s*&\s*" + str(pl.states) + r"\s*&", verified_table), (p.name, pl.id)
+                assert not re.search(str(pl.states) + r"\s*&\s*" + label + r"\s*&", ladder), (p.name, pl.id)
+    assert found == 4
 
 
 def test_current_hand_paths_in_problem_appendix_exist():
@@ -49,8 +72,9 @@ def test_paper_tested_table_and_ladder_match_current_metadata():
         "cuboid": "Perfect cuboid",
         "erdos_straus": r"Erd\H{o}s--Straus conjecture",
     }
-    current = {p.name: p.best() for p in all_problems() if p.name != "goldbach"}
-    assert set(names) == {name for name, pl in current.items() if pl.status == "tested"}
+    current = {p.name: p.best() for p in all_problems() if p.name != "goldbach" and p.best_verified() is None}
+    assert set(names) == set(current)
+    assert all(pl.status == "tested" for pl in current.values())
     text = (ROOT_PATH / "paper/sections/05-placements.tex").read_text(encoding="utf-8")
     table = table_before_label(text, "tab:placements")
     ladder = table_before_label(text, "tab:ladder")
@@ -70,19 +94,19 @@ def test_current_tested_appendix_paths_replace_superseded_tables():
     section = text.split(r"\subsection{Current tested machines}", 1)[1].split(r"\end{center}", 1)[0]
     paths = re.findall(re.escape(r"\path{") + r"([^}]+/machines/[^}]+)\}", section)
     expected = {f"{p.name}/{p.best().machine}" for p in all_problems()
-                if p.name != "goldbach" and p.best().status == "tested"}
+                if p.name != "goldbach" and p.best_verified() is None}
     assert len(paths) == len(expected) and set(paths) == expected
     for path in paths:
         assert (ROOT_PATH / "problems" / path).is_file(), path
 
 
 def test_tested_hand_summaries_are_not_presented_as_verified():
-    """Every remaining tested placement is a compilation; no hand machine is listed as merely tested."""
-    tested = [p for p in all_problems() if p.name != "goldbach" and p.best().status == "tested"]
-    assert tested and all(p.best().method == "tmbuilder" for p in tested)
+    """Problems without a verified machine are all compilations; the README's verified table lists verified counts, not smaller candidates."""
+    unverified = [p for p in all_problems() if p.name != "goldbach" and p.best_verified() is None]
+    assert unverified and all(p.best().method == "tmbuilder" for p in unverified)
     root = (ROOT_PATH / "README.md").read_text(encoding="utf-8")
-    for name, title in (("giuga", "Giuga"), ("zaremba", "Zaremba")):
-        placement = load_problem(name).best()
+    for name, title in (("giuga", "Giuga"), ("zaremba", "Zaremba"), ("legendre", "Legendre"), ("oppermann", "Oppermann"), ("lemoine", "Lemoine")):
+        placement = load_problem(name).best_verified()
         assert (placement.method, placement.status) == ("hand", "verified")
         assert re.search(re.escape(title) + r"[^|\n]*\|\s*" + str(placement.states) + r"\s*\|\s*`lean/BBRank/", root), name
 

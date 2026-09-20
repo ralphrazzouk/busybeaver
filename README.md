@@ -50,7 +50,18 @@ Hand-built two-symbol machines with complete Lean proofs of their blank-tape hal
 | Zaremba (bound 5) | 76 | `lean/BBRank/Zaremba76/ContinuedFraction.lean` |
 | Giuga | 83 | `lean/BBRank/Giuga83/Statement.lean` |
 
-Earlier implementations and diagnostic countertraces are retained in the artifact for reproducibility; the paper presents only the current machines.
+Earlier implementations and diagnostic countertraces are retained in the artifact for reproducibility; the paper's placement tables report the verified machines.
+
+Four smaller hand machines are **tested candidates** awaiting their Lean ports. Three are the verified tables with states identified whose rows are never both read in any reachable configuration (a state read only on 0 merged with one read only on 1, the freed rows re-used for a new blank-tape boot), so from their boot on they run step for step with the verified machine; the fourth redesigns Lemoine's exit and next-$n$ update:
+
+| Problem | States | From | How | Evidence |
+|---|---:|---:|---|---|
+| Legendre | 26 | 29 | `g1`→`g9`, `g2`→`H6`, `H5`→`g19`; boot 64 steps | walk equals the 29's from candidate 4 through 331; $10^{10}$ native steps |
+| Oppermann | 28 | 29 | `g1`→`g9`; boot 57 steps | walk equals the reference through 277; $10^{10}$ native steps |
+| Lemoine | 29 | 31 | prime exit enters `g0` directly; NEXT iterates the inverse failure action (`Z1 Z2 U1 U2 V U3`) | tested blocks equal the reference order through $n = 163$; $2\cdot10^9$ native steps |
+| Giuga | 82 | 83 | `g1`→`g9`; boot joins within 8 steps | 3·10⁵-step lockstep with the 83; diagnostic halts at $n=2$, $30$; $2\cdot10^9$ native steps |
+
+Generators: `tools/hand_next_primes.py` (Legendre, Oppermann), `tools/hand_next.py` (Lemoine), `problems/giuga/hand_giuga_next.py`; tests in `tests/test_primes_next.py`, `tests/test_lemoine_next.py`, `tests/test_giuga_next.py`. Zaremba 76 admits no such identification (only one half-read state remains) and needs a structural redesign to shrink.
 
 Oppermann and Lemoine reuse the Legendre design's primality gadget. Oppermann is Legendre's machine with a half-rate copy: the quarter-square intervals $(\lfloor k^2/4\rfloor, \lfloor (k+1)^2/4\rfloor)$ are exactly the half-intervals $(n^2-n, n^2)$, $(n^2, n^2+n)$. Lemoine tests both blocks of $1^p\,0\,1^q$ with one gadget, reading which block was tested from the tape at the exits. Their blank-tape behaviour is also tested against reference implementations (`tests/test_hand_primes.py`, `python -m bb.check`).
 
@@ -112,6 +123,7 @@ problems/<name>/       one directory per problem
   reference.py         the search algorithm in Python, with self-checks
   <name>_tme.py        the TMBuilder register program; `--check` runs its rigs
   hand_<name>.py       regenerates a hand-built table (through tools/hand.py, or standalone as for giuga/zaremba)
+  hand_<name>_next.py  regenerates the smaller tested candidate, where one exists
   DESIGN.md            tape layout and read-domain rationale for standalone hand builders
   <name>.nql           the earlier NQL program, where one exists
   machines/            every compiled or assembled machine for the problem
@@ -130,6 +142,9 @@ src/bb/                tooling (pip install -e .)
   repo.py              paths and problem.yaml loader
 tools/
   hand.py              hand-built two-symbol machines around the Goldbach primality gadget
+  hand_next.py         Lemoine 29 candidate (standalone copy of the hand.py helpers)
+  hand_next_primes.py  Legendre 26 / Oppermann 28 candidates and the identification + boot search
+  deadrows.py          generic search for identifiable half-read states in a stored table
   boot_search.py       half-merges and blank-tape boots for the hand machines (free rows, seeded targets)
   tmrun/tmrun.rs       native .tm simulator (Rust); built on first use by bb.native
   tmbuilder-nested-label.patch   one-line fix to the pinned TMBuilder (see References / Code)

@@ -10,6 +10,17 @@ notes: >
   Oppermann implies Legendre (29 states here as well) and Brocard's conjecture on primes between
   consecutive prime squares.
 placements:
+  - id: hand-28
+    states: 28
+    symbols: 2
+    method: hand
+    status: tested
+    date: 2026-09
+    source: hand_oppermann_next.py
+    machine: machines/oppermann_next28.tm
+    note: >
+      The verified 29-state table with g1 and g9 identified and a new boot; no step of the steady-state run changes. From candidate 4 on, g1 is read only on 1 (its 0-row tests a block of length 1) and g9 only on 0 (its 1-row is Tm25's unused row, the 29's boot row). Boot: start g18 with g0/0 = 0 L g5 (the 29's own row) and g2/0 = 0 L H3, 57 steps from the blank tape with no stray test. Evidence (tests/test_primes_next.py, tools/hand_next_primes.py): row-by-row equality with the 29 under the renaming; the blank walk equals the quarter-square reference walk from candidate 4 through 277; seeded prime-free intervals halt, intervals with a prime run to the fill; no halt in 10¹⁰ native steps. A 27-state design (H5 turning through g2, making H5 equal to g19) exists but no blank-tape boot for it was found within 6000 steps from any start. Not Lean-verified: the Oppermann29 proof needs renamed indices and a new boot certificate.
+    budget: 2000000000
   - id: hand-29
     states: 29
     symbols: 2

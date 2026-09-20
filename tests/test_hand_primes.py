@@ -23,7 +23,8 @@ def load_reference(problem):
 
 
 def machine(problem):
-    placement = load_problem(problem).best()
+    """The Lean-verified placement (smaller tested candidates may exist alongside it)."""
+    placement = min((p for p in load_problem(problem).placements if p.status == "verified" and p.method == "hand"), key=lambda p: p.states)
     return NqlMachine.load(str(ROOT_PATH / "problems" / problem / placement.machine)), placement
 
 
@@ -110,7 +111,7 @@ def test_generator_reproduces_stored_table(problem, tmp_path):
         sys.path.pop(0)
     M, start = hand.build(problem)
     out = tmp_path / "m.tm"
-    assert hand.emit(M, start, out) == load_problem(problem).best().states
+    assert hand.emit(M, start, out) == machine(problem)[1].states
     m, placement = machine(problem)
     assert NqlMachine.load(str(out)) == m
     # the gadget rows are those of Tm25 except the exits and the two free rows

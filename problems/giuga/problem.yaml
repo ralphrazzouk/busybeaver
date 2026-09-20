@@ -6,6 +6,17 @@ statement: >
 notes: >
   The correct divisor criterion is squarefree n with p | (n/p - 1) AND (p-1) | (n-1) for every prime divisor p. Given p | n, the latter is equivalent to (p-1) | (n/p - 1). The first condition itself forces squarefreeness. Ordinary Giuga numbers alone are not counterexamples: 30 satisfies the first condition but fails the second, and its power-sum residue is 15, not 29. The unchanged hand-83 table is formally verified for the full conventional power-sum conjecture by BBRank.Giuga83.halts_iff_not_giuga in lean/BBRank/Giuga83/Statement.lean, using the proved arithmetic equivalence in lean/BBRank/Giuga/Arithmetic.lean. The preserved tme-187 predecessor remains tested, not verified.
 placements:
+  - id: hand-82
+    states: 82
+    symbols: 2
+    method: hand
+    status: tested
+    date: 2026-09
+    source: hand_giuga_next.py
+    machine: machines/giuga_next82.tm
+    note: >
+      The verified 83-state table with g9 and g1 identified: in every reachable configuration g1 is read only on 1 (its 0-row tests a block of length 1, but the smallest divisor the gadget sees is 2) and g9 only on 0 (its 1-row is Tm25's unused row, the 83's boot row). The merged state carries g9's 0-row and g1's 1-row; every other transition is the 83's, so the 82 runs step for step with the 83 under the renaming. New boot: g0/0 = 1 R REJ_ERASE joins the 83's blank-tape run within 8 steps (tests/test_giuga_next.py checks 300000 lockstep steps). Diagnostic variants halt at n = 2 in 138 steps (primes admitted) and n = 30 in 362864 steps (Korselt omitted) with the witness decoded from the tape; no halt in 2·10⁹ native steps. Not Lean-verified: the Giuga83 proof does not transfer automatically because the gadget lemmas are stated on the 83's state indices and the boot certificate is new; porting is mechanical (rename, re-certify the boot).
+    budget: 2000000000
   - id: hand-83
     states: 83
     symbols: 2

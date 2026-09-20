@@ -1,6 +1,6 @@
 """Regressions for the 82-state Giuga table: the verified 83 with `g9`/`g1` identified and a new boot.
 
-The 82 is a candidate (tested, not verified). Its evidence is that, after its boot, it runs in lockstep with the Lean-verified 83 under the renaming g1 -> g9, plus the diagnostic halting variants and a long native nonhalt run.
+The 82 has its own Lean proof (lean/BBRank/Giuga82). Its finite evidence is that, after its boot, it runs in lockstep with the 83 under the renaming g1 -> g9, plus the diagnostic halting variants and a long native nonhalt run.
 """
 import importlib.util
 import os
@@ -89,12 +89,12 @@ def test_diagnostic_variants_halt_with_decoded_witness(kwargs, witness, steps):
     assert ring - 2 - left == witness
 
 
-def test_metadata_registers_82_as_tested_next_to_the_verified_83():
+def test_metadata_registers_82_as_verified_next_to_the_83():
     problem = load_problem("giuga")
     by_id = {p.id: p for p in problem.placements}
-    assert by_id["hand-83"].status == "verified" and by_id["hand-82"].status == "tested"
+    assert by_id["hand-83"].status == "verified" and by_id["hand-82"].status == "verified"
     assert by_id["hand-82"].machine == "machines/giuga_next82.tm"
-    assert problem.best().id == "hand-82"
+    assert problem.best().id == "hand-82" and problem.best_verified().id == "hand-82"
 
 
 NATIVE = Path(ROOT) / "tools" / "tmrun" / ("tmrun.exe" if os.name == "nt" else "tmrun")

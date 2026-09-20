@@ -4,6 +4,10 @@ No composite `n >= 2` satisfies `sum(a^(n-1), a=1..n-1) == -1 (mod n)`. Primes s
 
 ## Result — 2026-09-16
 
+**Current smallest verified two-symbol placement: 82 states.** [hand_giuga_next.py](hand_giuga_next.py) generates [machines/giuga_next82.tm](machines/giuga_next82.tm): the 83-state table below with `g1 → g9` (in every reachable configuration `g1` is read only on 1, since the smallest divisor the primality core sees is 2, and `g9` only on 0) and the boot row `g0/0 = 1 R REJ_ERASE`, which joins the 83's blank run within 8 steps; the first clean divisor entry is at step 29. The proof `BBRank.Giuga82.halts_iff_not_giuga` in [lean/BBRank/Giuga82/Statement.lean](../../lean/BBRank/Giuga82/Statement.lean) is the Giuga83 development renumbered, with `composite_run` for blocks of length at least 2 and the arithmetic imported unchanged. Tests `tests/test_giuga_next.py`, `tests/test_giuga82_lean_table.py`.
+
+### Predecessor
+
 **Verified two-symbol blank-tape machine: 83 states**, built independently by [hand_giuga.py](hand_giuga.py) into [machines/giuga_hand.tm](machines/giuga_hand.tm). The verified table is unchanged from the tested construction. It removes **104 states (55.6%)** from the preserved 187-state compiled predecessor and meets the requested `<=93` target. The source also exposes the 93-state design before its explicit transition-sharing reductions.
 
 The hand machine divides by descending candidate divisors, invokes the embedded 18-state primality gadget only on divisors, and checks **both** `p | (n/p - 1)` and `(p-1) | (n/p - 1)` for every prime divisor. The first condition forces squarefreeness; the second is equivalent to `(p-1) | (n-1)`. Prime `n` is explicitly rejected. Ordinary Giuga numbers are insufficient: **30 passes their condition but fails Korselt and has power-sum residue 15, not 29**.

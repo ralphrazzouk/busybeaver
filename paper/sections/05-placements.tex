@@ -1,7 +1,7 @@
 \section{Placements}
 \label{sec:placements}
 
-This paper reports thirteen two-symbol machines. Nine hand-built machines have verified blank-tape halting equivalences: Legendre's conjecture at $29$ states, Oppermann's conjecture at $29$, no odd perfect number at $29$, Lemoine's conjecture at $31$, weak Collatz at $43$, Brocard's problem at $51$, Markov uniqueness at $65$, Zaremba's conjecture at $76$, and Giuga's conjecture at $83$. Four compiled searches remain tested candidates: Lehmer's totient problem at $129$, Fermat's Last Theorem at $167$, the perfect cuboid problem at $192$, and the Erd\H{o}s--Straus conjecture at $198$. All counts include initialization and every control state, with halting represented by an undefined transition rather than an additional state.
+This paper reports thirteen two-symbol machines. Nine hand-built machines have verified blank-tape halting equivalences: Legendre's conjecture at $26$ states, Oppermann's conjecture at $28$, no odd perfect number at $29$, Lemoine's conjecture at $29$, weak Collatz at $43$, Brocard's problem at $51$, Markov uniqueness at $65$, Zaremba's conjecture at $76$, and Giuga's conjecture at $82$. Four compiled searches remain tested candidates: Lehmer's totient problem at $129$, Fermat's Last Theorem at $167$, the perfect cuboid problem at $192$, and the Erd\H{o}s--Straus conjecture at $198$. All counts include initialization and every control state, with halting represented by an undefined transition rather than an additional state.
 
 \subsection{Hand-built tape designs}
 \label{sec:hand-design}
@@ -16,13 +16,13 @@ The nine verified machines implement their searches directly on the tape. Unary 
 \hline
 \rowcolor{black!18}\textbf{Problem} & \textbf{States} & \textbf{Tape-level design} & \textbf{Status} \\
 \hline
-Legendre's conjecture & 29 & Primality core with interval separators & \st{verified} \\
+Legendre's conjecture & 26 & Primality core with interval separators & \st{verified} \\
 \hline
-Oppermann's conjecture & 29 & Legendre's core; half-rate copy over quarter-square intervals & \st{verified} \\
+Oppermann's conjecture & 28 & Legendre's core; half-rate copy over quarter-square intervals & \st{verified} \\
 \hline
 No odd perfect number & 29 & Odd-divisor ring with a persistent capacity marker & \st{verified} \\
 \hline
-Lemoine's conjecture & 31 & One primality core testing two blocks; exits read which & \st{verified} \\
+Lemoine's conjecture & 29 & One primality core testing two blocks; exit reads which; inverse-failure update & \st{verified} \\
 \hline
 Weak Collatz conjecture & 43 & Persistent countdown; $n-1$ comparisons per round & \st{verified} \\
 \hline
@@ -32,14 +32,14 @@ Markov uniqueness conjecture & 65 & Gap-equation search; halt on a second unorde
 \hline
 Zaremba's conjecture & 76 & Mirrored Euclid on two work blocks; shared quota reset & \st{verified} \\
 \hline
-Giuga's conjecture & 83 & Unary quotient and pointer ring; two modular passes & \st{verified} \\
+Giuga's conjecture & 82 & Unary quotient and pointer ring; two modular passes & \st{verified} \\
 \hline
 \end{tabular}
 \caption{The nine current hand-built two-symbol placements. Each has a machine-checked blank-tape halting equivalence for its concrete transition table.}
 \label{tab:hand-placements}
 \end{table}
 
-Legendre's primality core is adapted from an anonymous construction reduced and verified by Leng Yijun; source attribution, revisions, modification notices, and licensing are recorded in the artifact's \path{licenses/README.md}. The local proof establishes the behavior of the modified table. Its interval separators avoid explicit squaring. Oppermann reuses Legendre's table with one change in the copy loop: the open intervals between consecutive quarter-squares $\lfloor k^2/4\rfloor$ are exactly the half-intervals $(n^2-n,n^2)$ and $(n^2,n^2+n)$, and their candidate counts grow by one every second interval, so the copy appends one cell per two cells of the interval counter instead of two per cell. Lemoine tests both blocks of $1^p\,0\,1^q$ with a single copy of the core; the cell beyond each exit records which block was tested, and the two failure paths merge into one separator move. The odd-perfect machine tests only odd candidates and odd proper divisors, subtracting each divisor from a saturating unary budget whose capacity marker survives exhaustion. Weak Collatz compares the first $n-1$ shortcut iterates from each fresh $n\geq3$ and evaluates one further, uncompared guard step. Brocard restores both square-test pointers before multiplying the factorial block for the next round. Markov searches a gap equation and records unordered solutions, halting on the second hit at one maximum. Zaremba stores a candidate pair $(d-b,b)$, copies both blocks to a workspace with one travelling-hole loop, and runs the Euclidean algorithm as two mirrored subtraction sweeps on the two shrinking work blocks; a five-cell quota bounds each nonfinal quotient, both sweeps share one quota-allocation chain distinguished by two temporary geometric markers, failure moves the input separator from $(a,b)=(d-b,b)$ to $(a-1,b+1)$ and halts when $a$ is exhausted, and success rebuilds $(d,1)$ for the next denominator. Giuga replaces modular exponentiation by the prime-divisor conditions $p\mid n/p-1$ and $(p-1)\mid n/p-1$, testing them with a unary quotient block and two pointer-ring passes. The arithmetic equivalence and the unchanged $83$-state table are both verified; the ordinary Giuga number $30$ passes the first condition but fails the second. \Cref{app:problems} gives the algorithms and proof paths.
+Legendre's primality core is adapted from an anonymous construction reduced and verified by Leng Yijun; source attribution, revisions, modification notices, and licensing are recorded in the artifact's \path{licenses/README.md}. The local proof establishes the behavior of the modified table. Its interval separators avoid explicit squaring. Oppermann reuses Legendre's table with one change in the copy loop: the open intervals between consecutive quarter-squares $\lfloor k^2/4\rfloor$ are exactly the half-intervals $(n^2-n,n^2)$ and $(n^2,n^2+n)$, and their candidate counts grow by one every second interval, so the copy appends one cell per two cells of the interval counter instead of two per cell. Lemoine tests both blocks of $1^p\,0\,1^q$ with a single copy of the core and no separate prime-exit state: the prime exit steps into the core's entry state, whose $1$-row starts the test of $q$ and whose $0$-row, read on the blank beyond $q$, starts the round update; the two composite exits merge into one separator move. That update iterates the inverse of the failure action, $(p,q)\mapsto(p+2,q-1)$, until $q$ is exhausted, then adds two cells and lets the composite path set $q=2$. Legendre, Oppermann, and Giuga also share states between routines: whenever one state is read only on $0$ and another only on $1$ in every reachable configuration, the two are a single state, and the rows freed this way serve the blank-tape boot. In the primality core the rows that test a block of length $1$, and for Legendre also length $2$, are never read once the search has passed the candidate $3$, or, in Giuga, because the smallest divisor the core sees is $2$, so the states carrying them absorb rows the core never reads on the other symbol; Legendre merges two such pairs and one pair of states whose rows then coincide, Oppermann and Giuga one pair each. The odd-perfect machine tests only odd candidates and odd proper divisors, subtracting each divisor from a saturating unary budget whose capacity marker survives exhaustion. Weak Collatz compares the first $n-1$ shortcut iterates from each fresh $n\geq3$ and evaluates one further, uncompared guard step. Brocard restores both square-test pointers before multiplying the factorial block for the next round. Markov searches a gap equation and records unordered solutions, halting on the second hit at one maximum. Zaremba stores a candidate pair $(d-b,b)$, copies both blocks to a workspace with one travelling-hole loop, and runs the Euclidean algorithm as two mirrored subtraction sweeps on the two shrinking work blocks; a five-cell quota bounds each nonfinal quotient, both sweeps share one quota-allocation chain distinguished by two temporary geometric markers, failure moves the input separator from $(a,b)=(d-b,b)$ to $(a-1,b+1)$ and halts when $a$ is exhausted, and success rebuilds $(d,1)$ for the next denominator. Giuga replaces modular exponentiation by the prime-divisor conditions $p\mid n/p-1$ and $(p-1)\mid n/p-1$, testing them with a unary quotient block and two pointer-ring passes. The arithmetic equivalence and the $82$-state table are both verified; the ordinary Giuga number $30$ passes the first condition but fails the second. \Cref{app:problems} gives the algorithms and proof paths.
 
 \subsection{Assurance levels}
 \label{sec:assurance}
@@ -105,34 +105,6 @@ Erd\H{o}s--Straus ($198$) & Probes end rounds $2,3$ with $D=0$; suppressing solu
 
 The placement records in \path{problems/*/problem.yaml} identify the exact sources, tables, budgets, and observations summarized here. A probe's halt establishes that the instrumented execution reached that point, not an unbounded correctness result. The distinction between these finite checks and a halting-equivalence proof is essential to the status of the four candidates.
 
-\subsection{Smaller tested candidates}
-\label{sec:candidates}
-
-Four hand-built tables smaller than the verified ones exist as \st{tested} candidates. Three are the verified tables with states identified: whenever one state is read only on $0$ and another only on $1$ in every reachable configuration, they can be a single state, and the freed rows serve a new blank-tape boot. In the primality core, the rows that test blocks of length $1$ and $2$ are never read once the search has passed the candidate $3$, so the states carrying them can absorb the core's unused row and, for Legendre, the second-append state and a duplicate row. After their boots these machines run step for step with the verified tables under the renaming. The fourth, for Lemoine, removes the separate prime-exit state (the exit steps into the core's entry state, whose two rows read the next block or the blank) and replaces the double copy by iterating the inverse of the failure action until the second block is exhausted. None has a Lean proof yet; the identifications transfer the existing proofs mechanically once the unread rows are established and the boots re-certified, while the Lemoine redesign needs new lemmas for its two changed routines.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|l|r|r|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.7cm}|}
-\hline
-\rowcolor{black!18}\textbf{Problem} & \textbf{States} & \textbf{Verified} & \textbf{Change} & \textbf{Finite evidence} \\
-\hline
-Legendre's conjecture & 26 & 29 & Three identifications; $64$-step boot testing the prime $3$ on the way & Walk equals the verified machine's from candidate $4$ through $331$; $10^{10}$ transitions without halting \\
-\hline
-Oppermann's conjecture & 28 & 29 & One identification; $57$-step boot & Walk equals the reference through $277$; $10^{10}$ transitions \\
-\hline
-Lemoine's conjecture & 29 & 31 & Exit into the core's entry; inverse-failure update & Tested blocks equal the reference order through $n=163$; $2\cdot10^9$ transitions \\
-\hline
-Giuga's conjecture & 82 & 83 & One identification; boot joins within $8$ steps & Lockstep with the verified table for $3\cdot10^5$ transitions; diagnostic halts at $2$ and $30$; $2\cdot10^9$ transitions \\
-\hline
-\end{tabular}
-\caption{Tested candidates below the verified counts. Each is a \st{tested} placement in the artifact next to its verified predecessor; the verified tables remain the reported results until these proofs are ported.}
-\label{tab:candidates}
-\end{table}
-
-The Zaremba table admits no such identification: only one of its states is read on a single symbol, and it has no partner. Reducing it further requires a structural change.
-
 \subsection{The ladder}
 
 \begin{table}[htbp]
@@ -145,13 +117,13 @@ The Zaremba table admits no such identification: only one of its states is read 
 \hline
 15 & Erd\H{o}s' conjecture on powers of $2$ & St\'erin and Woods \cite{SterinWoods2021} & \st{proved} \\
 \hline
-29 & Legendre's conjecture & this paper, hand-built & \st{verified} \\
+26 & Legendre's conjecture & this paper, hand-built & \st{verified} \\
 \hline
-29 & Oppermann's conjecture & this paper, hand-built & \st{verified} \\
+28 & Oppermann's conjecture & this paper, hand-built & \st{verified} \\
 \hline
 29 & No odd perfect number & this paper, hand-built & \st{verified} \\
 \hline
-31 & Lemoine's conjecture & this paper, hand-built & \st{verified} \\
+29 & Lemoine's conjecture & this paper, hand-built & \st{verified} \\
 \hline
 43 & Weak Collatz conjecture & this paper, hand-built & \st{verified} \\
 \hline
@@ -161,7 +133,7 @@ The Zaremba table admits no such identification: only one of its states is read 
 \hline
 76 & Zaremba's conjecture & this paper, hand-built & \st{verified} \\
 \hline
-83 & Giuga's conjecture & this paper, hand-built & \st{verified} \\
+82 & Giuga's conjecture & this paper, hand-built & \st{verified} \\
 \hline
 129 & Lehmer's totient problem & this paper, compiled & \st{tested} \\
 \hline

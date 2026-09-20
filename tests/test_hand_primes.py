@@ -22,9 +22,12 @@ def load_reference(problem):
     return module
 
 
+PLACEMENT_IDS = {"oppermann": "hand-29", "lemoine": "hand-31"}
+
+
 def machine(problem):
-    """The Lean-verified placement (smaller tested candidates may exist alongside it)."""
-    placement = min((p for p in load_problem(problem).placements if p.status == "verified" and p.method == "hand"), key=lambda p: p.states)
+    """The tools/hand.py tables these regressions were written for (smaller verified successors exist alongside them)."""
+    placement = {p.id: p for p in load_problem(problem).placements}[PLACEMENT_IDS[problem]]
     return NqlMachine.load(str(ROOT_PATH / "problems" / problem / placement.machine)), placement
 
 

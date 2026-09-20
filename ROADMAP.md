@@ -6,14 +6,14 @@ The working list of placements: done, in progress, planned, and rejected, with t
 
 | Problem | Π₁ form | States | Status | Next step |
 |---|---|---:|---|---|
-| Legendre | prime in $(n^2,(n+1)^2)$ | 29 | verified | **26 tested** (`legendre_next26.tm`): three half-read identifications; port the Legendre29 proof (rename + new boot certificate) |
-| Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 29 | verified | **28 tested** (`oppermann_next28.tm`): `g1`→`g9`; a 27-state design exists but no boot within 6000 steps |
+| Legendre | prime in $(n^2,(n+1)^2)$ | 26 | verified | only `g0/0` unread; a 25 needs a structural change |
+| Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 28 | verified | a 27-state design exists (`--turn-via-g2`) but no blank-tape boot within 6000 steps |
 | No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | run `tools/deadrows.py` on it |
-| Lemoine | odd $n>5$ is $p+2q$ | 31 | verified | **29 tested** (`lemoine_next29.tm`): PR exit removed, NEXT by inverse failure action; both 28-state merges have no boot |
+| Lemoine | odd $n>5$ is $p+2q$ | 29 | verified | both 28-state merges have no free row and no boot join within 20000 steps |
 | Weak Collatz | no $3x+1$ cycle but $1,4,2$ | 43 | verified | — |
 | Brocard | $n!+1=m^2$ only for $n\le 7$ | 51 | verified | — |
 | Markov uniqueness | one triple per maximum | 65 | verified | — |
-| Giuga | no composite $n$ with $\sum_{i=1}^{n-1} i^{n-1}\equiv -1 \pmod n$ | 83 | verified (hand) | **82 tested** (`giuga_next82.tm`): `g1`→`g9`; port the Giuga83 proof |
+| Giuga | no composite $n$ with $\sum_{i=1}^{n-1} i^{n-1}\equiv -1 \pmod n$ | 82 | verified (hand) | no half-read pair left; structural ideas below |
 | Zaremba (bound 5) | every $d$ has a coprime $b<d$ with bounded partial quotients in either finite expansion | 76 | verified (hand) | no half-read identification left (only `ResetRSeparator`); structural ideas below |
 | Lehmer totient | $\varphi(n)\mid n-1 \Rightarrow n$ prime | 129 | tested | hand-built with the odd-perfect divisor ring; promote to verified |
 | Fermat (resolved baseline) | $a^n+b^n\neq c^n$, $n\ge 3$ | 167 | tested | Beal variant (below) is the open problem |
@@ -22,7 +22,7 @@ The working list of placements: done, in progress, planned, and rejected, with t
 
 ## Half-read identification
 
-A state read only on 0 and a state read only on 1, in every reachable configuration, can be one state; the freed rows serve a new blank-tape boot found by DFS. `tools/deadrows.py` reports the half-read states of any stored table from a warm run (the rare paths must be exercised too: seed them). Results on the verified tables: Legendre 29 → 26, Oppermann 29 → 28, Giuga 83 → 82 (all tested candidates, run in lockstep with the verified machine after the boot); Zaremba 76 has only `ResetRSeparator` half-read and no partner. The Lean ports are mechanical: the same lemmas on renamed indices plus a new `Boot` certificate, and for the gadget an argument that the identified rows are unread (the smallest block the gadget ever tests is 3 for Legendre/Oppermann and 2 for Giuga).
+A state read only on 0 and a state read only on 1, in every reachable configuration, can be one state; the freed rows serve a new blank-tape boot found by DFS. `tools/deadrows.py` reports the half-read states of any stored table from a warm run (the rare paths must be exercised too: seed them). Results on the verified tables: Legendre 29 → 26, Oppermann 29 → 28, Giuga 83 → 82, all now verified (`lean/BBRank/Legendre26`, `Oppermann28`, `Giuga82`: the predecessors' developments on renamed indices, the small-$n$ cases of `prime_run`/`composite_run` restricted to the blocks the core still tests, new boot certificates); Zaremba 76 has only `ResetRSeparator` half-read and no partner. Lemoine 29 (`lean/BBRank/Lemoine29`) is a redesign rather than an identification: exit into `g0`, inverse-failure update proved by induction on $q$.
 
 Structural ideas still open for Zaremba: avoid the ~13-state copy by working destructively on the input and reconstructing $(d,b)$; encode the L/R kernel role on the tape so one kernel serves both directions; merge the Fail/Success cleanup chains with a tape bit; drop the three Boot states by entering an existing chain on the blank tape. Two agents attempting these ran out of context or hit API errors before producing a table; the attempt is unfinished, not refuted.
 
@@ -30,7 +30,7 @@ Structural ideas still open for Zaremba: avoid the ~13-state copy by working des
 
 | Problem | Compiler output | Hand-built | Reduction | Status |
 |---|---:|---:|---:|---|
-| Giuga | 187 | 83 | 55.6% | verified (`lean/BBRank/Giuga83`) |
+| Giuga | 187 | 82 | 56.1% | verified (`lean/BBRank/Giuga82`, via the 83) |
 | Zaremba | 153 | 76 | 50.3% | verified (`lean/BBRank/Zaremba76`) |
 
 The compiler programs and tables remain in the artifact as `tme-*` placements. The Lean proofs are about the packed hand tables exactly as stored; finite transition certificates and observed runs are regression evidence, not premises.

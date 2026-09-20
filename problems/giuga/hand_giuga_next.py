@@ -1,6 +1,6 @@
 """Giuga in 82 states: the verified 83-state table with `g9` and `g1` identified.
 
-In the 83-state machine (`hand_giuga.py`), `g1` is read only on 1 and `g9` only on 0 in every reachable configuration: `g1/0` is the gadget's test of a block of length 1, but the smallest divisor the gadget ever sees is 2 (divisor 1 is the halt endpoint, tested by `DIV_ZERO`), and `g9/1` is Tm25's unused row (the 83's boot row, unused in steady state). The merged state `g9` carries `g9`'s 0-row and `g1`'s 1-row; every other step is identical to the 83's. The boot is new: `g0/0 = 1 R REJ_ERASE` writes a 1 and falls into the rejection cleanup, which after 205 steps reaches a configuration of the 83's own blank-tape run (state and tape identical under the renaming), from which the two machines coincide.
+In the 83-state machine (`hand_giuga.py`), `g1` is read only on 1 and `g9` only on 0 in every reachable configuration: `g1/0` is the gadget's test of a block of length 1, but the smallest divisor the gadget ever sees is 2 (divisor 1 is the halt endpoint, tested by `DIV_ZERO`), and `g9/1` is Tm25's unused row (the 83's boot row, unused in steady state). The merged state `g9` carries `g9`'s 0-row and `g1`'s 1-row; every other step is identical to the 83's. The boot is new: `g0/0 = 1 R REJ_ERASE` writes a 1 and falls into the rejection cleanup, which within 8 steps reaches a configuration of the 83's own blank-tape run (state and tape identical under the renaming, shifted one cell left), from which the two machines coincide; the first clean divisor entry is at step 29.
 
     python problems/giuga/hand_giuga_next.py      # writes machines/giuga_next82.tm
 """
@@ -16,7 +16,7 @@ from bb.minimize import write_nql  # noqa: E402
 BASE = HERE / "machines" / "giuga_hand.tm"
 MERGE = ("g9", "g1")            # zero-only, one-only
 BOOT = ("g0", 0, (1, 1, "REJ_ERASE"))   # state, symbol, (write, dir, next)
-BOOT_STEPS = 205
+BOOT_JOIN_STEPS = 8
 
 
 def build(**variant) -> NqlMachine:

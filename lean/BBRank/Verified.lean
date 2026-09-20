@@ -21,6 +21,10 @@ import BBRank.Oppermann29.Halts
 import BBRank.Lemoine31.Halts
 import BBRank.Giuga83.Statement
 import BBRank.Zaremba76.ContinuedFraction
+import BBRank.Legendre26.Halts
+import BBRank.Oppermann28.Halts
+import BBRank.Lemoine29.Halts
+import BBRank.Giuga82.Statement
 
 /-!
 # Axiom checks for the verified two-symbol placements
@@ -165,6 +169,22 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 /-- info: 'BBRank.Zaremba76.halts_iff_not_zarembaCF' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Zaremba76.halts_iff_not_zarembaCF
+
+/-- info: 'BBRank.Legendre26.halts_iff_not_legendre' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Legendre26.halts_iff_not_legendre
+
+/-- info: 'BBRank.Oppermann28.halts_iff_not_oppermann' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Oppermann28.halts_iff_not_oppermann
+
+/-- info: 'BBRank.Lemoine29.halts_iff_not_lemoine' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Lemoine29.halts_iff_not_lemoine
+
+/-- info: 'BBRank.Giuga82.halts_iff_not_giuga' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Giuga82.halts_iff_not_giuga
 
 namespace BBRank.OddPerfect
 

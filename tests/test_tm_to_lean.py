@@ -33,6 +33,10 @@ VERIFIED = [
     ("lemoine", "Lemoine31", "lemoine_hand31.tm", "Lemoine31", 31),
     ("giuga", "Giuga83", "giuga_hand.tm", "Giuga83", 83),
     ("zaremba", "Zaremba76", "zaremba_hand.tm", "Zaremba76", 76),
+    ("legendre", "Legendre26", "legendre_next26.tm", "Legendre26", 26),
+    ("oppermann", "Oppermann28", "oppermann_next28.tm", "Oppermann28", 28),
+    ("lemoine", "Lemoine29", "lemoine_next29.tm", "Lemoine29", 29),
+    ("giuga", "Giuga82", "giuga_next82.tm", "Giuga82", 82),
 ]
 
 
@@ -53,13 +57,13 @@ def test_verified_two_symbol_placements_are_all_covered():
     assert actual == {(problem, states) for problem, _, _, _, states in VERIFIED}
 
 
-@pytest.mark.parametrize("problem,namespace,machine_file,lean_dir,states", VERIFIED, ids=["Markov156", "Markov140", "Markov65", "Brocard114", "Brocard98", "Legendre129", "Legendre97", "OddPerfect121", "OddPerfect116", "OddPerfect96", "WeakCollatz101", "Legendre29", "OddPerfect43", "OddPerfect34", "OddPerfect30", "OddPerfect29", "Brocard51", "WeakCollatz51", "WeakCollatz43", "Oppermann29", "Lemoine31", "Giuga83", "Zaremba76"])
+@pytest.mark.parametrize("problem,namespace,machine_file,lean_dir,states", VERIFIED, ids=["Markov156", "Markov140", "Markov65", "Brocard114", "Brocard98", "Legendre129", "Legendre97", "OddPerfect121", "OddPerfect116", "OddPerfect96", "WeakCollatz101", "Legendre29", "OddPerfect43", "OddPerfect34", "OddPerfect30", "OddPerfect29", "Brocard51", "WeakCollatz51", "WeakCollatz43", "Oppermann29", "Lemoine31", "Giuga83", "Zaremba76", "Legendre26", "Oppermann28", "Lemoine29", "Giuga82"])
 def test_verified_lean_tables_match_committed_machines_exactly(problem, namespace, machine_file, lean_dir, states):
     path = Path(ROOT) / "problems" / problem / "machines" / machine_file
     machine = NqlMachine.load(str(path))
     committed = (Path(ROOT) / "lean/BBRank" / lean_dir / f"Machine{states}.lean").read_text(encoding="utf-8")
     generated = to_lean(str(path), f"M{states}", multi=True, ns=f"BBRank.{namespace}")
-    if namespace in ("Giuga83", "Zaremba76"):
+    if namespace in ("Giuga83", "Zaremba76", "Giuga82"):
         # Its local generator adds a stateNames_size theorem and a HALT-convention notice.
         # Compare all table data with the shared independent generator, not those wrappers.
         assert _raw_table(generated) == _raw_table(committed)

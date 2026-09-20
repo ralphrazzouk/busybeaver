@@ -6,7 +6,7 @@ $$
 T \vdash \text{Halts}(M) \leftrightarrow \neg A.
 $$
 
-The two-symbol machines reported in the paper have complete Lean 4 blank-tape halting-equivalence proofs: **Legendre 29, Oppermann 29, odd perfect 29, Lemoine 31, weak Collatz 43, Brocard 51, Markov 65, Zaremba 76, and Giuga 83**. These are verified upper bounds, not minimality claims. Four TMBuilder searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates. Giuga and Zaremba began as compiler outputs (187 and 153 states), which remain in the artifact. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
+The two-symbol machines reported in the paper have complete Lean 4 blank-tape halting-equivalence proofs: **Legendre 26, Oppermann 28, odd perfect 29, Lemoine 29, weak Collatz 43, Brocard 51, Markov 65, Zaremba 76, and Giuga 82**. These are verified upper bounds, not minimality claims. Four TMBuilder searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates. Giuga and Zaremba began as compiler outputs (187 and 153 states), which remain in the artifact. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
 
 The paper sources and PDF are under `paper/`. Run `python -m bb.ladder` to generate `LADDER.md` from the placement metadata. Ideas, designs in progress, and the queue of candidate problems are tracked in `ROADMAP.md`.
 
@@ -40,28 +40,19 @@ Hand-built two-symbol machines with complete Lean proofs of their blank-tape hal
 
 | Problem | States | Lean proof |
 |---|---:|---|
-| Legendre | 29 | `lean/BBRank/Legendre29/Halts.lean` |
+| Legendre | 26 | `lean/BBRank/Legendre26/Halts.lean` |
+| Oppermann | 28 | `lean/BBRank/Oppermann28/Halts.lean` |
 | No odd perfect number | 29 | `lean/BBRank/OddPerfect29/Halts.lean` |
-| Oppermann | 29 | `lean/BBRank/Oppermann29/Halts.lean` |
-| Lemoine (every odd $n > 5$ is $p + 2q$) | 31 | `lean/BBRank/Lemoine31/Halts.lean` |
+| Lemoine (every odd $n > 5$ is $p + 2q$) | 29 | `lean/BBRank/Lemoine29/Halts.lean` |
 | Weak Collatz | 43 | `lean/BBRank/WeakCollatz43/Halts.lean` |
 | Brocard | 51 | `lean/BBRank/Brocard51/Main.lean` |
 | Markov uniqueness | 65 | `lean/BBRank/Markov65/Halts.lean` |
 | Zaremba (bound 5) | 76 | `lean/BBRank/Zaremba76/ContinuedFraction.lean` |
-| Giuga | 83 | `lean/BBRank/Giuga83/Statement.lean` |
+| Giuga | 82 | `lean/BBRank/Giuga82/Statement.lean` |
 
-Earlier implementations and diagnostic countertraces are retained in the artifact for reproducibility; the paper's placement tables report the verified machines.
+Earlier implementations and diagnostic countertraces are retained in the artifact for reproducibility; the paper's placement tables report the smallest verified machine per problem.
 
-Four smaller hand machines are **tested candidates** awaiting their Lean ports. Three are the verified tables with states identified whose rows are never both read in any reachable configuration (a state read only on 0 merged with one read only on 1, the freed rows re-used for a new blank-tape boot), so from their boot on they run step for step with the verified machine; the fourth redesigns Lemoine's exit and next-$n$ update:
-
-| Problem | States | From | How | Evidence |
-|---|---:|---:|---|---|
-| Legendre | 26 | 29 | `g1`→`g9`, `g2`→`H6`, `H5`→`g19`; boot 64 steps | walk equals the 29's from candidate 4 through 331; $10^{10}$ native steps |
-| Oppermann | 28 | 29 | `g1`→`g9`; boot 57 steps | walk equals the reference through 277; $10^{10}$ native steps |
-| Lemoine | 29 | 31 | prime exit enters `g0` directly; NEXT iterates the inverse failure action (`Z1 Z2 U1 U2 V U3`) | tested blocks equal the reference order through $n = 163$; $2\cdot10^9$ native steps |
-| Giuga | 82 | 83 | `g1`→`g9`; boot joins within 8 steps | 3·10⁵-step lockstep with the 83; diagnostic halts at $n=2$, $30$; $2\cdot10^9$ native steps |
-
-Generators: `tools/hand_next_primes.py` (Legendre, Oppermann), `tools/hand_next.py` (Lemoine), `problems/giuga/hand_giuga_next.py`; tests in `tests/test_primes_next.py`, `tests/test_lemoine_next.py`, `tests/test_giuga_next.py`. Zaremba 76 admits no such identification (only one half-read state remains) and needs a structural redesign to shrink.
+Legendre 26, Oppermann 28 and Giuga 82 are the verified 29, 29 and 83 tables with states identified whose rows are never both read in any reachable configuration (a state read only on 0 merged with one read only on 1; in the primality core the tests of the blocks 1 and 2 are dead once the search has passed 3), the freed rows serving a new blank-tape boot; from the boot on they run step for step with their predecessors, and their proofs are the predecessors' on renamed indices with new boot certificates. Lemoine 29 removes the 31's prime-exit state (the exit steps into the core's entry, which reads the next block or the blank) and replaces the double copy by the iterated inverse of the failure action. Generators: `tools/hand_next_primes.py`, `tools/hand_next.py`, `problems/giuga/hand_giuga_next.py`; tests `tests/test_primes_next.py`, `tests/test_lemoine_next.py`, `tests/test_giuga_next.py`. `tools/deadrows.py` finds such identifications in any stored table; Zaremba 76 has none left and needs a structural redesign to shrink.
 
 Oppermann and Lemoine reuse the Legendre design's primality gadget. Oppermann is Legendre's machine with a half-rate copy: the quarter-square intervals $(\lfloor k^2/4\rfloor, \lfloor (k+1)^2/4\rfloor)$ are exactly the half-intervals $(n^2-n, n^2)$, $(n^2, n^2+n)$. Lemoine tests both blocks of $1^p\,0\,1^q$ with one gadget, reading which block was tested from the tape at the exits. Their blank-tape behaviour is also tested against reference implementations (`tests/test_hand_primes.py`, `python -m bb.check`).
 
@@ -123,7 +114,7 @@ problems/<name>/       one directory per problem
   reference.py         the search algorithm in Python, with self-checks
   <name>_tme.py        the TMBuilder register program; `--check` runs its rigs
   hand_<name>.py       regenerates a hand-built table (through tools/hand.py, or standalone as for giuga/zaremba)
-  hand_<name>_next.py  regenerates the smaller tested candidate, where one exists
+  hand_<name>_next.py  regenerates the current smaller table, where the problem has one
   DESIGN.md            tape layout and read-domain rationale for standalone hand builders
   <name>.nql           the earlier NQL program, where one exists
   machines/            every compiled or assembled machine for the problem
@@ -142,8 +133,8 @@ src/bb/                tooling (pip install -e .)
   repo.py              paths and problem.yaml loader
 tools/
   hand.py              hand-built two-symbol machines around the Goldbach primality gadget
-  hand_next.py         Lemoine 29 candidate (standalone copy of the hand.py helpers)
-  hand_next_primes.py  Legendre 26 / Oppermann 28 candidates and the identification + boot search
+  hand_next.py         Lemoine 29 (standalone copy of the hand.py helpers)
+  hand_next_primes.py  Legendre 26 / Oppermann 28 and the identification + boot search
   deadrows.py          generic search for identifiable half-read states in a stored table
   boot_search.py       half-merges and blank-tape boots for the hand machines (free rows, seeded targets)
   tmrun/tmrun.rs       native .tm simulator (Rust); built on first use by bb.native
@@ -168,10 +159,14 @@ lean/                  Lake project `bb_rank` over Mathlib
   BBRank/WeakCollatz/ verified 101-state refinement (shortcut map, steps = n; the completeness proof uses Mathlib's minimalPeriod)
   BBRank/Legendre/   verified 129-state refinement
   BBRank/Legendre29/ verified hand-built 29-state machine
+  BBRank/Legendre26/ verified 26-state machine (Legendre29 with three identified states)
   BBRank/Oppermann29/ verified hand-built 29-state machine (Legendre29 with a half-rate copy)
+  BBRank/Oppermann28/ verified 28-state machine (Oppermann29 with one identified state)
   BBRank/Lemoine31/  verified hand-built 31-state machine (one gadget, two blocks)
+  BBRank/Lemoine29/  verified 29-state machine (exit into the gadget entry, inverse-failure update)
   BBRank/Giuga/      power-sum and prime-divisor arithmetic equivalence
   BBRank/Giuga83/    verified 83-state table, both modular passes and full blank search
+  BBRank/Giuga82/    verified 82-state table (Giuga83 with one identified state)
   BBRank/Zaremba76/  verified 76-state table: mirrored Euclid kernels, shared quota reset, CF form
   BBRank/OddPerfect29/ verified coordinated-routing 29-state machine
   BBRank/OddPerfect30/ verified odd-only, copy-free hand-built 30-state predecessor
@@ -181,7 +176,7 @@ lean/                  Lake project `bb_rank` over Mathlib
   BBRank/Brocard50/ archived failed design and Lean-proved reachable bad reset
   BBRank/WeakCollatz43/ verified persistent-counter hand-built 43-state machine
   BBRank/WeakCollatz51/ verified hand-built 51-state predecessor
-  BBRank/Verified.lean the twenty-three two-symbol proofs and guarded axiom lists
+  BBRank/Verified.lean the twenty-seven two-symbol proofs and guarded axiom lists
 assets/graphs/         rendered state graphs
 resources/             third-party repositories, not committed (see References / Code)
 papers/                reference PDFs, not committed

@@ -39,7 +39,6 @@ def test_paper_lists_every_smaller_tested_candidate():
     text = (ROOT_PATH / "paper/sections/05-placements.tex").read_text(encoding="utf-8")
     verified_table = table_before_label(text, "tab:hand-placements")
     ladder = table_before_label(text, "tab:ladder")
-    candidates = table_before_label(text, "tab:candidates")
     labels = {"legendre": "Legendre's conjecture", "oppermann": "Oppermann's conjecture", "lemoine": "Lemoine's conjecture", "giuga": "Giuga's conjecture"}
     found = 0
     for p in all_problems():
@@ -50,10 +49,12 @@ def test_paper_lists_every_smaller_tested_candidate():
             if pl.status == "tested" and pl.symbols == 2 and pl.states < v.states:
                 found += 1
                 label = re.escape(labels[p.name])
+                candidates = table_before_label(text, "tab:candidates")
                 assert re.search(label + r"\s*&\s*" + str(pl.states) + r"\s*&\s*" + str(v.states) + r"\s*&", candidates), (p.name, pl.id)
                 assert not re.search(label + r"\s*&\s*" + str(pl.states) + r"\s*&", verified_table), (p.name, pl.id)
                 assert not re.search(str(pl.states) + r"\s*&\s*" + label + r"\s*&", ladder), (p.name, pl.id)
-    assert found == 4
+    if found == 0:
+        assert r"\label{tab:candidates}" not in text, "no smaller tested candidate exists; drop the candidates table"
 
 
 def test_current_hand_paths_in_problem_appendix_exist():

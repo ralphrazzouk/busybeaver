@@ -24,6 +24,8 @@ The working list of placements: done, in progress, planned, and rejected, with t
 
 A state read only on 0 and a state read only on 1, in every reachable configuration, can be one state; the freed rows serve a new blank-tape boot found by DFS. `tools/deadrows.py` reports the half-read states of any stored table from a warm run (the rare paths must be exercised too: seed them). Results on the verified tables: Legendre 29 → 26, Oppermann 29 → 28, Giuga 83 → 82, all now verified (`lean/BBRank/Legendre26`, `Oppermann28`, `Giuga82`: the predecessors' developments on renamed indices, the small-$n$ cases of `prime_run`/`composite_run` restricted to the blocks the core still tests, new boot certificates); Zaremba 76 has only `ResetRSeparator` half-read and no partner. Lemoine 29 (`lean/BBRank/Lemoine29`) is a redesign rather than an identification: exit into `g0`, inverse-failure update proved by induction on $q$.
 
+The remaining verified machines give nothing this way. Odd perfect 29 and weak Collatz 43 have no half-read pair at all. Brocard 51 and Markov 65 *appear* to have pairs in sampled runs, but the states involved (`ROUND_QSEP/1 → SEEK_HIT`, `PASS_GROW_BACK/1 → ROUND`; Brocard's `EX*`/`C*` chain) are the rare hit paths, exercised only by Markov triples and by $n = 4, 5, 7$, so the rows are live and the sampled report is a false positive. The method is sound only where the design guarantees a row is unread, as with the primality core's tests of the blocks 1 and 2.
+
 Structural ideas still open for Zaremba: avoid the ~13-state copy by working destructively on the input and reconstructing $(d,b)$; encode the L/R kernel role on the tape so one kernel serves both directions; merge the Fail/Success cleanup chains with a tape bit; drop the three Boot states by entering an existing chain on the blank tape. Two agents attempting these ran out of context or hit API errors before producing a table; the attempt is unfinished, not refuted.
 
 ## Hand-built replacements of compiled searches
@@ -71,7 +73,7 @@ Reproduce from `lean/` with `lake build BBRank.Giuga.ArithmeticCheck BBRank.Giug
 
 ### Divisor-ring family (OddPerfect 29 as template)
 
-- **Lehmer hand-built**: $\varphi(n)$ by counting coprimes with the ring; expected 50–60, would promote the existing tested 129.
+- **Lehmer hand-built**: $\varphi(n)\mid n-1$ is strictly stronger than Korselt's criterion (561 is Carmichael with $\varphi(561)=320\nmid 560$), so the Giuga-style prime-divisor machine cannot be reused: $\varphi$ must be computed. Tape-friendly route: the product formula as successive sieves, dropping every $p$-th cell of the survivor block for each prime $p\mid n$ (the block length is divisible by $p$ at each step), then dividing $n-1$ by $\varphi$ with the survivors as the ring and excluding primes by $\varphi = n-1$. A first draft ran into an unbounded-scan problem when the last prime is 2 (the ring is then empty and "skip zeros to reach $R$" has no bound); the layout must be fixed on paper before the next attempt. Expected 90–110 states, would promote the tested 129.
 - **Carmichael totient**: every $n$ has $m\ne n$ with $\varphi(m)=\varphi(n)$; the bound $m\le 2\varphi(n)^2$ makes it Π₁. Two nested totients; compiled first (estimate 150+), hand later.
 - **Kurepa**: $p\nmid 0!+1!+\dots+(p-1)!$ for odd primes $p$; factorials mod $p$ by ring addition, primality by the gadget.
 - **Erdős–Mollin–Walsh**: no three consecutive powerful numbers; per-prime exponent check on a ring.

@@ -8,14 +8,14 @@ The working list of placements: done, in progress, planned, and rejected, with t
 |---|---|---:|---|---|
 | Legendre | prime in $(n^2,(n+1)^2)$ | 26 | verified | only `g0/0` unread; a 25 needs a structural change |
 | Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 28 | verified | a 27-state design exists (`--turn-via-g2`) but no blank-tape boot within 6000 steps |
-| No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | run `tools/deadrows.py` on it |
+| No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | no half-read pair (`tools/deadrows.py`); needs a redesign to shrink |
 | Lemoine | odd $n>5$ is $p+2q$ | 29 | verified | both 28-state merges have no free row and no boot join within 20000 steps |
 | Weak Collatz | no $3x+1$ cycle but $1,4,2$ | 43 | verified | — |
 | Brocard | $n!+1=m^2$ only for $n\le 7$ | 51 | verified | — |
 | Markov uniqueness | one triple per maximum | 65 | verified | — |
 | Giuga | no composite $n$ with $\sum_{i=1}^{n-1} i^{n-1}\equiv -1 \pmod n$ | 82 | verified (hand) | no half-read pair left; structural ideas below |
 | Zaremba (bound 5) | every $d$ has a coprime $b<d$ with bounded partial quotients in either finite expansion | 76 | verified (hand) | no half-read identification left (only `ResetRSeparator`); structural ideas below |
-| Lehmer totient | $\varphi(n)\mid n-1 \Rightarrow n$ prime | 129 | tested | hand-built with the odd-perfect divisor ring; promote to verified |
+| Lehmer totient | $\varphi(n)\mid n-1 \Rightarrow n$ prime | 129 | tested | hand-built sieve design in progress (`problems/lehmer/hand_lehmer.py`), then promote to verified |
 | Fermat (resolved baseline) | $a^n+b^n\neq c^n$, $n\ge 3$ | 167 | tested | Beal variant (below) is the open problem |
 | Perfect cuboid | no integer box with all seven lengths integral | 192 | tested | actual-table proof |
 | Erdős–Straus | $4/n=1/x+1/y+1/z$ | 198 | tested | actual-table proof |

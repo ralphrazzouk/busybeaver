@@ -30,7 +30,7 @@ The join and the boot certificate were located by simulating the stored `.tm` fi
 
 ## Trust boundary
 
-`halts_iff_not_giuga` depends on `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool` only (see `Check.lean`). No `sorry`, no custom axioms. Native decisions are confined to the finite table certificates (`table_size`, `table_wf`, `machine_rows`, `halt_iff`) and the 29-step boot with its strict prefixes.
+`halts_iff_not_giuga` depends on `propext`, `Classical.choice`, and `Quot.sound` only (see `Check.lean`). No `sorry`, no custom axioms. The finite table certificates (`table_size`, `table_wf`, `machine_rows`, `halt_iff`) and the 29-step boot with its strict prefixes are decided by the kernel (`decide!`); `halt_iff` is decided on the explicit `rows` and transferred by `machine_rows`, which keeps it within the default heartbeat budget.
 
 ## Building and checking
 

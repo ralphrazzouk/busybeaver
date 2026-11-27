@@ -72,7 +72,7 @@ def decoded (q : Fin 51) (s : Fin 2) : Option (Fin 51 × Multi.Stmt 2) :=
   | 49, _ => some (1, ⟨.left, 0⟩)
   | _, 0 => some (31, ⟨.left, 1⟩) | _, _ => some (50, ⟨.left, 1⟩)
 
-theorem table_eq : ∀ q s, machine q s = decoded q s := by native_decide
+theorem table_eq : ∀ q s, machine q s = decoded q s := by decide!
 
 theorem stepR {q q' : Fin 51} {a w : Fin 2} (L R : Bits)
     (h : machine q a = some (q', ⟨.right, w⟩)) :

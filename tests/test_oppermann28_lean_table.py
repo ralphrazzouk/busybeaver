@@ -71,7 +71,7 @@ def test_oppermann28_macros_rows_match_stored_machine():
                 assert (t, d, w) == ("", "", "")
             else:
                 assert (int(t), d, int(w)) == (index[target], "left" if direction == "L" else "right", write)
-    assert "theorem machine_rows : ∀ q s, machine q s = rows q s := by native_decide" in text
+    assert "theorem machine_rows : ∀ q s, machine q s = rows q s := by decide!" in text
 
 
 def test_oppermann28_is_the_29_with_g1_merged_into_g9_plus_boot_rows():

@@ -20,14 +20,14 @@ def rawTable : String := "
 def table : Array (Option (ℕ × Multi.Stmt k)) :=
   ((rawTable.split Char.isWhitespace).filter (· ≠ "") |>.map (Multi.parseEntry k)).toArray
 
-theorem table_size : table.size = n * k := by native_decide
-theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by native_decide
+theorem table_size : table.size = n * k := by decide!
+theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by decide!
 
 def machine : Multi.Machine n k := Multi.ofTable n k table
 
 def stateNames : Array String :=
   ("Boot BootGap PrepareA PrepareB InitQ1 InitQ2 InitQ3 InitQ4 InitTurn InitBackQ InitBackMarked InitBackB InitBackA Copy CopyEnd CopyF0 CopyB0 CopyF1 CopyB1 CopyF2 CopyB2 CopyF3 CopyB3 CopyAppend CopyHole CopyDoneQ Lnext Lprefix Lerase Lcheck LreturnDividend LreturnDivisor Lfinish Lsplit LterminalSep LterminalCheck Rmark Rprefix Redge Rcheck RreturnDividend RreturnDivisor Rfinish Rsplit RterminalOne RterminalCheck FullLBackY FullLBackX FullLFindQ FullLCheckQ ReturnL EnterL FullRFindQ FullRCheckQ ReturnR EnterR ResetWalkX ResetFindQ ResetBackQ ResetRSeparator Lmark FailGoGap FailAcrossX FailAcrossY FailEraseY FailToEnd FailErase FailFindQ FailClearQ SuccessErase SuccessFindQ SuccessClearQ FailBackB NextCheck SuccessBackB SuccessEndB".splitOn " ").toArray
 
-theorem stateNames_size : stateNames.size = n := by native_decide
+theorem stateNames_size : stateNames.size = n := by decide!
 
 end BBRank.Zaremba76.M76

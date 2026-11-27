@@ -47,4 +47,4 @@ def test_lemoine29_lean_state_abbrevs_match_stored_order():
     for i, name in enumerate(names):
         abbrev = lean_name.get(name, name.upper() if name.startswith("g") else name)
         assert re.search(rf"abbrev {abbrev} : State := {i}\b", macros), (name, i)
-    assert "theorem machine_rows : ∀ q s, machine q s = rows q s := by native_decide" in macros
+    assert "theorem machine_rows : ∀ q s, machine q s = rows q s := by decide!" in macros

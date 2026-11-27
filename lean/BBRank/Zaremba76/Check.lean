@@ -1,6 +1,6 @@
 import BBRank.Zaremba76.ContinuedFraction
 
-/-! Reproducible axiom audit for the Zaremba76 development. Expected on every line: `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool` (the last only through the `native_decide` table certificates and the 20-step boot). -/
+/-! Reproducible axiom audit for the Zaremba76 development. Expected on every line: `propext`, `Classical.choice`, and `Quot.sound`; the table certificates and the 20-step boot are kernel-checked with `decide!`, so `Lean.ofReduceBool` does not occur. -/
 
 #print axioms BBRank.Zaremba76.M76.table_size
 #print axioms BBRank.Zaremba76.M76.table_wf

@@ -3,7 +3,7 @@ import BBRank.Markov65.Halts
 /-! Standalone integration and trust-boundary checks for the full machine theorem. -/
 
 #check BBRank.Markov65.halts_iff_not_markovUniqueness
-/-- info: 'BBRank.Markov65.halts_iff_not_markovUniqueness' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Markov65.halts_iff_not_markovUniqueness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Markov65.halts_iff_not_markovUniqueness
 #print axioms BBRank.Markov65.positive_candidate

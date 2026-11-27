@@ -83,7 +83,7 @@ def rows (q : State) (s : Bit) : Option (State × Multi.Stmt 2) :=
     | _ => (tr 20 .right 1, tr 27 .left 1)      -- H9
   if s = 0 then p.1 else p.2
 
-theorem machine_rows : ∀ q s, machine q s = rows q s := by native_decide
+theorem machine_rows : ∀ q s, machine q s = rows q s := by decide!
 
 abbrev Goes (c c' : Multi.Cfg 28 2) := ReachesM machine c c'
 

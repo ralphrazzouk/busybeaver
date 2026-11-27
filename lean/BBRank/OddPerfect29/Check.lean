@@ -26,6 +26,6 @@ import BBRank.OddPerfect29.Halts
 example : Multi.Halts BBRank.OddPerfect29.M29.machine (by decide : 0 < 29) ↔
     ∃ n : ℕ, Odd n ∧ Nat.Perfect n := BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect
 
-/-- info: 'BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect

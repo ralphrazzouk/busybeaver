@@ -29,7 +29,7 @@ import BBRank.Giuga82.Statement
 /-!
 # Axiom checks for the verified two-symbol placements
 
-These checks pin the permitted axiom dependencies of the completed halting equivalences. A new dependency such as `sorryAx` or a custom axiom makes the build fail. `Lean.ofReduceBool` is intentional: the table and boot certificates use `native_decide`, so these proofs also trust Lean's native evaluation machinery, not just kernel reduction.
+These checks pin the permitted axiom dependencies of the completed halting equivalences. A new dependency such as `sorryAx` or a custom axiom makes the build fail. The nine current endpoints (Legendre26, Oppermann28, OddPerfect29, Lemoine29, WeakCollatz43, Brocard51, Markov65, Zaremba76, Giuga82) prove their finite table and boot certificates with `decide!`, so the kernel checks them and their trust base is the three standard axioms. The verified predecessors still use `native_decide`, so `Lean.ofReduceBool` is intentional for them: they also trust Lean's native evaluation machinery, not just kernel reduction.
 
 Build this module directly with `lake build BBRank.Verified` to check the completed placements without importing the unrelated `Main349` placeholder.
 -/
@@ -38,7 +38,7 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Markov.F156.halts_iff_not_uniqueness
 
-/-- info: 'BBRank.Markov65.halts_iff_not_markovUniqueness' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Markov65.halts_iff_not_markovUniqueness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Markov65.halts_iff_not_markovUniqueness
 
@@ -106,7 +106,7 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Legendre29.halts_iff_not_legendre
 
-/-- info: 'BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect
 
@@ -122,7 +122,7 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.OddPerfect43.halts_iff_exists_odd_natPerfect
 
-/-- info: 'BBRank.Brocard51.halts_iff_not_brocard' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Brocard51.halts_iff_not_brocard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Brocard51.halts_iff_not_brocard
 
@@ -130,7 +130,7 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.WeakCollatz43.T_cycle_large_strong
 
-/-- info: 'BBRank.WeakCollatz43.halts_iff_not_weakCollatz' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.WeakCollatz43.halts_iff_not_weakCollatz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.WeakCollatz43.halts_iff_not_weakCollatz
 
@@ -166,23 +166,23 @@ Build this module directly with `lake build BBRank.Verified` to check the comple
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Zaremba76.zarembaBound5_iff_cf
 
-/-- info: 'BBRank.Zaremba76.halts_iff_not_zarembaCF' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Zaremba76.halts_iff_not_zarembaCF' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Zaremba76.halts_iff_not_zarembaCF
 
-/-- info: 'BBRank.Legendre26.halts_iff_not_legendre' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Legendre26.halts_iff_not_legendre' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Legendre26.halts_iff_not_legendre
 
-/-- info: 'BBRank.Oppermann28.halts_iff_not_oppermann' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Oppermann28.halts_iff_not_oppermann' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Oppermann28.halts_iff_not_oppermann
 
-/-- info: 'BBRank.Lemoine29.halts_iff_not_lemoine' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Lemoine29.halts_iff_not_lemoine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Lemoine29.halts_iff_not_lemoine
 
-/-- info: 'BBRank.Giuga82.halts_iff_not_giuga' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound] -/
+/-- info: 'BBRank.Giuga82.halts_iff_not_giuga' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.Giuga82.halts_iff_not_giuga
 

@@ -1,6 +1,6 @@
 import BBRank.Brocard51.Main
 
-/-! Dependency audit for the completed concrete-machine equivalence. `Lean.ofReduceBool` comes from the finite table certificate; none of the unbounded execution proofs uses native evaluation. -/
+/-! Dependency audit for the completed concrete-machine equivalence. The finite table certificate is kernel-checked with `decide!`, so `Lean.ofReduceBool` does not occur; none of the unbounded execution proofs uses evaluation at all. -/
 
 namespace BBRank.Brocard51
 

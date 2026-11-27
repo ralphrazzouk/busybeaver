@@ -42,15 +42,15 @@ def rawTable : String := "
 def table : Array (Option (ℕ × Multi.Stmt k)) :=
   ((rawTable.split Char.isWhitespace).filter (· ≠ "") |>.map (Multi.parseEntry k)).toArray
 
-theorem table_size : table.size = n * k := by native_decide
-theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by native_decide
+theorem table_size : table.size = n * k := by decide!
+theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by decide!
 
 def machine : Multi.Machine n k := Multi.ofTable n k table
 
 def stateNames : Array String :=
   ("''' + " ".join(names) + '''".splitOn " ").toArray
 
-theorem stateNames_size : stateNames.size = n := by native_decide
+theorem stateNames_size : stateNames.size = n := by decide!
 
 end BBRank.Zaremba76.M76
 ''', encoding="utf-8")
@@ -71,10 +71,10 @@ def rows (q : State) (s : Bit) : Option (State × Multi.Stmt 2) :=
 ''' + "\n".join(symbolic) + '''
   if s = 0 then p.1 else p.2
 
-theorem machine_rows : ∀ q s, machine q s = rows q s := by native_decide
+theorem machine_rows : ∀ q s, machine q s = rows q s := by decide!
 
 theorem halt_iff (q : State) (s : Bit) : machine q s = none ↔ q = 73 ∧ s = 0 := by
-  have h : ∀ q s, machine q s = none ↔ q = 73 ∧ s = 0 := by native_decide
+  have h : ∀ q s, machine q s = none ↔ q = 73 ∧ s = 0 := by decide!
   exact h q s
 
 end BBRank.Zaremba76

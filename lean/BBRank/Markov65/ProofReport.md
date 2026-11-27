@@ -34,10 +34,10 @@ The proof contains no `sorry`, custom axiom, assumed macro halting, assumed sour
 The final axiom audit printed exactly:
 
 ```text
-[propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+[propext, Classical.choice, Quot.sound]
 ```
 
-`Lean.ofReduceBool` is the expected trust dependency of the finite `native_decide` table checks. There is no `sorryAx` or conjecture axiom. In the Lean machine model the physical HALT edge is an undefined transition, so no post-HALT write or head position is asserted.
+The finite table checks are decided by the kernel (`decide!`), so `Lean.ofReduceBool` does not occur. There is no `sorryAx` or conjecture axiom. In the Lean machine model the physical HALT edge is an undefined transition, so no post-HALT write or head position is asserted.
 
 ## Validation and integration
 

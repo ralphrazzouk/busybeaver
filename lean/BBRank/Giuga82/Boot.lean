@@ -11,7 +11,7 @@ open M82 (machine)
 private def bootTape : List Bit := zeros 7 ++ [1, 1, 0, 0, 1] ++ zeros 12
 
 theorem boot_list :
-    Multi.Framework.lrun machine 29 (some (0, zeros 24, 8)) = some (10, bootTape, 7) := by native_decide
+    Multi.Framework.lrun machine 29 (some (0, zeros 24, 8)) = some (10, bootTape, 7) := by decide!
 
 theorem boot_steps :
     steps machine 29 (some (Multi.init (by decide : 0 < 82))) = some (divCfg 2 2) := by
@@ -40,7 +40,7 @@ theorem boot_no_early_halt (i : ℕ) (hi : i ≤ 29) :
 theorem boot_prefix_list : ∀ i : Fin 29,
     (match Multi.Framework.lrun machine i.val (some (0, zeros 24, 8)) with
     | none => false
-    | some (q, _, _) => q != 10) = true := by native_decide
+    | some (q, _, _) => q != 10) = true := by decide!
 
 /-- Step 29 is the first DIV entry, not merely a later revisit of the clean n=2 configuration. -/
 theorem boot_first_div (i : ℕ) (hi : i < 29) (c : Multi.Cfg 82 2)

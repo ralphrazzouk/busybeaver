@@ -10,7 +10,7 @@ open Multi Multi.Framework State
 private def bootCells : Bits := zeros 15 ++ [1] ++ zeros 4 ++ ones 4 ++ [0] ++ ones 4 ++ zeros 31
 
 private theorem boot_list :
-    lrun M43.machine 213 (some (OB, zeros 60, 20)) = some (O5, bootCells, 25) := by native_decide
+    lrun M43.machine 213 (some (OB, zeros 60, 20)) = some (O5, bootCells, 25) := by decide!
 
 /-- Blank OB reaches fresh n = v = k = 3, c = 2, occupied suffix zero, in 213 transitions. -/
 theorem boot : steps M43.machine 213 (some (Multi.init (by decide : 0 < 43))) = some (runCfg 2 0 3 3) := by

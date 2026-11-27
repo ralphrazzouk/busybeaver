@@ -9,7 +9,7 @@ open M76 (machine)
 private def bootTape : List Bit := zeros 8 ++ [1, 0, 1, 0, 0, 1, 1, 1, 1] ++ zeros 7
 
 theorem boot_list :
-    Multi.Framework.lrun machine 20 (some (0, zeros 24, 8)) = some (13, bootTape, 8) := by native_decide
+    Multi.Framework.lrun machine 20 (some (0, zeros 24, 8)) = some (13, bootTape, 8) := by decide!
 
 /-- Exactly 20 steps from the blank tape to the first candidate layout `(d, b) = (2, 1)`. -/
 theorem boot_steps :
@@ -39,7 +39,7 @@ theorem boot_no_early_halt (i : ℕ) (hi : i ≤ 20) :
 theorem boot_prefix_list : ∀ i : Fin 20,
     (match Multi.Framework.lrun machine i.val (some (0, zeros 24, 8)) with
     | none => false
-    | some (q, _, _) => q != 13) = true := by native_decide
+    | some (q, _, _) => q != 13) = true := by decide!
 
 /-- Step 20 is the first `Copy` entry, not merely a later revisit of the `(2, 1)` layout. -/
 theorem boot_first_copy (i : ℕ) (hi : i < 20) (c : Multi.Cfg 76 2)

@@ -40,6 +40,10 @@ VERIFIED = [
 ]
 
 
+# The nine current endpoints prove their finite table facts in the kernel (decide!), so their trust base has no Lean.ofReduceBool; predecessors keep native_decide.
+KERNEL = {"Legendre26", "Oppermann28", "OddPerfect29", "Lemoine29", "WeakCollatz43", "Brocard51", "Markov65", "Zaremba76", "Giuga82"}
+
+
 def _raw_table(text):
     match = re.search(r'def rawTable : String := "([^"]*)"', text)
     assert match is not None
@@ -62,7 +66,7 @@ def test_verified_lean_tables_match_committed_machines_exactly(problem, namespac
     path = Path(ROOT) / "problems" / problem / "machines" / machine_file
     machine = NqlMachine.load(str(path))
     committed = (Path(ROOT) / "lean/BBRank" / lean_dir / f"Machine{states}.lean").read_text(encoding="utf-8")
-    generated = to_lean(str(path), f"M{states}", multi=True, ns=f"BBRank.{namespace}")
+    generated = to_lean(str(path), f"M{states}", multi=True, ns=f"BBRank.{namespace}", kernel=namespace in KERNEL)
     if namespace in ("Giuga83", "Zaremba76", "Giuga82"):
         # Its local generator adds a stateNames_size theorem and a HALT-convention notice.
         # Compare all table data with the shared independent generator, not those wrappers.
@@ -71,6 +75,7 @@ def test_verified_lean_tables_match_committed_machines_exactly(problem, namespac
     else:
         assert generated == committed
     assert machine.states == states
+    assert ("native_decide" in committed) == (namespace not in KERNEL)
     assert _state_names(committed) == machine.names
     expected = []
     for row in machine.table:

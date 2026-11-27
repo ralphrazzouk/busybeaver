@@ -21,14 +21,14 @@ def rawTable : String := "
 def table : Array (Option (ℕ × Multi.Stmt k)) :=
   ((rawTable.split Char.isWhitespace).filter (· ≠ "") |>.map (Multi.parseEntry k)).toArray
 
-theorem table_size : table.size = n * k := by native_decide
-theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by native_decide
+theorem table_size : table.size = n * k := by decide!
+theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by decide!
 
 def machine : Multi.Machine n k := Multi.ofTable n k table
 
 def stateNames : Array String :=
   ("g0 BOOT1 COPY_LEFT COPY COPY_N COPY_APPEND COPY_D COPY_RESTORE DIV_BACK DIV_LEFT DIV DIV_RIGHT D_INC D_LEFT D_WRAP D_RET DIV_RESTORE Q_BACK_D Q_BACK_NR Q_BACK_NL Q_APPEND Q_RETURN Q_RESTORE DIV_RESULT DIV_ZERO SKIP_FILL SHRINK_END SHRINK_LEFT CLEAR_N CLEAR_OVER_N CLEAR_Q FIND_N g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g18 g19 PRIME_LEFT PRIME_NSEP PRIME_N PRIME_Q NONEMPTY MOD MOD_Q MOD_N M_INC M_LEFT M_WRAP M_RET M_RET_N M_RET_Q MOD_DONE_N MOD_RESULT MOD_OK_END PHASE PHASE_MARK PHASE_LEFT MOD_TO_N MOD_SCAN_N MOD_SCAN_Q AFTER_MOD AFTER_RING REJECT_N REJECT_D REJ_END REJ_FLAG REJ_SEP REJ_ERASE REJ_N REJ_Q REJ_FIND".splitOn " ").toArray
 
-theorem stateNames_size : stateNames.size = n := by native_decide
+theorem stateNames_size : stateNames.size = n := by decide!
 
 end BBRank.Giuga82.M82

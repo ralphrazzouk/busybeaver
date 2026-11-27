@@ -10,7 +10,7 @@ open M29 (machine)
 private def bootTape : List Bit := zeros 8 ++ [1, 1, 1, 0, 1, 1] ++ zeros 10
 
 theorem boot_list :
-    Multi.Framework.lrun machine 34 (some (0, zeros 24, 12)) = some (G0, bootTape, 8) := by native_decide
+    Multi.Framework.lrun machine 34 (some (0, zeros 24, 12)) = some (G0, bootTape, 8) := by decide!
 
 theorem boot_steps :
     steps machine 34 (some (Multi.init (by decide : 0 < 29))) = some (PCfg 3 2) := by

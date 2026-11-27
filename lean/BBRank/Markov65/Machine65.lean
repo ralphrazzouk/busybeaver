@@ -25,8 +25,8 @@ def rawTable : String := "
 def table : Array (Option (ℕ × Multi.Stmt k)) :=
   ((rawTable.split Char.isWhitespace).filter (· ≠ "") |>.map (Multi.parseEntry k)).toArray
 
-theorem table_size : table.size = n * k := by native_decide
-theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by native_decide
+theorem table_size : table.size = n * k := by decide!
+theorem table_wf : ∀ e ∈ table.toList, ∀ t ∈ e, t.1 < n := by decide!
 
 def machine : Multi.Machine n k := Multi.ofTable n k table
 

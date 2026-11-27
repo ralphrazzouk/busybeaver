@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bb.viz import load  # noqa: E402  (reuses the .tm / standard-format loader)
 
 
-def to_lean(spec: str, name: str, multi: bool = False, ns: str = "BBRank.Markov") -> str:
+def to_lean(spec: str, name: str, multi: bool = False, ns: str = "BBRank.Markov", kernel: bool = False) -> str:
+    """Lean source for a machine table. With `kernel`, the finite table facts are proved by `decide!` (checked by the kernel) instead of `native_decide`, so they add no `Lean.ofReduceBool` to the trust base; only the `multi` wrapper supports it."""
     names, edges, halt = load(spec)
     n = len(names)
     # edges come in order (q, read=0), (q, read=1) for each q
@@ -84,7 +85,10 @@ end {ns}.{name}
 """
 
     if not multi:
+        if kernel:
+            raise ValueError("kernel=True is supported only with multi=True")
         return two_text
+    tactic = "decide!" if kernel else "native_decide"
     # The `Multi` model (Fin k symbols) uses the same table text; only the wrapper differs.
     # Core/Framework.lean is written against `Multi`, so machines destined for the framework
     # proofs are generated this way.
@@ -111,8 +115,8 @@ end {ns}.{name}
         "def table : Array (Option (\u2115 \u00d7 Multi.Stmt k)) :=",
         "  ((rawTable.split Char.isWhitespace).filter (\u00b7 \u2260 \"\") |>.map (Multi.parseEntry k)).toArray",
         "",
-        "theorem table_size : table.size = n * k := by native_decide",
-        "theorem table_wf : \u2200 e \u2208 table.toList, \u2200 t \u2208 e, t.1 < n := by native_decide",
+        "theorem table_size : table.size = n * k := by " + tactic,
+        "theorem table_wf : \u2200 e \u2208 table.toList, \u2200 t \u2208 e, t.1 < n := by " + tactic,
         "",
         "def machine : Multi.Machine n k := Multi.ofTable n k table",
         "",
@@ -134,8 +138,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--namespace", default="BBRank.Markov")
     ap.add_argument("--multi", action="store_true",
                     help="emit for the Multi model (Fin k symbols), as Core/Framework.lean expects")
+    ap.add_argument("--kernel", action="store_true",
+                    help="prove the finite table facts with decide! (kernel) rather than native_decide")
     a = ap.parse_args(argv)
-    text = to_lean(a.machine, a.name, a.multi, a.namespace)
+    text = to_lean(a.machine, a.name, a.multi, a.namespace, a.kernel)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(text)

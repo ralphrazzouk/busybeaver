@@ -102,7 +102,7 @@ private def explicitRows (q : Fin 43) (s : Fin 2) : Option (Fin 43 × Multi.Stmt
   | _ => (r NA 0, r CE 0)
   if s = 0 then p.1 else p.2
 
-private theorem rows_verified : ∀ q s, M43.machine q s = explicitRows q s := by native_decide
+private theorem rows_verified : ∀ q s, M43.machine q s = explicitRows q s := by decide!
 
 macro "row43" : tactic => `(tactic| simp [rows_verified, explicitRows, r, l])
 

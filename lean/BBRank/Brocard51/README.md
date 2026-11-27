@@ -78,7 +78,7 @@ Both completed successfully on the pinned Lean 4.14.0-rc2 toolchain. The final t
 `Checks.lean` reports the endpoint's dependencies as:
 
 ```text
-[propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+[propext, Classical.choice, Quot.sound]
 ```
 
-`Lean.ofReduceBool` comes from `Basic.table_eq`, a finite check of the actual 102-entry table. There is no native evaluation of any machine run, bounded or unbounded, in the added proof modules. The boot and short guard paths use symbolic one-step proofs. There are no `sorry` or `admit` proofs, custom axiom declarations, assumptions about state-merge safety, assumed macros, or assumed halting equivalences.
+`Basic.table_eq`, the finite check of the actual 102-entry table, is decided by the kernel (`decide!`), so `Lean.ofReduceBool` does not occur. There is no evaluation of any machine run, bounded or unbounded, in the added proof modules. The boot and short guard paths use symbolic one-step proofs. There are no `sorry` or `admit` proofs, custom axiom declarations, assumptions about state-merge safety, assumed macros, or assumed halting equivalences.

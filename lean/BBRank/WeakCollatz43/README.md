@@ -50,7 +50,7 @@ lake build BBRank.WeakCollatz43.Halts BBRank.WeakCollatz43.Audit
 lake env lean BBRank/WeakCollatz43/Audit.lean
 ```
 
-The final equivalence's transitive axioms are exactly `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool`. The latter is used only for exhaustive finite table certificates and the finite boot certificate; all unbounded macros and simulation arguments use symbolic proofs. Both `T_cycle_large_strong` and `short_counterexample_of_not_weak` have only `propext`, `Classical.choice`, and `Quot.sound`. There are no admitted proofs or custom axioms. `Audit.lean` prints the public signatures and transitive axiom lists.
+The final equivalence's transitive axioms are exactly `propext`, `Classical.choice`, and `Quot.sound`. The exhaustive finite table certificates and the finite boot certificate are decided by the kernel (`decide!`); all unbounded macros and simulation arguments use symbolic proofs. Both `T_cycle_large_strong` and `short_counterexample_of_not_weak` have only `propext`, `Classical.choice`, and `Quot.sound`. There are no admitted proofs or custom axioms. `Audit.lean` prints the public signatures and transitive axiom lists.
 
 The build reports pre-existing linter warnings in `Core/Tape.lean`, `Core/Framework.lean`, and `WeakCollatz/Program.lean`; none are proof gaps. The previously reported 41,539 actual-table tests and blank run through n = 40 were not rerun for this proof task and are not proof assumptions.
 

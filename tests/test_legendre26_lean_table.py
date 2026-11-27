@@ -66,7 +66,7 @@ def test_legendre26_lean_table_matches_stored_machine():
 
 def test_legendre26_generator_reproduces_committed_file():
     committed = (LEAN_DIR / "Machine26.lean").read_text(encoding="utf-8")
-    generated = to_lean(str(STORED), "M26", multi=True, ns="BBRank.Legendre26")
+    generated = to_lean(str(STORED), "M26", multi=True, ns="BBRank.Legendre26", kernel=True)
     assert generated == committed
 
 

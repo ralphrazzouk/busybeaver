@@ -44,3 +44,21 @@ def test_hand_check_fails_closed_for_unsupported_alphabet(tmp_path, monkeypatch)
     monkeypatch.setattr(check.native, "run", native)
     assert not check.check_hand(problem, placement)
     native.assert_not_called()
+
+
+def test_stored_artifact_check_rejects_a_wrong_declared_count(tmp_path, capsys):
+    problem, placement = example(tmp_path, states=2)
+    assert not check.check_stored(problem, placement)
+    assert "stored table has 1 states != declared 2" in capsys.readouterr().out
+
+
+def test_stored_artifact_check_rejects_a_rebuilt_table_that_differs(tmp_path):
+    problem, placement = example(tmp_path)
+    (tmp_path / "other.tm").write_text("q = 1 R q 1 R q\n", encoding="utf-8")
+    assert check.check_stored(problem, placement, check.NqlMachine.load(str(tmp_path / "machine.tm")))
+    assert not check.check_stored(problem, placement, check.NqlMachine.load(str(tmp_path / "other.tm")))
+
+
+def test_every_registered_stored_table_matches_its_declared_count():
+    from bb.repo import all_problems
+    assert all(check.check_stored(p, pl) for p in all_problems() for pl in p.placements)

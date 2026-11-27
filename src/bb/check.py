@@ -1,6 +1,6 @@
 """Behavioral checks for placed machines, driven by problems/<name>/problem.yaml.
 
-For each NQL placement: compile the source, run the real machine for its budget (it must not halt), then compile each rig (a source variant with a known answer) and confirm it halts or not as declared. Compiled and assembled non-NQL placements delegate to the source script's --check interface. Hand-built binary placements check the stored table's count and finite blank-tape prefix without invoking a generator that may only overwrite the artifact; their symbolic proofs and detailed seeded regressions are checked separately.
+For each NQL placement: compile the source, run the real machine for its budget (it must not halt), then compile each rig (a source variant with a known answer) and confirm it halts or not as declared. Compiled and assembled non-NQL placements delegate to the source script's --check interface after the stored table's state count is checked against the declaration; NQL placements also compare the fresh compilation with the stored table. Hand-built binary placements check the stored table's count and finite blank-tape prefix without invoking a generator that may only overwrite the artifact; their symbolic proofs and detailed seeded regressions are checked separately.
 
     python -m bb.check                 # every problem
     python -m bb.check markov brocard  # some
@@ -19,12 +19,27 @@ from . import native
 from .repo import SCRATCH, Placement, Problem, all_problems, load_problem
 
 
+def check_stored(p: Problem, pl: Placement, built: NqlMachine | None = None) -> bool:
+    """The stored artifact is what the ladder reports: its state count must equal the declared one, and a freshly built machine, when there is one, must equal it table for table."""
+    if not pl.machine or pl.symbols != 2 or not pl.machine.endswith(".tm"):
+        return True
+    stored = NqlMachine.load(os.path.join(p.dir, pl.machine))
+    ok = True
+    if stored.states != pl.states:
+        print(f"  [{pl.id}] stored table has {stored.states} states != declared {pl.states}")
+        ok = False
+    if built is not None and built.table != stored.table:
+        print(f"  [{pl.id}] freshly built table differs from stored {pl.machine}")
+        ok = False
+    return ok
+
+
 def check_nql(p: Problem, pl: Placement) -> bool:
     src_path = os.path.join(p.dir, pl.source)
     src = open(src_path, encoding="utf-8").read()
     path = os.path.join(SCRATCH, p.name, f"{pl.id}.tm")
     m = compile_text(src, path)
-    ok = True
+    ok = check_stored(p, pl, NqlMachine.load(path))
     if m.states != pl.states:
         print(f"  [{pl.id}] state count {m.states} != declared {pl.states}")
         ok = False
@@ -75,6 +90,7 @@ def check_problem(p: Problem) -> bool:
         elif pl.method == "hand":
             ok &= check_hand(p, pl)
         else:
+            ok &= check_stored(p, pl)
             script = os.path.join(p.dir, pl.source)
             if script.endswith(".py"):
                 r = subprocess.run([sys.executable, script, "--check", str(pl.budget)], capture_output=True, text=True)

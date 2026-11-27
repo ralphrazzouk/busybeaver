@@ -7,12 +7,12 @@ name = "bb-rank"
 version = "0.1.0"
 description = "The Busy Beaver rank: placing arithmetical statements by the smallest machine that decides them"
 requires-python = ">=3.11"
-dependencies = ["pyyaml", "pyparsing"]
+dependencies = ["pyyaml>=6,<7", "pyparsing>=3.1,<4"]  # tested with pyyaml 6.0.3, pyparsing 3.3.2
 readme = "README.md"
 license = {file = "LICENSE"}
 
 [project.optional-dependencies]
-test = ["pytest>=8,<9"]
+test = ["pytest>=8,<10"]  # tested with pytest 9.0.2
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

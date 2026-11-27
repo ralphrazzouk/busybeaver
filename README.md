@@ -6,7 +6,9 @@ $$
 T \vdash \text{Halts}(M) \leftrightarrow \neg A.
 $$
 
-The two-symbol machines reported in the paper have complete Lean 4 blank-tape halting-equivalence proofs: **Legendre 26, Oppermann 28, odd perfect 29, Lemoine 29, weak Collatz 43, Brocard 51, Markov 65, Zaremba 76, and Giuga 82**. These are verified upper bounds, not minimality claims. Four TMBuilder searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates. Giuga and Zaremba began as compiler outputs (187 and 153 states), which remain in the artifact. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
+The main result is nine small two-symbol Turing machines, each searching for a counterexample to an open conjecture, with Lean 4 proofs that the stored transition table halts from the blank tape exactly when the conjecture fails: **Legendre 26, Oppermann 28, odd perfect 29, Lemoine 29, weak Collatz 43, Brocard 51, Markov 65, Zaremba 76, and Giuga 82**. They are designed by hand on the tape; Giuga and Zaremba began as compiler outputs of 187 and 153 states, which remain in the artifact. Four TMBuilder searches—Lehmer 129, Fermat 167, perfect cuboid 192, and Erdős–Straus 198—are tested candidates without proofs. The repository contains the paper (`paper/`), machine artifacts and metadata (`problems/`), proofs (`lean/`), and tooling (`src/bb/`, `tools/`).
+
+**What the numbers mean.** A placement at $n$ proves $n_T(A) \le n$; no count here is claimed minimal. If $T$ proves or refutes $A$, then $n_T(A) = 1$, so the rank of an open conjecture is either 1 or (under the floor's hypothesis below) at least 6, and which of the two holds is itself open. The counts are therefore the sizes of the smallest searches we have built and proved correct, not measurements of how hard the conjectures are.
 
 The paper sources and PDF are under `paper/`. Run `python -m bb.ladder` to generate `LADDER.md` from the placement metadata. Ideas, designs in progress, and the queue of candidate problems are tracked in `ROADMAP.md`.
 
@@ -56,7 +58,7 @@ Legendre 26, Oppermann 28 and Giuga 82 are the verified 29, 29 and 83 tables wit
 
 Oppermann and Lemoine reuse the Legendre design's primality gadget. Oppermann is Legendre's machine with a half-rate copy: the quarter-square intervals $(\lfloor k^2/4\rfloor, \lfloor (k+1)^2/4\rfloor)$ are exactly the half-intervals $(n^2-n, n^2)$, $(n^2, n^2+n)$. Lemoine tests both blocks of $1^p\,0\,1^q$ with one gadget, reading which block was tested from the tape at the exits. Their blank-tape behaviour is also tested against reference implementations (`tests/test_hand_primes.py`, `python -m bb.check`).
 
-Zaremba and Giuga are the two newest designs. Zaremba runs Euclid's algorithm by mirrored unary subtraction with a five-cell quota; its proof exports the conventional statement (coprime $b/d$ with some finite continued-fraction expansion bounded by 5, the trailing-1 expansion included). Giuga replaces the power sum by the two prime-divisor conditions, and `lean/BBRank/Giuga/Arithmetic.lean` proves that equivalence with finite-field power sums. Both halving targets from the reduction work are met: 187 → 83 (55.6%) and 153 → 76 (50.3%).
+Zaremba and Giuga are the two newest designs. Zaremba runs Euclid's algorithm by mirrored unary subtraction with a five-cell quota; its proof exports the conventional statement (coprime $b/d$ with some finite continued-fraction expansion bounded by 5, the trailing-1 expansion included). Giuga replaces the power sum by the two prime-divisor conditions, and `lean/BBRank/Giuga/Arithmetic.lean` proves that equivalence with finite-field power sums. Both halving targets from the reduction work are met: 187 → 82 (56.1%) and 153 → 76 (50.3%).
 
 The four current tested searches are compilations with Wade's TMBuilder. Their concrete-table halting equivalences remain unproved:
 
@@ -193,7 +195,7 @@ python -m pytest                  # core tests need no external compilers, Lean 
 python -m bb.ladder               # creates ignored local LADDER.md
 ```
 
-The tests cover parsers, halt conventions, sparse/dense simulator agreement, state minimization, all placement counts, assembly reproduction, all nineteen verified binary Lean tables, and metadata/rendering. When `rustc` is on PATH, integration tests compile the Rust simulator in a temporary directory and compare it with Python; only those integration cases skip when Rust is unavailable. Tests do not require the external compiler checkouts or generated documents. The full compiled behavioral rigs are separate and require the pinned/patched compilers listed under [References → Code](#code). For `method: hand`, `bb.check` reads the stored table, checks its state count, and runs its recorded blank-tape prefix; it does not run a write-only generator as a test or replace the seeded regression suite and Lean proof:
+The tests cover parsers, halt conventions, sparse/dense simulator agreement, state minimization, all placement counts, assembly reproduction, exact agreement of all twenty-seven verified binary Lean tables (nine problems, current machines and their verified predecessors) with the stored machines, and metadata/rendering. When `rustc` is on PATH, integration tests compile the Rust simulator in a temporary directory and compare it with Python; only those integration cases skip when Rust is unavailable. Tests do not require the external compiler checkouts or generated documents. The full compiled behavioral rigs are separate and require the pinned/patched compilers listed under [References → Code](#code). For `method: hand`, `bb.check` reads the stored table, checks its state count, and runs its recorded blank-tape prefix; it does not run a write-only generator as a test or replace the seeded regression suite and Lean proof:
 
 ```sh
 python -m bb.check markov          # rigs and the step budget for one problem
@@ -204,7 +206,7 @@ Install Rust for large-budget checks. `bb.native` builds `tools/tmrun/tmrun.rs` 
 
 ```
 cd lean
-lake build BBRank.Verified        # nineteen verified two-symbol machines (five problems) and axiom checks
+lake build BBRank.Verified        # twenty-seven verified two-symbol machines (nine problems) and axiom checks
 lake build                         # full library, including the historical Main349 placeholder
 ```
 

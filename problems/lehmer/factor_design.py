@@ -56,13 +56,23 @@ def weak(n):
     return found >= 2
 
 
+def totient_sieve(limit):
+    """phi(n) for 0 <= n < limit by the product formula over a prime sieve; independent of reference.totient and of factor_search."""
+    phi = list(range(limit))
+    for p in range(2, limit):
+        if phi[p] == p:  # untouched, so p is prime
+            for k in range(p, limit, p):
+                phi[k] -= phi[k] // p
+    return phi
+
+
 if __name__ == "__main__":
-    from sympy import totient as fast_totient
     for n in range(2, 300):
         assert factor_search(n) == lehmer_counterexample(n), n
     N = 200000
+    phi = totient_sieve(N)
     for n in range(2, N):
-        composite = n > 3 and any(n % q == 0 for q in range(2, int(n ** 0.5) + 1))
-        assert factor_search(n) == (composite and (n - 1) % fast_totient(n) == 0), n
+        composite = phi[n] != n - 1
+        assert factor_search(n) == (composite and (n - 1) % phi[n] == 0), n
     first_weak = next(n for n in range(3, N) if weak(n))
-    print(f"factor search agrees with reference.py for n < 300 and with sympy for n < {N} (no counterexamples); without the (d-1) | X test it halts at n = {first_weak}")
+    print(f"factor search agrees with reference.py for n < 300 and with a totient sieve for n < {N} (no counterexamples); without the (d-1) | X test it halts at n = {first_weak}")

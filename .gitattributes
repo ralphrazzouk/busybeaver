@@ -1,0 +1,5 @@
+# Store text with LF endings on every platform; the working tree had drifted to CRLF, which showed every file as rewritten.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary

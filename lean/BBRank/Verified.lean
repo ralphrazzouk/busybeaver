@@ -25,11 +25,13 @@ import BBRank.Legendre26.Halts
 import BBRank.Oppermann28.Halts
 import BBRank.Lemoine29.Halts
 import BBRank.Giuga82.Statement
+import BBRank.Quasiperfect30.Halts
+import BBRank.AlmostPerfect30.Halts
 
 /-!
 # Axiom checks for the verified two-symbol placements
 
-These checks pin the permitted axiom dependencies of the completed halting equivalences. A new dependency such as `sorryAx` or a custom axiom makes the build fail. The nine current endpoints (Legendre26, Oppermann28, OddPerfect29, Lemoine29, WeakCollatz43, Brocard51, Markov65, Zaremba76, Giuga82) prove their finite table and boot certificates with `decide!`, so the kernel checks them and their trust base is the three standard axioms. The verified predecessors still use `native_decide`, so `Lean.ofReduceBool` is intentional for them: they also trust Lean's native evaluation machinery, not just kernel reduction.
+These checks pin the permitted axiom dependencies of the completed halting equivalences. A new dependency such as `sorryAx` or a custom axiom makes the build fail. The eleven current endpoints (Legendre26, Oppermann28, OddPerfect29, Quasiperfect30, AlmostPerfect30, Lemoine29, WeakCollatz43, Brocard51, Markov65, Zaremba76, Giuga82) prove their finite table and boot certificates with `decide!`, so the kernel checks them and their trust base is the three standard axioms. The verified predecessors still use `native_decide`, so `Lean.ofReduceBool` is intentional for them: they also trust Lean's native evaluation machinery, not just kernel reduction.
 
 Build this module directly with `lake build BBRank.Verified` to check the completed placements without importing the unrelated `Main349` placeholder.
 -/
@@ -206,3 +208,11 @@ example : Multi.Halts BBRank.OddPerfect96.M96.machine (by decide) ↔ ∃ n : �
   BBRank.OddPerfect96.F96.halts_iff_exists_odd_natPerfect
 
 end BBRank.OddPerfect
+
+/-- info: 'BBRank.Quasiperfect30.halts_iff_exists_odd_quasiperfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Quasiperfect30.halts_iff_exists_odd_quasiperfect
+
+/-- info: 'BBRank.AlmostPerfect30.halts_iff_exists_odd_almostPerfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.AlmostPerfect30.halts_iff_exists_odd_almostPerfect

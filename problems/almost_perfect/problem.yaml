@@ -1,0 +1,19 @@
+title: No odd almost-perfect number other than 1
+form: Π₁
+halts_iff: "false"
+statement: >
+  No odd n > 1 has sigma(n) = 2n - 1, that is, no odd n > 1 exceeds the sum of its proper divisors by exactly one. The machine sums the proper divisors of each odd n >= 3 and halts iff the sum is n - 1.
+notes: >
+  Every power of 2 is almost perfect and no other almost-perfect number is known; whether every almost-perfect number is a power of 2 is open, and so is its odd case placed here (an odd one would be a square). The machine is the verified odd-perfect divisor ring with its capacity marker one cell closer, so the same steady-state rows test sigma(n) = 2n - 1 instead of sigma(n) = 2n. The even case (an even almost-perfect number that is not a power of 2) is not covered.
+placements:
+  - id: hand-30
+    states: 30
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-11
+    source: hand_almost_perfect30.py
+    machine: machines/almost_perfect_hand30.tm
+    note: >
+      The verified 29-state odd-perfect table with one new boot state. With capacity n instead of n + 1 the residual is one exactly when the proper divisors of the odd candidate n sum to n - 1. Only the start row changes (g2/0 = 1 L X); the appended X is read once on each symbol (X/0 = 1 R NEWMARK, X/1 = 0 R g9) and the boot reaches the clean n = 3 entry with capacity 3 after 36 steps. The search starts at 3, so 1 is excluded. Verified by BBRank.AlmostPerfect30.halts_iff_exists_odd_almostPerfect in lean/BBRank/AlmostPerfect30/Halts.lean, which states halting iff some odd n > 1 has sigma(n) + 1 = 2n; the odd-perfect lemmas are reused on the same state indices, with the reset, refill and final judgement generalized to a capacity separate from the span. Guarded in BBRank.Verified; axioms propext, Classical.choice, Quot.sound; the finite table and boot certificates are kernel-checked (decide!), so Lean.ofReduceBool does not occur. Tests: exact table derivation, seeded rounds for all odd n up to 121 at offsets -4 to +3, the blank boot, and no halt in 10^10 native steps.
+    budget: 2000000000

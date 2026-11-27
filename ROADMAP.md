@@ -20,6 +20,8 @@ The paper's weight is the nine verified machines, not the rank's theory, whose r
 | Legendre | prime in $(n^2,(n+1)^2)$ | 26 | verified | only `g0/0` unread; a 25 needs a structural change |
 | Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 28 | verified | a 27-state design exists (`--turn-via-g2`) but no blank-tape boot within 6000 steps |
 | No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | no half-read pair (`tools/deadrows.py`); needs a redesign to shrink |
+| No quasiperfect number | $\sigma(n)\neq 2n+1$ (all quasiperfect numbers are odd) | 30 | verified | the proof states the odd case; formalizing Cattaneo's parity argument would state the full conjecture (Mathlib lacks divisor-count parity) |
+| No odd almost-perfect number > 1 | $\sigma(n)\neq 2n-1$ for odd $n>1$ | 30 | verified | the even case (non-powers of 2) is a separate, uncovered search |
 | Lemoine | odd $n>5$ is $p+2q$ | 29 | verified | both 28-state merges have no free row and no boot join within 20000 steps |
 | Weak Collatz | no $3x+1$ cycle but $1,4,2$ | 43 | verified | — |
 | Brocard | $n!+1=m^2$ only for $n\le 7$ | 51 | verified | — |
@@ -83,6 +85,8 @@ Reproduce from `lean/` with `lake build BBRank.Giuga.ArithmeticCheck BBRank.Giug
 - **Cramér with an explicit constant**, **Bertrand-type strengthenings**: variants of the Oppermann copy rate; only if a named conjecture with a clean unary form comes up.
 
 ### Divisor-ring family (OddPerfect 29 as template)
+
+- **Capacity offsets (done 2026-11-27).** The odd-perfect ring halts when the proper-divisor sum equals capacity minus one, so moving the capacity marker by c cells tests $s(n)=n+c$ with the unchanged steady-state rows: c = +1 is quasiperfect, c = -1 odd almost-perfect, both 30 states (one boot state; no 29-state boot exists, since only g2/0 is free once c is shifted). Search scripts and probes are in the ignored `scratch/divisor_offsets/`. Other offsets give no named open problem.
 
 - **Lehmer hand-built**: $\varphi(n)\mid n-1$ is strictly stronger than Korselt's criterion (561 is Carmichael with $\varphi(561)=320\nmid 560$), so the Giuga-style prime-divisor machine cannot be reused as it stands. The first hand draft computed $\varphi$ by sieving a survivor block with the product formula; it reached 197 states before debugging, worse than the compiled 129, because of the primality core and the block moves between the two sides of $n$. It is kept in history (`43cc597`), not in the tree. The current design, `problems/lehmer/factor_design.py`, needs neither: a counterexample is odd and squarefree, and for squarefree $n$ the condition $\prod_{p\mid n}(p-1)\mid n-1$ holds exactly when the successive divisions $(n-1)/(p_1-1)/(p_2-1)/\dots$ are exact. Trial division by odd $d$ on a reduced cofactor $m$ finds each prime as the smallest factor of $m$ (no primality test); per prime: $m:=m/d$, reject if $d\mid m$, reject unless $(d-1)\mid X$, $X:=X/(d-1)$; halt iff at least two primes were found. It agrees with `reference.py` for $n<300$ and with an independent totient sieve for $n<200000$ (no external dependency; about 25 s); dropping the $(d-1)\mid X$ test makes it halt at 15. On tape it is the Giuga quotient division three times per prime, a ring growing by two, and one found-bit. Estimate 60–80 states.
 - **Carmichael totient**: every $n$ has $m\ne n$ with $\varphi(m)=\varphi(n)$; the bound $m\le 2\varphi(n)^2$ makes it Π₁. Two nested totients; compiled first (estimate 150+), hand later.

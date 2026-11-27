@@ -1,9 +1,9 @@
 \section{The placed problems}
 \label{app:problems}
 
-This appendix describes the thirteen current machines in \cref{sec:placements}. Nine hand-built machines have verified equivalences between blank-tape halting and falsity of their respective statements. For the other four searches, all compiled, that equivalence is the specification, not a proved result. Each statement has a $\PiOne$ formulation, and each search is intended to halt on a finite counterexample.
+This appendix describes the fifteen current machines in \cref{sec:placements}. Eleven hand-built machines have verified equivalences between blank-tape halting and falsity of their respective statements. For the other four searches, all compiled, that equivalence is the specification, not a proved result. Each statement has a $\PiOne$ formulation, and each search is intended to halt on a finite counterexample.
 
-All thirteen transition tables use the repository's named-state \texttt{.tm} format: one line per state, \texttt{<state> = <write> <move> <next>\ \ <write> <move> <next>}, for the transitions on $0$ and $1$. The counts include blank-tape initialization and every control state. Table and source paths below are relative to \texttt{problems/}; proof paths and other artifact paths are relative to the repository root.
+All fifteen transition tables use the repository's named-state \texttt{.tm} format: one line per state, \texttt{<state> = <write> <move> <next>\ \ <write> <move> <next>}, for the transitions on $0$ and $1$. The counts include blank-tape initialization and every control state. Table and source paths below are relative to \texttt{problems/}; proof paths and other artifact paths are relative to the repository root.
 
 \subsection{Current verified hand-built machines}
 
@@ -19,6 +19,10 @@ Legendre & \path{legendre/machines/legendre_next26.tm} & 26 \\
 Oppermann & \path{oppermann/machines/oppermann_next28.tm} & 28 \\
 \hline
 No odd perfect number & \path{oddperfect/machines/oddperfect_hand29.tm} & 29 \\
+\hline
+No quasiperfect number & \path{quasiperfect/machines/quasiperfect_hand30.tm} & 30 \\
+\hline
+No odd almost-perfect number & \path{almost_perfect/machines/almost_perfect_hand30.tm} & 30 \\
 \hline
 Lemoine & \path{lemoine/machines/lemoine_next29.tm} & 29 \\
 \hline
@@ -46,6 +50,10 @@ At a test entry the tape has the form $1^B\,0\,1^m\,0\,1^a$, where $B=n+1$ and $
   \max(0,2n+1-\sigma(n)),
 \]
 which equals one exactly when $n$ is perfect. A capacity marker to the left preserves $M$ even after saturation. Rejection refills the spent-budget gap, grows the source by two, and moves the marker two cells left; the reset takes $4M+13$ transitions and needs no separate source-to-budget copy. The $40$-transition boot starts at $n=3$; $1$ is not perfect. The proof in \path{lean/BBRank/OddPerfect29/Halts.lean} establishes the full blank-tape equivalence with the existence of an odd perfect number. The arithmetic and reset contracts are for odd candidates only.
+
+\textbf{No quasiperfect number (30, verified)}: no $n$ has $\sigma(n)=2n+1$. Every quasiperfect number is odd \cite{Cattaneo1951}, so the odd-only search is complete; the \lean{} endpoint states the odd form. The source is \path{quasiperfect/hand_quasiperfect30.py}, which derives the table from the odd-perfect one: the start row enters a new state that places the capacity marker one cell further out, so the initial budget is $n+2$ and the residual $\max(0,2n+2-\sigma(n))$ is one exactly when $\sigma(n)=2n+1$.
+
+\textbf{No odd almost-perfect number other than 1 (30, verified)}: no odd $n>1$ has $\sigma(n)=2n-1$. Every power of $2$ is almost perfect and no other almost-perfect number is known; the odd case is open. The source is \path{almost_perfect/hand_almost_perfect30.py}: the marker sits one cell closer, the budget is $n$, and the residual $\max(0,2n-\sigma(n))$ is one exactly when $\sigma(n)=2n-1$. The search starts at $n=3$, which excludes $1$.
 
 \textbf{Lemoine's conjecture (29, verified)}: every odd $n>5$ is $p+2q$ with $p$ and $q$ prime \cite{Lemoine1895}. The source is \path{lemoine/hand_lemoine_next.py}, which runs the generator \path{tools/hand_next.py} at the repository root. The tape is $1^p\,0\,1^q$ with $p+2q=n$; for each odd $n$ from $7$ the machine tries $q=2,3,\ldots$ with $p=n-2q$, so $p$ is odd and the core treats $1$ as composite. One copy of the primality core tests both blocks, and there is no separate prime-exit state. The prime exit steps over the block's right separator into the core's entry state \texttt{g0}: its $1$-row, read on $q$'s first cell, starts the test of $q$ as the core's own first move would, and its $0$-row, read on the blank beyond $q$, means both are prime and starts the update. The composite exit scans left past the block's left neighbour, where a $1$ means $p$'s last cell (so $q$ was tested) and a blank means $p$ was tested; both cases move the separator one cell left and erase $p$'s first cell, giving $q+1$ and $p-2$, and the machine halts when $p$ was $1$, i.e.\ when every $q$ has failed. The update is the inverse of that failure action, iterated: $(p,q)\mapsto(p+2,q-1)$ until $q$ is exhausted, leaving $1^n$; then two cells are added and the composite path through \texttt{CL}, \texttt{F2}, \texttt{F3} turns $1^{n+2}$ into $1^{n-2}\,0\,11$, which is $n+2$ with $q=2$. The update uses six states \texttt{Z1}, \texttt{Z2}, \texttt{U1}, \texttt{U2}, \texttt{V}, \texttt{U3}, of which \texttt{Z1}, read only on $0$, is identified with \texttt{CR}, read only on $1$. The $34$-transition boot lands on $n=7$ with $q=2$ without testing any block on the way. The proof in \path{lean/BBRank/Lemoine29/Halts.lean} covers the core with both exit conventions, the two failure continuations and both halts, the update by induction on $q$ (\texttt{unfail\_step}, \texttt{unfail\_run}, \texttt{unfail\_end}) composed with the composite tail, the pair search by induction on $(p-1)/2$, startup, and positive-time progress.
 

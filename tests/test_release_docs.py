@@ -19,6 +19,8 @@ def test_paper_hand_table_matches_current_verified_metadata():
         "legendre": "Legendre's conjecture",
         "oppermann": "Oppermann's conjecture",
         "oddperfect": "No odd perfect number",
+        "quasiperfect": "No quasiperfect number",
+        "almost_perfect": "No odd almost-perfect number",
         "lemoine": "Lemoine's conjecture",
         "weak_collatz": "Weak Collatz conjecture",
         "brocard": "Brocard's problem",
@@ -61,7 +63,7 @@ def test_current_hand_paths_in_problem_appendix_exist():
     text = (ROOT_PATH / "paper/sections/A-problems.tex").read_text(encoding="utf-8")
     section = text.split(r"\end{center}", 1)[0]
     paths = re.findall(re.escape(r"\path{") + r"([^}]+/machines/[^}]+)\}", section)
-    assert len(paths) == 9
+    assert len(paths) == 11
     for path in paths:
         assert (ROOT_PATH / "problems" / path).is_file(), path
 

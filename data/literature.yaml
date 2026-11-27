@@ -92,13 +92,21 @@
   year: 2026
   status: claimed
   source: github.com/Saoi2/turing_machine_explorer
+- problem: Riemann hypothesis (Chebyshev-function scaling criterion)
+  form: Π₁
+  states: 120
+  symbols: 2
+  who: J. M. Shunia
+  year: 2026
+  status: claimed
+  source: arXiv:2609.30306 (full table in the appendix; independently run here without a halt for 10^11 blank-tape steps, which is not a correctness check)
 - problem: Riemann hypothesis (Lagarias criterion, Matiyasevich's integer form)
   form: Π₁
   states: 744
   symbols: 2
   who: Matiyasevich & O'Rear (Yedidia–Aaronson had 5372)
   year: 2016
-  status: claimed
+  status: historical
   source: github.com/sorear/metamath-turing-machines
 - problem: Consistency of ZF
   form: Π₁

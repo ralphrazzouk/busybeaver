@@ -250,6 +250,7 @@ The committed `2016-goldbach-yedidia-432/goldbach.nql` in O'Rear's repository ha
 
 - Leng, Y. goldbach_tm: a 25-state Goldbach machine verified in Lean 4, 2024.
 - O'Rear, S. metamath-turing-machines: the NQL compiler; 748-state ZF and 744-state RH machines.
+- Shunia, J. M. A 120-State Binary Turing Machine Equivalent to the Riemann Hypothesis. arXiv:2609.30306, 2026 (claimed).
 - Wade, A. J. turing_machine_explorer: 432-state ZF machine and the TMBuilder compiler, 2025.
 
 External repositories are installed under `resources/`. The revisions used for this work are listed below.

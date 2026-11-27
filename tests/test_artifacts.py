@@ -13,6 +13,7 @@ EXPECTED_PLACEMENTS = {
     "almost_perfect": {"hand-30": (30, 2)},
     "brocard": {"hand-51": (51, 2), "tme-98": (98, 2), "tme-114": (114, 2), "nql-323": (323, 2)},
     "cuboid": {"tme-192": (192, 2), "tme-212": (212, 2)},
+    "goldbach_other": {"hand-42": (42, 2)},
     "erdos_straus": {"tme-198": (198, 2), "tme-223": (223, 2), "nql-637": (637, 2)},
     "fermat": {"tme-167": (167, 2), "tme-211": (211, 2)},
     "giuga": {"hand-82": (82, 2), "hand-83": (83, 2), "tme-187": (187, 2)},
@@ -80,7 +81,7 @@ def test_tmbuilder_artifacts_are_partition_irreducible_and_share_framework_rows(
     core_prefixes = ("0a.", "0b.", "1.", "2.")
     core_rows = None
     count = 0
-    hand_only = {"lemoine", "oppermann", "quasiperfect", "almost_perfect"}
+    hand_only = {"lemoine", "oppermann", "quasiperfect", "almost_perfect", "goldbach_other"}
     for problem in all_problems():
         placements = [p for p in problem.placements if p.method == "tmbuilder"]
         assert bool(placements) == (problem.name not in hand_only), problem.name

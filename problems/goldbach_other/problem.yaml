@@ -1,0 +1,19 @@
+title: Goldbach's other conjecture has only two exceptions
+form: Π₁
+halts_iff: "false"
+statement: >
+  Every odd n >= 3 other than 5777 and 5993 is p + 2a^2 with p prime and a >= 0 (with a >= 0 the primes are included; for odd composites this is Goldbach's other conjecture, which Stern showed false at 5777 and 5993). The machine tests p = n - 2a^2 for each odd n and counts the n with no prime; it halts at the third.
+notes: >
+  Goldbach (1752) conjectured that every odd composite is a prime plus twice a square; Stern (1856) found 5777 and 5993. Whether these are the only exceptions is open, and searches far beyond them have found no third. Since both are proved exceptions, halting at the third exception is equivalent to the refined conjecture failing. The halting direction is real rather than rigged in one respect: a run would pass the two actual counterexamples, counting each.
+placements:
+  - id: hand-42
+    states: 42
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-11
+    source: hand_goldbach_other42.py
+    machine: machines/goldbach_other_hand42.tm
+    note: >
+      Tape 1^c 0 1^p 0 1^m 0 1^k with n = p + m, m = 2a^2, k = 2a + 1 and c the failures so far. The 18-state primality gadget of the 25-state Goldbach machine tests p in place. A prime fills both separators (n + 2 cells), rewrites k as one cell and erases the rest, tolerating a travelling hole. A composite runs a travelling hole through k, moving the p|m separator two cells left per cell (p -= 2k, m += 2k) and then appending two cells to k. When the separator meets p's left end the current n has no representation: the counter two cells left of p gains a cell, and with two cells already present its undefined row K2/1 halts. Three half-read pairs share states and g0/0 is the 16-step blank boot; the remaining free row g2/0 (read only for an even p) has no partner, so 42 is final for this design. Verified by BBRank.GoldbachOther42.halts_iff_not_onlyTwoExceptions in lean/BBRank/GoldbachOther42/Halts.lean (halting iff some odd n >= 3 other than 5777 and 5993 is not p + 2a^2), with the gadget lemmas ported from Lemoine29 to these exits, new routing, counter and per-candidate search lemmas, a kernel-checked boot and norm_num proofs that 5777 and 5993 are exceptions. Guarded in BBRank.Verified; axioms propext, Classical.choice, Quot.sound. Tests: every test entry (c, p, m, k) of a continuous run matches the reference enumeration for n up to 301 (346 entries, 5.2e8 steps); the rig that treats every prime as composite counts n = 3 and 5 and halts at n = 7; no halt in 10^10 native blank-tape steps (n about 600). A single candidate near 5777 takes more than 4e9 steps, so the real counterexamples were not reached by simulation; the Lean proof covers them.
+    budget: 2000000000

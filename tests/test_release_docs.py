@@ -21,6 +21,7 @@ def test_paper_hand_table_matches_current_verified_metadata():
         "oddperfect": "No odd perfect number",
         "quasiperfect": "No quasiperfect number",
         "almost_perfect": "No odd almost-perfect number",
+        "goldbach_other": "Goldbach's other conjecture",
         "lemoine": "Lemoine's conjecture",
         "weak_collatz": "Weak Collatz conjecture",
         "brocard": "Brocard's problem",
@@ -33,7 +34,7 @@ def test_paper_hand_table_matches_current_verified_metadata():
         placement = load_problem(problem).best_verified()
         assert placement is not None and placement.method == "hand"
         assert re.search(re.escape(label) + r"\s*&\s*" + str(placement.states) + r"\s*&", table)
-    assert "Goldbach" not in table
+    assert "Goldbach's conjecture" not in table and "Goldbach conjecture" not in table
 
 
 def test_paper_lists_every_smaller_tested_candidate():
@@ -63,7 +64,7 @@ def test_current_hand_paths_in_problem_appendix_exist():
     text = (ROOT_PATH / "paper/sections/A-problems.tex").read_text(encoding="utf-8")
     section = text.split(r"\end{center}", 1)[0]
     paths = re.findall(re.escape(r"\path{") + r"([^}]+/machines/[^}]+)\}", section)
-    assert len(paths) == 11
+    assert len(paths) == 12
     for path in paths:
         assert (ROOT_PATH / "problems" / path).is_file(), path
 
@@ -119,7 +120,7 @@ def test_paper_excludes_goldbach_and_old_machine_inventories():
              *sorted((ROOT_PATH / "paper/sections").glob("*.tex"))]
     text = "\n".join(path.read_text(encoding="utf-8") for path in files)
     normalized = text.replace("{", "").replace("}", "").lower()
-    assert "goldbach" not in normalized
+    assert "goldbach" not in normalized.replace("goldbach's other conjecture", "").replace("sur une assertion de goldbach", "").replace("a lesser-known goldbach conjecture", "").replace("goldbachother42", "").replace("goldbach_other", "")
     sections = "\n".join(path.read_text(encoding="utf-8") for path in (ROOT_PATH / "paper/sections").glob("*.tex"))
     assert not re.search(r"Brocard(?:50|98|114)|OddPerfect(?:30|34|43|96|116|121)|Legendre(?:97|129)|WeakCollatz(?:51|101)|Markov(?:140|156)|Machine73", sections)
     abstract = (ROOT_PATH / "paper/sections/00-abstract.tex").read_text(encoding="utf-8").lower()

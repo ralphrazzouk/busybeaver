@@ -23,6 +23,7 @@ The paper's weight is the nine verified machines, not the rank's theory, whose r
 | No quasiperfect number | $\sigma(n)\neq 2n+1$ (all quasiperfect numbers are odd) | 30 | verified | the proof states the odd case; formalizing Cattaneo's parity argument would state the full conjecture (Mathlib lacks divisor-count parity) |
 | No odd almost-perfect number > 1 | $\sigma(n)\neq 2n-1$ for odd $n>1$ | 30 | verified | the even case (non-powers of 2) is a separate, uncovered search |
 | Lemoine | odd $n>5$ is $p+2q$ | 29 | verified | both 28-state merges have no free row and no boot join within 20000 steps |
+| Goldbach's other conjecture, two exceptions | every odd $n\ge3$ except 5777, 5993 is $p+2a^2$ | 42 | verified | halts on the third exception; a run to 5777 needs about $10^{13}$ steps, so the real exceptions are covered by the proof, not by simulation |
 | Weak Collatz | no $3x+1$ cycle but $1,4,2$ | 43 | verified | — |
 | Brocard | $n!+1=m^2$ only for $n\le 7$ | 51 | verified | — |
 | Markov uniqueness | one triple per maximum | 65 | verified | — |

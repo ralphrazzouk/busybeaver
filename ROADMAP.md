@@ -21,7 +21,7 @@ The paper's weight is the nine verified machines, not the rank's theory, whose r
 | Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 28 | verified | a 27-state design exists (`--turn-via-g2`) but no blank-tape boot within 6000 steps |
 | No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | no half-read pair (`tools/deadrows.py`); needs a redesign to shrink |
 | No odd multiperfect number | $n\nmid\sigma(n)$ for odd $n>1$ | 31 | verified | wrap-around budget on the odd-perfect ring |
-| No quasiperfect number | $\sigma(n)\neq 2n+1$ (all quasiperfect numbers are odd) | 30 | verified | the proof states the odd case; formalizing Cattaneo's parity argument would state the full conjecture (Mathlib lacks divisor-count parity) |
+| No quasiperfect number | $\sigma(n)\neq 2n+1$ (all quasiperfect numbers are odd) | 30 | verified | full conjecture: Cattaneo's theorem (every quasiperfect number is odd) is formalized in `Quasiperfect30/Cattaneo.lean` |
 | No odd almost-perfect number > 1 | $\sigma(n)\neq 2n-1$ for odd $n>1$ | 30 | verified | the even case (non-powers of 2) is a separate, uncovered search |
 | Lemoine | odd $n>5$ is $p+2q$ | 29 | verified | both 28-state merges have no free row and no boot join within 20000 steps |
 | Goldbach's other conjecture, two exceptions | every odd $n\ge3$ except 5777, 5993 is $p+2a^2$ | 42 | verified | halts on the third exception; a run to 5777 needs about $10^{13}$ steps, so the real exceptions are covered by the proof, not by simulation |

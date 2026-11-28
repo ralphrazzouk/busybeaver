@@ -46,7 +46,7 @@ Hand-built two-symbol machines with complete Lean proofs of their blank-tape hal
 | Oppermann | 28 | `lean/BBRank/Oppermann28/Halts.lean` |
 | No odd perfect number | 29 | `lean/BBRank/OddPerfect29/Halts.lean` |
 | No odd multiperfect number ($n \mid \sigma(n)$ for odd $n > 1$) | 31 | `lean/BBRank/OddMultiperfect31/Halts.lean` |
-| No quasiperfect number ($\sigma(n)=2n+1$; the proof states the odd case, and every quasiperfect number is odd) | 30 | `lean/BBRank/Quasiperfect30/Halts.lean` |
+| No quasiperfect number ($\sigma(n)=2n+1$; Cattaneo's theorem that such $n$ is odd is formalized too) | 30 | `lean/BBRank/Quasiperfect30/Cattaneo.lean` |
 | No odd almost-perfect number other than 1 ($\sigma(n)=2n-1$) | 30 | `lean/BBRank/AlmostPerfect30/Halts.lean` |
 | Lemoine (every odd $n > 5$ is $p + 2q$) | 29 | `lean/BBRank/Lemoine29/Halts.lean` |
 | Goldbach's other conjecture has only two exceptions (every odd $n \ge 3$ except 5777 and 5993 is $p + 2a^2$) | 42 | `lean/BBRank/GoldbachOther42/Halts.lean` |

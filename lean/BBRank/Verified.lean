@@ -25,7 +25,7 @@ import BBRank.Legendre26.Halts
 import BBRank.Oppermann28.Halts
 import BBRank.Lemoine29.Halts
 import BBRank.Giuga82.Statement
-import BBRank.Quasiperfect30.Halts
+import BBRank.Quasiperfect30.Cattaneo
 import BBRank.AlmostPerfect30.Halts
 import BBRank.GoldbachOther42.Halts
 import BBRank.OddMultiperfect31.Halts
@@ -226,3 +226,7 @@ end BBRank.OddPerfect
 /-- info: 'BBRank.OddMultiperfect31.halts_iff_exists_odd_multiperfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms BBRank.OddMultiperfect31.halts_iff_exists_odd_multiperfect
+
+/-- info: 'BBRank.Quasiperfect30.halts_iff_exists_quasiperfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BBRank.Quasiperfect30.halts_iff_exists_quasiperfect

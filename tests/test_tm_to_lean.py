@@ -40,11 +40,12 @@ VERIFIED = [
     ("quasiperfect", "Quasiperfect30", "quasiperfect_hand30.tm", "Quasiperfect30", 30),
     ("almost_perfect", "AlmostPerfect30", "almost_perfect_hand30.tm", "AlmostPerfect30", 30),
     ("goldbach_other", "GoldbachOther42", "goldbach_other_hand42.tm", "GoldbachOther42", 42),
+    ("odd_multiperfect", "OddMultiperfect31", "odd_multiperfect_hand31.tm", "OddMultiperfect31", 31),
 ]
 
 
 # The current endpoints prove their finite table facts in the kernel (decide!), so their trust base has no Lean.ofReduceBool; predecessors keep native_decide.
-KERNEL = {"Legendre26", "Oppermann28", "OddPerfect29", "Quasiperfect30", "AlmostPerfect30", "Lemoine29", "WeakCollatz43", "Brocard51", "Markov65", "Zaremba76", "Giuga82", "GoldbachOther42"}
+KERNEL = {"Legendre26", "Oppermann28", "OddPerfect29", "Quasiperfect30", "AlmostPerfect30", "Lemoine29", "WeakCollatz43", "Brocard51", "Markov65", "Zaremba76", "Giuga82", "GoldbachOther42", "OddMultiperfect31"}
 
 
 def _raw_table(text):
@@ -64,7 +65,7 @@ def test_verified_two_symbol_placements_are_all_covered():
     assert actual == {(problem, states) for problem, _, _, _, states in VERIFIED}
 
 
-@pytest.mark.parametrize("problem,namespace,machine_file,lean_dir,states", VERIFIED, ids=["Markov156", "Markov140", "Markov65", "Brocard114", "Brocard98", "Legendre129", "Legendre97", "OddPerfect121", "OddPerfect116", "OddPerfect96", "WeakCollatz101", "Legendre29", "OddPerfect43", "OddPerfect34", "OddPerfect30", "OddPerfect29", "Brocard51", "WeakCollatz51", "WeakCollatz43", "Oppermann29", "Lemoine31", "Giuga83", "Zaremba76", "Legendre26", "Oppermann28", "Lemoine29", "Giuga82", "Quasiperfect30", "AlmostPerfect30", "GoldbachOther42"])
+@pytest.mark.parametrize("problem,namespace,machine_file,lean_dir,states", VERIFIED, ids=["Markov156", "Markov140", "Markov65", "Brocard114", "Brocard98", "Legendre129", "Legendre97", "OddPerfect121", "OddPerfect116", "OddPerfect96", "WeakCollatz101", "Legendre29", "OddPerfect43", "OddPerfect34", "OddPerfect30", "OddPerfect29", "Brocard51", "WeakCollatz51", "WeakCollatz43", "Oppermann29", "Lemoine31", "Giuga83", "Zaremba76", "Legendre26", "Oppermann28", "Lemoine29", "Giuga82", "Quasiperfect30", "AlmostPerfect30", "GoldbachOther42", "OddMultiperfect31"])
 def test_verified_lean_tables_match_committed_machines_exactly(problem, namespace, machine_file, lean_dir, states):
     path = Path(ROOT) / "problems" / problem / "machines" / machine_file
     machine = NqlMachine.load(str(path))

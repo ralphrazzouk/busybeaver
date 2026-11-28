@@ -20,6 +20,7 @@ The paper's weight is the nine verified machines, not the rank's theory, whose r
 | Legendre | prime in $(n^2,(n+1)^2)$ | 26 | verified | only `g0/0` unread; a 25 needs a structural change |
 | Oppermann | prime in $(n^2-n,n^2)$ and $(n^2,n^2+n)$ | 28 | verified | a 27-state design exists (`--turn-via-g2`) but no blank-tape boot within 6000 steps |
 | No odd perfect number | $\sigma(n)\neq 2n$ for odd $n$ | 29 | verified | no half-read pair (`tools/deadrows.py`); needs a redesign to shrink |
+| No odd multiperfect number | $n\nmid\sigma(n)$ for odd $n>1$ | 31 | verified | wrap-around budget on the odd-perfect ring |
 | No quasiperfect number | $\sigma(n)\neq 2n+1$ (all quasiperfect numbers are odd) | 30 | verified | the proof states the odd case; formalizing Cattaneo's parity argument would state the full conjecture (Mathlib lacks divisor-count parity) |
 | No odd almost-perfect number > 1 | $\sigma(n)\neq 2n-1$ for odd $n>1$ | 30 | verified | the even case (non-powers of 2) is a separate, uncovered search |
 | Lemoine | odd $n>5$ is $p+2q$ | 29 | verified | both 28-state merges have no free row and no boot join within 20000 steps |

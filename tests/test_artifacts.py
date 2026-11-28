@@ -23,6 +23,7 @@ EXPECTED_PLACEMENTS = {
     "lemoine": {"hand-29": (29, 2), "hand-31": (31, 2)},
     "markov": {"hand-65": (65, 2), "tme-140": (140, 2), "tme-156": (156, 2), "nql-349": (349, 2), "asm-73x11": (73, 11)},
     "quasiperfect": {"hand-30": (30, 2)},
+    "odd_multiperfect": {"hand-31": (31, 2)},
     "oddperfect": {"hand-29": (29, 2), "hand-30": (30, 2), "hand-34": (34, 2), "hand-43": (43, 2), "tme-96": (96, 2), "tme-116": (116, 2), "tme-121": (121, 2), "nql-351": (351, 2)},
     "oppermann": {"hand-28": (28, 2), "hand-29": (29, 2)},
     "weak_collatz": {"hand-43": (43, 2), "hand-51": (51, 2), "tme-101": (101, 2), "tme-141": (141, 2)},
@@ -81,7 +82,7 @@ def test_tmbuilder_artifacts_are_partition_irreducible_and_share_framework_rows(
     core_prefixes = ("0a.", "0b.", "1.", "2.")
     core_rows = None
     count = 0
-    hand_only = {"lemoine", "oppermann", "quasiperfect", "almost_perfect", "goldbach_other"}
+    hand_only = {"lemoine", "oppermann", "quasiperfect", "almost_perfect", "goldbach_other", "odd_multiperfect"}
     for problem in all_problems():
         placements = [p for p in problem.placements if p.method == "tmbuilder"]
         assert bool(placements) == (problem.name not in hand_only), problem.name

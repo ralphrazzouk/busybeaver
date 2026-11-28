@@ -1,0 +1,19 @@
+title: No odd multiperfect number
+form: Π₁
+halts_iff: "false"
+statement: >
+  No odd n > 1 divides the sum of its divisors (sigma(n) = kn with k >= 2). The machine subtracts the odd proper divisors of each odd n >= 3 from a budget of capacity n with wrap-around and halts iff the budget ends empty, i.e. n divides the proper-divisor sum.
+notes: >
+  Every known multiply perfect number other than 1 is even; whether an odd one exists is open, and the statement implies that there is no odd perfect number (k = 2). The machine is the verified odd-perfect divisor ring with a wrap-around budget instead of a saturating one.
+placements:
+  - id: hand-31
+    states: 31
+    symbols: 2
+    method: hand
+    status: verified
+    date: 2026-11
+    source: hand_odd_multiperfect31.py
+    machine: machines/odd_multiperfect_hand31.tm
+    note: >
+      The verified 29-state odd-perfect table with three changes. ERASE/0, the unit that meets an empty budget, enters F1, which fills the gap up to the capacity marker, and F2, F3 erase two cells, so the budget wraps to capacity minus one instead of saturating; FINAL/0 (an empty budget at the judge) is the halt and FINAL/1 goes straight to SEEK, so ONE is free and holds F1; and the start row g2/0 alone boots to the clean n = 3 entry with capacity 3 in 35 steps. Verified by BBRank.OddMultiperfect31.halts_iff_exists_odd_multiperfect in lean/BBRank/OddMultiperfect31/Halts.lean (halting iff some odd n > 1 divides sigma(n)); the pointer and divisor-ring lemmas are the odd-perfect ones on the same indices, the subtraction lemmas are restated on the framed budget with the wrap path, and wsub_full_eq_zero_iff proves that a full budget of capacity C ends empty after s >= 1 units iff C divides s. Guarded in BBRank.Verified; axioms propext, Classical.choice, Quot.sound. Tests: single rounds for every odd n <= 61 and every capacity 2 to 24 halt exactly when the capacity divides s(n) (690 rounds, including several wraps per divisor); the blank run enters every odd n up to 61 with capacity n; no halt in 10^10 native steps.
+    budget: 2000000000

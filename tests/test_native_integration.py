@@ -161,4 +161,4 @@ def test_compiled_rust_agrees_on_all_committed_binary_placements(rust_executable
             expected = machine.run(1_000)[:4]
             assert native.run(path, 1_000, timeout=5) == expected, (problem.name, placement.id)
             count += 1
-    assert count == 49
+    assert count == 50

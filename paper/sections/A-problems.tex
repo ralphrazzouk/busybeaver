@@ -1,9 +1,9 @@
 \section{The placed problems}
 \label{app:problems}
 
-This appendix describes the sixteen current machines in \cref{sec:placements}. Twelve hand-built machines have verified equivalences between blank-tape halting and falsity of their respective statements. For the other four searches, all compiled, that equivalence is the specification, not a proved result. Each statement has a $\PiOne$ formulation, and each search is intended to halt on a finite counterexample.
+This appendix describes the seventeen current machines in \cref{sec:placements}. Thirteen hand-built machines have verified equivalences between blank-tape halting and falsity of their respective statements. For the other four searches, all compiled, that equivalence is the specification, not a proved result. Each statement has a $\PiOne$ formulation, and each search is intended to halt on a finite counterexample.
 
-All sixteen transition tables use the repository's named-state \texttt{.tm} format: one line per state, \texttt{<state> = <write> <move> <next>\ \ <write> <move> <next>}, for the transitions on $0$ and $1$. The counts include blank-tape initialization and every control state. Table and source paths below are relative to \texttt{problems/}; proof paths and other artifact paths are relative to the repository root.
+All seventeen transition tables use the repository's named-state \texttt{.tm} format: one line per state, \texttt{<state> = <write> <move> <next>\ \ <write> <move> <next>}, for the transitions on $0$ and $1$. The counts include blank-tape initialization and every control state. Table and source paths below are relative to \texttt{problems/}; proof paths and other artifact paths are relative to the repository root.
 
 \subsection{Current verified hand-built machines}
 
@@ -19,6 +19,8 @@ Legendre & \path{legendre/machines/legendre_next26.tm} & 26 \\
 Oppermann & \path{oppermann/machines/oppermann_next28.tm} & 28 \\
 \hline
 No odd perfect number & \path{oddperfect/machines/oddperfect_hand29.tm} & 29 \\
+\hline
+No odd multiperfect number & \path{odd_multiperfect/machines/odd_multiperfect_hand31.tm} & 31 \\
 \hline
 No quasiperfect number & \path{quasiperfect/machines/quasiperfect_hand30.tm} & 30 \\
 \hline
@@ -52,6 +54,8 @@ At a test entry the tape has the form $1^B\,0\,1^m\,0\,1^a$, where $B=n+1$ and $
   \max(0,2n+1-\sigma(n)),
 \]
 which equals one exactly when $n$ is perfect. A capacity marker to the left preserves $M$ even after saturation. Rejection refills the spent-budget gap, grows the source by two, and moves the marker two cells left; the reset takes $4M+13$ transitions and needs no separate source-to-budget copy. The $40$-transition boot starts at $n=3$; $1$ is not perfect. The proof in \path{lean/BBRank/OddPerfect29/Halts.lean} establishes the full blank-tape equivalence with the existence of an odd perfect number. The arithmetic and reset contracts are for odd candidates only.
+
+\textbf{No odd multiperfect number (31, verified)}: no odd $n>1$ divides $\sigma(n)$. Every known multiply perfect number other than $1$ is even, and the statement contains the odd perfect number conjecture. The source is \path{odd_multiperfect/hand_odd_multiperfect31.py}, which derives the table from the odd-perfect one: a unit that meets an empty budget refills it up to the capacity marker and erases two cells, the judge halts on an empty budget, and the capacity is $n$. The budget then ends empty exactly when $n\mid s(n)$; since $s(n)\geq1$, that is $\sigma(n)=kn$ with $k\geq2$.
 
 \textbf{No quasiperfect number (30, verified)}: no $n$ has $\sigma(n)=2n+1$. Every quasiperfect number is odd \cite{Cattaneo1951}, so the odd-only search is complete; the \lean{} endpoint states the odd form. The source is \path{quasiperfect/hand_quasiperfect30.py}, which derives the table from the odd-perfect one: the start row enters a new state that places the capacity marker one cell further out, so the initial budget is $n+2$ and the residual $\max(0,2n+2-\sigma(n))$ is one exactly when $\sigma(n)=2n+1$.
 

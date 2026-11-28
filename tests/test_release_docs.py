@@ -20,6 +20,7 @@ def test_paper_hand_table_matches_current_verified_metadata():
         "oppermann": "Oppermann's conjecture",
         "oddperfect": "No odd perfect number",
         "quasiperfect": "No quasiperfect number",
+        "odd_multiperfect": "No odd multiperfect number",
         "almost_perfect": "No odd almost-perfect number",
         "goldbach_other": "Goldbach's other conjecture",
         "lemoine": "Lemoine's conjecture",
@@ -64,7 +65,7 @@ def test_current_hand_paths_in_problem_appendix_exist():
     text = (ROOT_PATH / "paper/sections/A-problems.tex").read_text(encoding="utf-8")
     section = text.split(r"\end{center}", 1)[0]
     paths = re.findall(re.escape(r"\path{") + r"([^}]+/machines/[^}]+)\}", section)
-    assert len(paths) == 12
+    assert len(paths) == 13
     for path in paths:
         assert (ROOT_PATH / "problems" / path).is_file(), path
 
